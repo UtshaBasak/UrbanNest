@@ -5,12 +5,14 @@ import Review from '../models/Review.js';
 import Notification from '../models/Notification.js';
 import UserRating from '../models/UserRating.js';
 import LeaveRequest from '../models/LeaveRequest.js';
+import { removeUnusedImages } from './photoStorage.js';
+import { runInTransaction } from './transaction.js';
 
 // All helpers below must be called inside a MongoDB transaction (session.withTransaction).
 // Operations run sequentially: a transaction session does not support parallel operations.
 
 // Hard-delete properties together with their bookings, leave requests, reviews and favourites.
-export const deletePropertiesCascade = async (propertyIds, session) => {
+const deletePropertiesCascade = async (propertyIds, session) => {
   if (!propertyIds.length) return;
 
   const bookingIds = await Booking.find({ property: { $in: propertyIds } })
@@ -29,7 +31,7 @@ export const deletePropertiesCascade = async (propertyIds, session) => {
 };
 
 // Hard-delete a user together with every document that references them.
-export const deleteUserCascade = async (user, session) => {
+const deleteUserCascade = async (user, session) => {
   const userId = user._id;
 
   // Look up properties regardless of the current role: an owner may have switched to tenant
@@ -69,4 +71,21 @@ export const deleteUserCascade = async (user, session) => {
   ).session(session);
 
   await User.deleteOne({ _id: userId }).session(session);
+};
+
+const imagesOf = async (filter) => (await Property.distinct('images', filter)).filter(Boolean);
+
+/** Erase a person with everything of theirs, then their stored photos. */
+export const deletePerson = async (userId) => {
+  const { profileImage } = await User.findById(userId).select('profileImage').lean();
+  const images = await imagesOf({ owner: userId });
+  await runInTransaction((session) => deleteUserCascade({ _id: userId }, session));
+  await removeUnusedImages([...images, profileImage], userId);
+};
+
+/** Erase one listing with its bookings and reviews, then its stored photos. */
+export const deleteListing = async ({ _id, owner }) => {
+  const images = await imagesOf({ _id });
+  await runInTransaction((session) => deletePropertiesCascade([_id], session));
+  await removeUnusedImages(images, owner);
 };

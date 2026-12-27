@@ -42,10 +42,11 @@ const Privacy = () => (
         against forged requests. Your browser also remembers your light or dark choice, the homes
         you looked at recently, and the ones you are comparing. Those never leave your device.
       </p>
-      <h2>Photos on other sites</h2>
+      <h2>Photos</h2>
       <p>
-        A listing may show a photo hosted elsewhere. Your browser then fetches it from that site,
-        which can see your network address.
+        Photos you add are stored by Cloudinary, a photo hosting service, and removed there when you
+        delete them. Your browser loads photos from there, or from another site that an owner linked
+        to, and that site can see your network address.
       </p>
       <h2>Removing it</h2>
       <p>

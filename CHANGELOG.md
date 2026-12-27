@@ -15,6 +15,7 @@ The site was rebuilt and prepared for its first deployment.
 - Search filters that live in the address
 - Reasons when declining a request; reviews and ratings notify the person they are about
 - Admin overview with six months of activity, and switching accounts off and on
+- Photos are stored on Cloudinary and shown in a fitting size, with a script to move existing ones
 - Password change, which signs out other devices
 - How it works, About, Contact, Privacy and Terms pages
 - `npm run demo` and `npm run seed`
@@ -26,7 +27,7 @@ The site was rebuilt and prepared for its first deployment.
 ### Changed
 
 - The API serves the built site itself, with a strict content policy
-- Photos are sent as addresses that browsers can cache, not inside every response
+- Photos kept in the database are sent as addresses that browsers can cache, not inside every response
 - A stay completes by itself after its last day, and the home becomes available again
 - New passwords need 8 characters with a letter and a number
 - Listing photos must be uploaded or have an `https` address, and SVG files are refused

@@ -2,7 +2,9 @@ import Booking from '../models/Booking.js';
 import Property from '../models/Property.js';
 import Review from '../models/Review.js';
 import User from '../models/User.js';
-import { deleteUserCascade } from '../utils/cascadeDelete.js';
+import { storeImages } from '../config/cloudinary.js';
+import { deletePerson } from '../utils/cascadeDelete.js';
+import { removeUnusedImages } from '../utils/photoStorage.js';
 import { conflict, forbidden, notFound, badRequest } from '../utils/httpError.js';
 import {
   ACCOUNT_SELECT,
@@ -21,7 +23,6 @@ import {
   requireId,
   toSearchRegex,
 } from '../utils/request.js';
-import { runInTransaction } from '../utils/transaction.js';
 
 const DIRECTORY_ROLES = ['owner', 'tenant'];
 const FAVOURITE_TYPES = ['owner', 'property'];
@@ -59,7 +60,15 @@ const saveProfile = async (target, body) => {
     }
     updates.role = role;
   }
-  await User.updateOne({ _id: target._id }, { $set: updates }, { runValidators: true });
+  if (updates.profileImage !== undefined) {
+    [updates.profileImage] = await storeImages([updates.profileImage], target._id);
+  }
+  const before = await User.findOneAndUpdate(
+    { _id: target._id },
+    { $set: updates },
+    { runValidators: true, projection: 'profileImage' }
+  );
+  await removeUnusedImages([before.profileImage], target._id);
   const user = presentUser(await User.findById(target._id).select(ACCOUNT_SELECT));
   return { ...user, id: user._id };
 };
@@ -248,7 +257,7 @@ export const deleteUser = async (req, res) => {
   const user = await User.findById(req.params.id).select('role').lean();
   if (!user) throw notFound('User');
   if (user.role === 'admin') throw forbidden('Admin accounts cannot be deleted');
-  await runInTransaction((session) => deleteUserCascade(user, session));
+  await deletePerson(user._id);
   res.json({ message: 'Account and its data deleted', data: { id: req.params.id } });
 };
 

@@ -7,7 +7,12 @@ export default defineConfig({
     globalSetup: './tests/helpers/globalSetup.js',
     setupFiles: './tests/helpers/setup.js',
     // Every file has a database of its own on one shared server
-    env: { NODE_ENV: 'test', JWT_SECRET: 'only-used-by-the-tests' },
+    env: {
+      NODE_ENV: 'test',
+      JWT_SECRET: 'only-used-by-the-tests',
+      // Off, whatever the developer's machine has set. The Cloudinary tests turn it on.
+      CLOUDINARY_CLOUD_NAME: '',
+    },
     testTimeout: 20_000,
     hookTimeout: 60_000,
   },

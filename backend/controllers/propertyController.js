@@ -1,3 +1,4 @@
+import { storeImages } from '../config/cloudinary.js';
 import Booking from '../models/Booking.js';
 import Property from '../models/Property.js';
 import User from '../models/User.js';
@@ -11,6 +12,7 @@ import {
   restoreStoredImages,
   sendImage,
 } from '../utils/images.js';
+import { removeUnusedImages } from '../utils/photoStorage.js';
 import { withPropertyRatings } from '../utils/ratings.js';
 import {
   buildPagination,
@@ -253,7 +255,10 @@ const sendProperty = async (res, status, message, id) => {
 
 // POST /api/properties (owner, admin)
 export const createProperty = async (req, res) => {
-  const { _id } = await Property.create({ ...pickEditableFields(req.body), owner: req.user._id });
+  const property = new Property({ ...pickEditableFields(req.body), owner: req.user._id });
+  await property.validate();
+  property.images = await storeImages(property.images, req.user._id);
+  const { _id } = await property.save();
   await sendProperty(res, 201, 'Listing published', _id);
 };
 
@@ -261,13 +266,14 @@ export const createProperty = async (req, res) => {
 export const updateProperty = async (req, res) => {
   const { id } = req.params;
   const changes = pickEditableFields(req.body);
+  const stored = await Property.findById(id).select('owner images').lean();
   if (changes.images) {
-    const stored = await Property.findById(id).select('images').lean();
-    changes.images = restoreStoredImages(changes.images, stored?.images || [], id);
+    changes.images = restoreStoredImages(changes.images, stored.images, id);
     if (!changes.images) throw badRequest('One of the photos is no longer part of this listing');
     if (changes.images.reduce((sum, image) => sum + image.length, 0) > MAX_TOTAL_IMAGES_LENGTH) {
       throw badRequest('The photos are too large together. Use fewer or smaller ones.');
     }
+    changes.images = await storeImages(changes.images, stored.owner);
   }
   const updated = await Property.findOneAndUpdate(
     { _id: id, isActive: true },
@@ -275,6 +281,7 @@ export const updateProperty = async (req, res) => {
     { runValidators: true, projection: '_id' }
   );
   if (!updated) throw notFound('Property');
+  if (changes.images) await removeUnusedImages(stored.images, stored.owner);
   await sendProperty(res, 200, 'Listing updated', id);
 };
 

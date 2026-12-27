@@ -29,6 +29,10 @@ services:
     environment:
       MONGO_URI: mongodb://mongo:27017/urbannest
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET, for example with openssl rand -hex 48}
+      # Optional photo storage; without it photos are kept in the database
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
 
 volumes:
   mongo-data:

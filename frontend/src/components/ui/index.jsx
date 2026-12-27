@@ -85,7 +85,7 @@ export const Avatar = ({ person, className = 'size-10 text-sm' }) => {
   if (src && broken !== src) {
     return (
       <img
-        src={imageSrc(src)}
+        src={imageSrc(src, 200)}
         alt=""
         onError={() => setBroken(src)}
         className={`${className} shrink-0 rounded-full object-cover`}

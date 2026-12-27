@@ -36,7 +36,7 @@ and "its author" include administrators unless noted.
 | `GET /properties/owner/:ownerId` | everyone | One owner's listings |
 | `GET /properties/property-id/:propertyId` | everyone | By public ID |
 | `GET /properties/:id` | everyone | One listing, with `bookedPeriods` |
-| `GET /properties/:id/images/:index` | everyone | One photo |
+| `GET /properties/:id/images/:index` | everyone | One photo, when photos are kept in the database |
 | `POST /properties` | owner, admin | Publishes a listing |
 | `PUT /properties/:id` | its owner | Changes the fields that are sent |
 | `DELETE /properties/:id` | its owner | Hides it and declines waiting requests |

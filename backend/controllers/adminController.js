@@ -4,12 +4,11 @@ import Property from '../models/Property.js';
 import Review from '../models/Review.js';
 import User from '../models/User.js';
 import UserRating from '../models/UserRating.js';
-import { deletePropertiesCascade } from '../utils/cascadeDelete.js';
+import { deleteListing } from '../utils/cascadeDelete.js';
 import { notFound } from '../utils/httpError.js';
 import { ACCOUNT_SELECT, PROPERTY_SELECT, presentProperty, presentUser } from '../utils/images.js';
 import { getRatingSummaries } from '../utils/ratings.js';
 import { buildPagination, parsePagination, toSearchRegex } from '../utils/request.js';
-import { runInTransaction } from '../utils/transaction.js';
 
 const TREND_MONTHS = 6;
 
@@ -87,9 +86,9 @@ export const getProperties = async (req, res) => {
 
 // DELETE /api/admin/properties/:id: erases the listing with its bookings and reviews
 export const deletePropertyById = async (req, res) => {
-  const property = await Property.exists({ _id: req.params.id });
+  const property = await Property.findById(req.params.id).select('owner').lean();
   if (!property) throw notFound('Property');
-  await runInTransaction((session) => deletePropertiesCascade([property._id], session));
+  await deleteListing(property);
   res.json({ message: 'Listing and its data deleted' });
 };
 

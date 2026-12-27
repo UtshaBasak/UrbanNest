@@ -7,10 +7,16 @@ const MAX_TOTAL_CHARS = 14_000_000;
 const PHOTO = { maxSide: 1600, quality: 0.8 };
 const AVATAR = { maxSide: 384, quality: 0.85 };
 
-// Uploaded photos come back as "/api/…" addresses, which live wherever the API does
-export const imageSrc = (src) => {
+const CLOUDINARY = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(v\d+\/.+)$/;
+
+/**
+ * The address to load a photo from. Cloudinary is asked for the width that is shown, in the best
+ * format the browser knows; "/api/…" addresses live wherever the API does.
+ */
+export const imageSrc = (src, width = 800) => {
   if (!src) return PLACEHOLDER;
-  return src.startsWith('/api/') ? `${API_BASE_URL}${src.slice(4)}` : src;
+  if (src.startsWith('/api/')) return `${API_BASE_URL}${src.slice(4)}`;
+  return src.replace(CLOUDINARY, `$1f_auto,q_auto,c_limit,w_${width}/$2`);
 };
 
 // Shrink a photo in the browser and return it as a JPEG data URL

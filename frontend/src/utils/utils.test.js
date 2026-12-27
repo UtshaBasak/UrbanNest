@@ -47,6 +47,13 @@ describe('text', () => {
 });
 
 describe('photo addresses', () => {
+  it('ask Cloudinary for the size that is shown', () => {
+    const upload = 'https://res.cloudinary.com/nest/image/upload/';
+    expect(imageSrc(`${upload}v1/urbannest/a.jpg`, 200)).toBe(
+      `${upload}f_auto,q_auto,c_limit,w_200/v1/urbannest/a.jpg`
+    );
+  });
+
   it('fall back to a neutral picture', () => {
     expect(imageSrc('')).toBe(PLACEHOLDER);
     expect(imageSrc('/api/properties/1/images/0?v=2')).toBe('/api/properties/1/images/0?v=2');
