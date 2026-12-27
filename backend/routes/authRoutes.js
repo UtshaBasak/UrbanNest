@@ -4,12 +4,13 @@ import {
   changePassword,
   deleteCurrentUser,
   getCurrentUser,
+  getSession,
   login,
   logout,
   register,
 } from '../controllers/authController.js';
 import { updateCurrentUser } from '../controllers/userController.js';
-import { authenticateToken } from '../middleware/auth.js';
+import { authenticateToken, optionalAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { passwordProblem } from '../utils/passwordPolicy.js';
 import { avatarRule, nameRule, phoneRule } from './rules.js';
@@ -55,6 +56,7 @@ router.post(
 );
 router.post('/logout', logout);
 
+router.get('/session', optionalAuth, getSession);
 router.get('/me', authenticateToken, getCurrentUser);
 router.put(
   '/me',

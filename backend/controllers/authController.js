@@ -63,6 +63,11 @@ export const getCurrentUser = (req, res) => {
   res.json({ data: { user: toAccount(req.user) } });
 };
 
+// GET /api/auth/session (public): the account, or null for a visitor, which is not an error
+export const getSession = (req, res) => {
+  res.json({ data: { user: req.user ? toAccount(req.user) : null } });
+};
+
 // PUT /api/auth/password
 export const changePassword = async (req, res) => {
   const { currentPassword, newPassword } = req.body;
