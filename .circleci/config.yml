@@ -1,0 +1,35 @@
+# A second opinion on the two test suites. GitHub Actions stays the main CI: it also lints, builds
+# and checks the formatting.
+version: 2.1
+
+jobs:
+  test:
+    parameters:
+      package:
+        type: enum
+        enum: [backend, frontend]
+    docker:
+      - image: cimg/node:24.22@sha256:88cf1a521455f70a79b81fd46bd4e51ebdae03dfae34b85d13f21d868960bee3
+    working_directory: ~/project/<< parameters.package >>
+    steps:
+      - checkout:
+          path: ~/project
+      - restore_cache:
+          keys:
+            - npm-<< parameters.package >>-{{ checksum "package-lock.json" }}
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - save_cache:
+          key: npm-<< parameters.package >>-{{ checksum "package-lock.json" }}
+          paths:
+            - ~/.npm
+            - ~/.cache/mongodb-binaries
+
+workflows:
+  test:
+    jobs:
+      - test:
+          name: test-<< matrix.package >>
+          matrix:
+            parameters:
+              package: [backend, frontend]
