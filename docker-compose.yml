@@ -1,0 +1,34 @@
+# The whole site with a database of its own, at http://localhost:5000
+#
+#   JWT_SECRET=$(openssl rand -hex 48) docker compose up --build
+#   docker compose down      stops it and keeps the data
+#
+name: urbannest
+
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: [CMD, mongosh, --quiet, --eval, "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - '5000:5000'
+    environment:
+      MONGO_URI: mongodb://mongo:27017/urbannest
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET, for example with openssl rand -hex 48}
+
+volumes:
+  mongo-data:
