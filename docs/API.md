@@ -1,0 +1,116 @@
+# API reference
+
+Every address starts with `/api`. Requests and answers are JSON.
+
+- A success answers `{ "data": … }`, often with a `message` that can be shown.
+- A refusal answers `{ "message": "…" }`, and for a form also `errors: [{ "path", "msg" }]`.
+- Lists take `page` and `limit` (at most 100) and answer with
+  `pagination: { total, page, pages, limit }`.
+- Every request that is not a GET needs the token from `GET /csrf-token` in the `X-CSRF-Token`
+  header, together with the cookies.
+
+**Who** says who may call an endpoint: everyone, anyone signed in (member), or one role. "Its owner"
+and "its author" include administrators unless noted.
+
+## Accounts
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `POST /auth/register` | everyone | Creates an account: `name`, `email`, `password`, `phone`, `role`, `profileImage` |
+| `POST /auth/login` | everyone | Signs in with `email` and `password` |
+| `POST /auth/logout` | everyone | Signs out |
+| `GET /auth/session` | everyone | The signed-in account, or `null` |
+| `GET /auth/me` | member | The signed-in account |
+| `PUT /auth/me` | member | Changes `name`, `phone` or `profileImage` |
+| `PUT /auth/password` | member | `currentPassword`, `newPassword`; signs out other devices |
+| `DELETE /auth/me` | member | Deletes the account and its data |
+
+## Listings
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /properties` | everyone | Search: `search`, `location`, `type`, `minPrice`, `maxPrice`, `bedrooms`, `minBedrooms`, `availabilityStatus`, `lat`, `lng`, `radius`, `sortBy`, `sortOrder` |
+| `GET /properties/facets` | everyone | Areas and types with their number of listings |
+| `GET /properties/top-rated` | everyone | Best rated, `limit` |
+| `GET /properties/suggested` | member | Like the ones saved and booked |
+| `GET /properties/owner/:ownerId` | everyone | One owner's listings |
+| `GET /properties/property-id/:propertyId` | everyone | By public ID |
+| `GET /properties/:id` | everyone | One listing, with `bookedPeriods` |
+| `GET /properties/:id/images/:index` | everyone | One photo |
+| `POST /properties` | owner, admin | Publishes a listing |
+| `PUT /properties/:id` | its owner | Changes the fields that are sent |
+| `DELETE /properties/:id` | its owner | Hides it and declines waiting requests |
+
+## Bookings and leaving early
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `POST /bookings` | tenant | `property`, `startDate`, `endDate`, `message` |
+| `GET /bookings/my` | member | A tenant's own, those for an owner's listings, or all for an admin; `status` |
+| `PUT /bookings/:id/status` | its owner | `status` (`approved` or `rejected`), `rejectionReason` |
+| `PUT /bookings/:id/cancel` | its tenant only | Cancels it |
+| `DELETE /bookings/:id` | either side | Removes a finished booking |
+| `POST /leave-requests` | tenant | `bookingId`, `message` |
+| `GET /leave-requests/my` | member | The requests that concern you; `status` |
+| `PUT /leave-requests/:id/decision` | its owner | `decision` (`approve` or `reject`), `condition`, `note` |
+
+`condition` is `immediate`, `end_of_month`, `end_of_next_month` or `end_of_current_booking`.
+
+## Reviews and ratings
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /reviews/property/:propertyId` | everyone | Reviews, the average and the spread of stars |
+| `GET /reviews/my` | member | Reviews you wrote |
+| `GET /reviews/my-properties` | owner | Reviews of your listings |
+| `GET /reviews/can-review/check?propertyId=` | tenant | Whether you may review it |
+| `POST /reviews` | tenant | `property`, `rating`, `comment` |
+| `PUT /reviews/:id` | its author only | `rating`, `comment` |
+| `DELETE /reviews/:id` | its author | Removes it |
+| `GET /ratings/:userId` | everyone | Ratings of a person; `context` |
+| `GET /ratings/:userId/summary` | everyone | Averages as an owner and as a tenant |
+| `GET /ratings/can-rate/check?rateeId=&context=` | member | Whether you may rate them |
+| `POST /ratings` | member | `rateeId`, `context` (`owner` or `tenant`), `rating`, `comment`; again replaces |
+| `DELETE /ratings/:id` | its author | Removes it |
+
+## People, favourites and notifications
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /users` | everyone | The directory; `role`, `search` by name |
+| `GET /users/search?q=` | everyone | Up to ten people by name |
+| `GET /users/:id` | everyone | A profile; contact details only for those who may see them |
+| `GET /users/:id/avatar` | everyone | Their photo |
+| `GET /users/:id/can-view-contact` | member | Whether you may see their contact details |
+| `PUT /users/:id` | that person | Changes the profile, or `role` |
+| `DELETE /users/:id` | that person | Deletes the account and its data |
+| `GET /users/me/favourites` | tenant | Saved homes and owners |
+| `POST /users/me/favourites` | tenant | `itemType` (`property` or `owner`), `itemId` |
+| `DELETE /users/me/favourites/:itemType/:itemId` | tenant | Removes one |
+| `GET /notifications/my` | member | Your notifications and the `unread` count; `unreadOnly` |
+| `PUT /notifications/:id/read`, `/unread` | member | Marks one |
+| `PUT /notifications/read-all`, `/unread-all` | member | Marks all |
+| `DELETE /notifications/:id` | member | Removes one |
+
+## Administration
+
+All of these are for administrators. The lists take `search`.
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /admin/stats` | Counts, bookings by status and six months of activity |
+| `GET /admin/owners`, `/admin/tenants` | Accounts, with contact details |
+| `GET /admin/properties` | Live listings |
+| `GET /admin/reviews` | Reviews and ratings together |
+| `PUT /users/:id/status` | `isActive`: turns an account off or on |
+| `DELETE /admin/users/:id` | Deletes an account and its data |
+| `DELETE /admin/properties/:id` | Deletes a listing with its bookings and reviews |
+| `DELETE /admin/reviews/:id?type=` | Deletes a `property` review or a `user` rating |
+
+## Site
+
+| Address | What it is |
+| --- | --- |
+| `GET /api/stats` | Public counts for the home page |
+| `GET /health` | State of the server and the database, and the deployed commit |
+| `GET /sitemap.xml`, `/robots.txt`, `/.well-known/security.txt` | For search engines and researchers |
