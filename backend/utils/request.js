@@ -27,11 +27,12 @@ export const toNumber = (value) => {
   return Number.isFinite(number) ? number : undefined;
 };
 
+// An id from the request as a real ObjectId, so a query can never receive an operator instead
 export const requireId = (value, what) => {
   if (typeof value !== 'string' || !mongoose.isValidObjectId(value)) {
     throw badRequest(`A valid ${what} is required`);
   }
-  return value;
+  return new mongoose.Types.ObjectId(String(value));
 };
 
 // Strip spaces, dashes and brackets so "+880 1712-345678" matches the stored format

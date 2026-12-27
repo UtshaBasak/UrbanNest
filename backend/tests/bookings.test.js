@@ -38,13 +38,13 @@ describe('asking to book', () => {
     const tenant = await signedIn('tenant');
     const { body } = await ask(tenant, property, 10, 40).expect(409);
     expect(body.conflictingBookings).toHaveLength(1);
-    await ask(tenant, property, 21, 40).expect(201);
+    expect((await ask(tenant, property, 21, 40)).status).toBe(201);
   });
 
   it('is for tenants, and not for homes off the market', async () => {
     const owner = await signedIn('owner');
     const property = await createProperty(owner.user, { availabilityStatus: 'Not Available' });
-    await ask(owner, property, 1, 9).expect(403);
+    expect((await ask(owner, property, 1, 9)).status).toBe(403);
     await ask(await signedIn('tenant'), property, 1, 9).expect(400);
   });
 });
@@ -54,7 +54,9 @@ describe('deciding a request', () => {
     const property = await createProperty(await createUser('owner'));
     const booking = await createBooking(await createUser(), property, { status: 'pending' });
     const stranger = await signedIn('owner');
-    await stranger.put(`/api/bookings/${booking._id}/status`, { status: 'approved' }).expect(403);
+    expect(
+      (await stranger.put(`/api/bookings/${booking._id}/status`, { status: 'approved' })).status
+    ).toBe(403);
   });
 
   it('marks the home as booked and tells the tenant', async () => {
@@ -62,10 +64,14 @@ describe('deciding a request', () => {
     const tenant = await createUser();
     const property = await createProperty(owner.user);
     const booking = await createBooking(tenant, property, { status: 'pending' });
-    await owner.put(`/api/bookings/${booking._id}/status`, { status: 'approved' }).expect(200);
+    expect(
+      (await owner.put(`/api/bookings/${booking._id}/status`, { status: 'approved' })).status
+    ).toBe(200);
     expect(await statusOf(property)).toBe('Booked');
     expect((await Notification.findOne({ user: tenant._id })).title).toBe('Booking approved');
-    await owner.put(`/api/bookings/${booking._id}/status`, { status: 'rejected' }).expect(409);
+    expect(
+      (await owner.put(`/api/bookings/${booking._id}/status`, { status: 'rejected' })).status
+    ).toBe(409);
   });
 
   it('never approves two stays for the same dates, even at the same moment', async () => {
@@ -91,10 +97,10 @@ describe('ending a booking', () => {
       availabilityStatus: 'Booked',
     });
     const booking = await createBooking(tenant.user, property);
-    await tenant.delete(`/api/bookings/${booking._id}`).expect(400);
-    await tenant.put(`/api/bookings/${booking._id}/cancel`).expect(200);
+    expect((await tenant.delete(`/api/bookings/${booking._id}`)).status).toBe(400);
+    expect((await tenant.put(`/api/bookings/${booking._id}/cancel`)).status).toBe(200);
     expect(await statusOf(property)).toBe('Available');
-    await tenant.delete(`/api/bookings/${booking._id}`).expect(200);
+    expect((await tenant.delete(`/api/bookings/${booking._id}`)).status).toBe(200);
   });
 
   it('completes a stay after its last day, and leaves the other homes alone', async () => {
@@ -131,7 +137,7 @@ describe('the list of bookings', () => {
       expect(body.data.pagination.total).toBe(1);
       expect(body.data.bookings[0].property.images[0]).toMatch(/^\/api\/properties\//);
     }
-    await tenant.get('/api/bookings/my?status=nonsense').expect(400);
+    expect((await tenant.get('/api/bookings/my?status=nonsense')).status).toBe(400);
   });
 });
 
@@ -152,10 +158,12 @@ describe('leaving early', () => {
   it('ends the stay on the day the owner chooses', async () => {
     const { owner, tenant, property, booking } = await setup();
     const { body } = await request(tenant, booking).expect(201);
-    await request(tenant, booking).expect(409);
+    expect((await request(tenant, booking)).status).toBe(409);
     const decision = `/api/leave-requests/${body.data.leaveRequest._id}/decision`;
-    await tenant.put(decision, { decision: 'approve' }).expect(403);
-    await owner.put(decision, { decision: 'approve', condition: 'immediate' }).expect(200);
+    expect((await tenant.put(decision, { decision: 'approve' })).status).toBe(403);
+    expect(
+      (await owner.put(decision, { decision: 'approve', condition: 'immediate' })).status
+    ).toBe(200);
     expect((await Booking.findById(booking._id)).status).toBe('completed');
     expect(await statusOf(property)).toBe('Available');
   });
@@ -175,24 +183,28 @@ describe('leaving early', () => {
   it('cancels a stay that has not begun', async () => {
     const { owner, tenant, booking } = await setup({ startDate: daysFromNow(90) });
     const { body } = await request(tenant, booking).expect(201);
-    await owner
-      .put(`/api/leave-requests/${body.data.leaveRequest._id}/decision`, {
-        decision: 'approve',
-        condition: 'immediate',
-      })
-      .expect(200);
+    expect(
+      (
+        await owner.put(`/api/leave-requests/${body.data.leaveRequest._id}/decision`, {
+          decision: 'approve',
+          condition: 'immediate',
+        })
+      ).status
+    ).toBe(200);
     expect((await Booking.findById(booking._id)).status).toBe('cancelled');
   });
 
   it('leaves the booking as it was when declined', async () => {
     const { owner, tenant, booking } = await setup();
     const { body } = await request(tenant, booking).expect(201);
-    await owner
-      .put(`/api/leave-requests/${body.data.leaveRequest._id}/decision`, {
-        decision: 'reject',
-        note: 'Please stay until June',
-      })
-      .expect(200);
+    expect(
+      (
+        await owner.put(`/api/leave-requests/${body.data.leaveRequest._id}/decision`, {
+          decision: 'reject',
+          note: 'Please stay until June',
+        })
+      ).status
+    ).toBe(200);
     expect((await Booking.findById(booking._id)).endDate).toEqual(booking.endDate);
     const list = await owner.get('/api/leave-requests/my').expect(200);
     expect(list.body.data.leaveRequests[0].tenant.name).toBe(tenant.user.name);

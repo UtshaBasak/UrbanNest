@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import Booking from '../models/Booking.js';
 import LeaveRequest from '../models/LeaveRequest.js';
 import Notification from '../models/Notification.js';
@@ -11,7 +12,6 @@ import { settleBookings } from '../utils/bookingLifecycle.js';
 // pictures are illustrations from frontend/public/demo.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-export const DEMO_PASSWORD = 'nest-demo-2026';
 
 const PEOPLE = {
   admin: ['Site Admin', 'admin'],
@@ -319,13 +319,16 @@ const RATINGS = [
   ['nusrat', 'rafiq', 'tenant', 4, 'Good communication throughout.'],
 ];
 
+// A new phrase for every run, so no working password is ever published
+export const createPassphrase = () => `nest-${crypto.randomBytes(5).toString('hex')}-1`;
+
 const isEmpty = async () => !(await User.exists({})) && !(await Property.exists({}));
 
 /**
  * Fill an empty database with the demo data. Refuses to touch one that already has accounts or
  * listings, so it can never mix with, or replace, real data.
  */
-export const seedDatabase = async ({ now = new Date() } = {}) => {
+export const seedDatabase = async ({ passphrase, now = new Date() }) => {
   if (!(await isEmpty())) {
     throw new Error('This database already has accounts or listings, so nothing was added');
   }
@@ -337,7 +340,7 @@ export const seedDatabase = async ({ now = new Date() } = {}) => {
       name,
       role,
       email: `${LOGINS[key] || key}@example.com`,
-      password: DEMO_PASSWORD,
+      password: passphrase,
       phone: `+88017000000${String(index + 10)}`,
     });
   }

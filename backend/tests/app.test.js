@@ -24,7 +24,7 @@ describe('request forgery protection', () => {
 
   it('accepts a change with the token', async () => {
     const browser = await visitor();
-    await browser.post('/api/auth/logout').expect(200);
+    expect((await browser.post('/api/auth/logout')).status).toBe(200);
   });
 });
 
@@ -36,17 +36,24 @@ describe('in production', () => {
   };
 
   it("accepts the site's own origin without any setting", async () => {
-    await request(production())
-      .get('/api/csrf-token')
-      .set('Host', 'nest.example')
-      .set('Origin', 'https://nest.example')
-      .expect(200);
+    expect(
+      (
+        await request(production())
+          .get('/api/csrf-token')
+          .set('Host', 'nest.example')
+          .set('Origin', 'https://nest.example')
+      ).status
+    ).toBe(200);
   });
 
   it('accepts a listed origin and refuses any other', async () => {
     const live = production();
-    await request(live).get('/api/csrf-token').set('Origin', 'https://partner.example').expect(200);
-    await request(live).get('/api/csrf-token').set('Origin', 'https://evil.example').expect(403);
+    expect(
+      (await request(live).get('/api/csrf-token').set('Origin', 'https://partner.example')).status
+    ).toBe(200);
+    expect(
+      (await request(live).get('/api/csrf-token').set('Origin', 'https://evil.example')).status
+    ).toBe(403);
   });
 
   it('sends plain http to https, but always answers a health probe', async () => {
@@ -57,7 +64,7 @@ describe('in production', () => {
       .set('X-Forwarded-Proto', 'http')
       .expect(301);
     expect(headers.location).toBe('https://nest.example/properties');
-    await request(live).get('/health').set('X-Forwarded-Proto', 'http').expect(200);
+    expect((await request(live).get('/health').set('X-Forwarded-Proto', 'http')).status).toBe(200);
   });
 });
 
@@ -86,7 +93,7 @@ describe('the built site', () => {
     const site = withBuild();
     const { body } = await request(site).get('/api/nothing').expect(404);
     expect(body.message).toBe('Not found');
-    await request(site).get('/missing.png').expect(404);
+    expect((await request(site).get('/missing.png')).status).toBe(404);
   });
 });
 

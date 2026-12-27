@@ -27,7 +27,7 @@ const search = async (query) => {
 describe('publishing a listing', () => {
   it('is for owners', async () => {
     const tenant = await signedIn('tenant');
-    await tenant.post('/api/properties', listing).expect(403);
+    expect((await tenant.post('/api/properties', listing)).status).toBe(403);
     const owner = await signedIn('owner');
     const { body } = await owner.post('/api/properties', listing).expect(201);
     expect(body.data.property.propertyId).toMatch(/^[A-Z0-9]{8}$/);
@@ -51,7 +51,7 @@ describe('publishing a listing', () => {
     ['an unknown type', { type: 'Castle' }],
   ])('refuses %s', async (_name, change) => {
     const owner = await signedIn('owner');
-    await owner.post('/api/properties', { ...listing, ...change }).expect(400);
+    expect((await owner.post('/api/properties', { ...listing, ...change })).status).toBe(400);
   });
 });
 
@@ -72,9 +72,9 @@ describe('photos', () => {
     const owner = await createUser('owner');
     const svg = await createProperty(owner, { images: ['data:image/svg+xml;base64,PHN2Zy8+'] });
     const removed = await createProperty(owner, { isActive: false });
-    await request(app).get(`/api/properties/${svg._id}/images/0`).expect(404);
-    await request(app).get(`/api/properties/${removed._id}/images/0`).expect(404);
-    await request(app).get(`/api/properties/${svg._id}/images/9`).expect(404);
+    expect((await request(app).get(`/api/properties/${svg._id}/images/0`)).status).toBe(404);
+    expect((await request(app).get(`/api/properties/${removed._id}/images/0`)).status).toBe(404);
+    expect((await request(app).get(`/api/properties/${svg._id}/images/9`)).status).toBe(404);
   });
 
   it('survive an edit that sends back their addresses in a new order', async () => {
@@ -83,7 +83,7 @@ describe('photos', () => {
     const property = await createProperty(owner.user, { images: [PIXEL, hosted] });
     const { body } = await owner.get(`/api/properties/${property._id}`).expect(200);
     const images = [...body.data.property.images].reverse();
-    await owner.put(`/api/properties/${property._id}`, { images }).expect(200);
+    expect((await owner.put(`/api/properties/${property._id}`, { images })).status).toBe(200);
     expect([...(await Property.findById(property._id)).images]).toEqual([hosted, PIXEL]);
   });
 
@@ -92,10 +92,14 @@ describe('photos', () => {
     const mine = await createProperty(owner.user);
     const other = await createProperty(await createUser('owner'));
     const images = [`/api/properties/${other._id}/images/0?v=1`];
-    await owner.put(`/api/properties/${mine._id}`, { images }).expect(400);
-    await owner
-      .put(`/api/properties/${mine._id}`, { images: [`/api/properties/${mine._id}/images/7`] })
-      .expect(400);
+    expect((await owner.put(`/api/properties/${mine._id}`, { images })).status).toBe(400);
+    expect(
+      (
+        await owner.put(`/api/properties/${mine._id}`, {
+          images: [`/api/properties/${mine._id}/images/7`],
+        })
+      ).status
+    ).toBe(400);
   });
 });
 
@@ -119,7 +123,7 @@ describe('searching', () => {
     expect(await search({ type: 'House' })).toEqual(['Large']);
     expect(await search({ sortBy: 'price', sortOrder: 'asc' })).toEqual(['Small', 'Large']);
     expect(await search({ search: '.*' })).toEqual([]);
-    await request(app).get('/api/properties').query({ type: 'Castle' }).expect(400);
+    expect((await request(app).get('/api/properties').query({ type: 'Castle' })).status).toBe(400);
   });
 
   it('counts listings by area and type', async () => {
@@ -147,10 +151,10 @@ describe('a listing page', () => {
 
   it('can be found by its public ID, and is gone once removed', async () => {
     const property = await createProperty(await createUser('owner'), { propertyId: 'ABCD1234' });
-    await request(app).get('/api/properties/property-id/abcd1234').expect(200);
+    expect((await request(app).get('/api/properties/property-id/abcd1234')).status).toBe(200);
     await Property.updateOne({ _id: property._id }, { isActive: false });
-    await request(app).get(`/api/properties/${property._id}`).expect(404);
-    await request(app).get('/api/properties/not-an-id').expect(400);
+    expect((await request(app).get(`/api/properties/${property._id}`)).status).toBe(404);
+    expect((await request(app).get('/api/properties/not-an-id')).status).toBe(400);
   });
 });
 
@@ -158,19 +162,19 @@ describe('managing a listing', () => {
   it('is for its owner and administrators', async () => {
     const property = await createProperty(await createUser('owner'));
     const stranger = await signedIn('owner');
-    await stranger.put(`/api/properties/${property._id}`, { price: 1 }).expect(403);
-    await stranger.delete(`/api/properties/${property._id}`).expect(403);
+    expect((await stranger.put(`/api/properties/${property._id}`, { price: 1 })).status).toBe(403);
+    expect((await stranger.delete(`/api/properties/${property._id}`)).status).toBe(403);
     const admin = await signedIn('admin');
-    await admin.put(`/api/properties/${property._id}`, { price: 31000 }).expect(200);
+    expect((await admin.put(`/api/properties/${property._id}`, { price: 31000 })).status).toBe(200);
   });
 
   it('cannot remove a home someone is living in', async () => {
     const owner = await signedIn('owner');
     const property = await createProperty(owner.user);
     const booking = await createBooking(await createUser(), property);
-    await owner.delete(`/api/properties/${property._id}`).expect(409);
+    expect((await owner.delete(`/api/properties/${property._id}`)).status).toBe(409);
     await booking.updateOne({ status: 'completed' });
-    await owner.delete(`/api/properties/${property._id}`).expect(200);
+    expect((await owner.delete(`/api/properties/${property._id}`)).status).toBe(200);
   });
 });
 
@@ -182,13 +186,15 @@ describe('recommendations', () => {
     await createProperty(owner, { title: 'Alike' });
     const tenant = await signedIn('tenant');
     await createBooking(tenant.user, lived, { startDate: daysFromNow(-2) });
-    await tenant
-      .post('/api/reviews', {
-        property: String(lived._id),
-        rating: 5,
-        comment: 'Lovely place to live.',
-      })
-      .expect(201);
+    expect(
+      (
+        await tenant.post('/api/reviews', {
+          property: String(lived._id),
+          rating: 5,
+          comment: 'Lovely place to live.',
+        })
+      ).status
+    ).toBe(201);
 
     const top = await request(app).get('/api/properties/top-rated').expect(200);
     expect(top.body.data.properties.map((p) => p.title)).toEqual(['Lived in']);

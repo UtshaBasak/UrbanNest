@@ -7,7 +7,7 @@ import Property from '../models/Property.js';
 import Review from '../models/Review.js';
 import User from '../models/User.js';
 import UserRating from '../models/UserRating.js';
-import { DEMO_PASSWORD, seedDatabase } from '../scripts/seedData.js';
+import { createPassphrase, seedDatabase } from '../scripts/seedData.js';
 import {
   app,
   createBooking,
@@ -19,10 +19,10 @@ import {
 
 describe('the admin area', () => {
   it('is closed to everyone else', async () => {
-    await request(app).get('/api/admin/stats').expect(401);
+    expect((await request(app).get('/api/admin/stats')).status).toBe(401);
     for (const role of ['tenant', 'owner']) {
       const person = await signedIn(role);
-      await person.get('/api/admin/stats').expect(403);
+      expect((await person.get('/api/admin/stats')).status).toBe(403);
     }
   });
 
@@ -53,11 +53,17 @@ describe('the admin area', () => {
   it('can switch an account off and on, but not an administrator', async () => {
     const admin = await signedIn('admin');
     const tenant = await createUser();
-    await admin.put(`/api/users/${tenant._id}/status`, { isActive: false }).expect(200);
+    expect((await admin.put(`/api/users/${tenant._id}/status`, { isActive: false })).status).toBe(
+      200
+    );
     expect((await User.findById(tenant._id)).isActive).toBe(false);
-    await admin.put(`/api/users/${tenant._id}/status`, { isActive: 'no' }).expect(400);
-    await admin.put(`/api/users/${admin.user._id}/status`, { isActive: false }).expect(403);
-    await admin.delete(`/api/admin/users/${admin.user._id}`).expect(403);
+    expect((await admin.put(`/api/users/${tenant._id}/status`, { isActive: 'no' })).status).toBe(
+      400
+    );
+    expect(
+      (await admin.put(`/api/users/${admin.user._id}/status`, { isActive: false })).status
+    ).toBe(403);
+    expect((await admin.delete(`/api/admin/users/${admin.user._id}`)).status).toBe(403);
   });
 
   it('merges reviews and ratings by date and can remove either', async () => {
@@ -73,8 +79,8 @@ describe('the admin area', () => {
     await UserRating.create({ rater: owner._id, ratee: tenant._id, context: 'tenant', rating: 4 });
     const { body } = await admin.get('/api/admin/reviews').expect(200);
     expect(body.data.reviews.map((item) => item.type)).toEqual(['user', 'property']);
-    await admin.delete(`/api/admin/reviews/${review._id}?type=property`).expect(200);
-    await admin.delete(`/api/admin/reviews/${review._id}?type=property`).expect(404);
+    expect((await admin.delete(`/api/admin/reviews/${review._id}?type=property`)).status).toBe(200);
+    expect((await admin.delete(`/api/admin/reviews/${review._id}?type=property`)).status).toBe(404);
   });
 });
 
@@ -99,7 +105,7 @@ describe('deleting a person', () => {
       }
     );
 
-    await admin.delete(`/api/admin/users/${_id}`).expect(200);
+    expect((await admin.delete(`/api/admin/users/${_id}`)).status).toBe(200);
     const left = await Promise.all(
       [Property, Booking, LeaveRequest, Review, UserRating, Notification].map((model) =>
         model.countDocuments()
@@ -116,18 +122,21 @@ describe('deleting a person', () => {
       availabilityStatus: 'Booked',
     });
     await createBooking(tenant, property);
-    await admin.delete(`/api/admin/users/${tenant._id}`).expect(200);
+    expect((await admin.delete(`/api/admin/users/${tenant._id}`)).status).toBe(200);
     expect((await Property.findById(property._id)).availabilityStatus).toBe('Available');
   });
 });
 
 describe('the demo data', () => {
   it('fills an empty database with accounts that can sign in', async () => {
-    const { logins, homes } = await seedDatabase();
+    const passphrase = createPassphrase();
+    const { logins, homes } = await seedDatabase({ passphrase });
     expect(await Property.countDocuments()).toBe(homes);
     const browser = await visitor();
     for (const email of logins) {
-      await browser.post('/api/auth/login', { email, password: DEMO_PASSWORD }).expect(200);
+      expect((await browser.post('/api/auth/login', { email, password: passphrase })).status).toBe(
+        200
+      );
     }
     const { body } = await request(app).get('/api/stats').expect(200);
     expect(body.data).toMatchObject({ listings: homes, owners: 3, tenants: 4 });
@@ -135,7 +144,9 @@ describe('the demo data', () => {
 
   it('never touches a database that is in use', async () => {
     await createUser();
-    await expect(seedDatabase()).rejects.toThrow('nothing was added');
+    await expect(seedDatabase({ passphrase: createPassphrase() })).rejects.toThrow(
+      'nothing was added'
+    );
     expect(await User.countDocuments()).toBe(1);
   });
 });

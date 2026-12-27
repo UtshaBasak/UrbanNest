@@ -15,10 +15,11 @@ Object.assign(process.env, {
 });
 
 const { default: connectDB } = await import('../config/db.js');
-const { DEMO_PASSWORD, seedDatabase } = await import('./seedData.js');
+const { createPassphrase, seedDatabase } = await import('./seedData.js');
 await connectDB();
-const { logins } = await seedDatabase();
+const passphrase = createPassphrase();
+const { logins } = await seedDatabase({ passphrase });
 await import('../server.js');
 
-console.log(`\nSign in as ${logins.join(', ')}\nPassword: ${DEMO_PASSWORD}\n`);
+console.log(`\nSign in as ${logins.join(', ')}\nwith: ${passphrase}\n`);
 process.once('exit', () => database.stop());

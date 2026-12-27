@@ -62,7 +62,9 @@ const loadBooking = async (id) => presentBooking(await populateBooking(Booking.f
 
 // POST /api/bookings (tenant)
 export const createBooking = async (req, res) => {
-  const { startDate, endDate, message } = req.body;
+  const { message } = req.body;
+  const startDate = new Date(req.body.startDate);
+  const endDate = new Date(req.body.endDate);
   const propertyId = requireId(req.body.property, 'property');
   const property = await Property.findOne({ _id: propertyId, isActive: true })
     .select('owner title price availabilityStatus')

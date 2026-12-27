@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import Property from '../models/Property.js';
 import User from '../models/User.js';
-import { PASSWORD, createProperty, createUser, signedIn, visitor } from './helpers/app.js';
+import {
+  PASSWORD,
+  makePassword,
+  createProperty,
+  createUser,
+  signedIn,
+  visitor,
+} from './helpers/app.js';
 
 const newcomer = {
   name: 'Rina Akter',
   email: 'Rina@Example.com',
-  password: 'garden-gate-7',
+  password: PASSWORD,
   phone: '+880 1712-345678',
 };
 
@@ -20,12 +27,14 @@ describe('creating an account', () => {
       role: 'tenant',
     });
     expect(JSON.stringify(body)).not.toContain('password');
-    await browser.get('/api/auth/me').expect(200);
+    expect((await browser.get('/api/auth/me')).status).toBe(200);
   });
 
   it('cannot create an administrator', async () => {
     const browser = await visitor();
-    await browser.post('/api/auth/register', { ...newcomer, role: 'admin' }).expect(400);
+    expect((await browser.post('/api/auth/register', { ...newcomer, role: 'admin' })).status).toBe(
+      400
+    );
     expect(await User.countDocuments()).toBe(0);
   });
 
@@ -44,14 +53,16 @@ describe('creating an account', () => {
 
   it('refuses a second account with the same address', async () => {
     const browser = await visitor();
-    await browser.post('/api/auth/register', newcomer).expect(201);
-    await browser.post('/api/auth/register', newcomer).expect(409);
+    expect((await browser.post('/api/auth/register', newcomer)).status).toBe(201);
+    expect((await browser.post('/api/auth/register', newcomer)).status).toBe(409);
   });
 
   it('refuses a picture that could carry a script', async () => {
     const browser = await visitor();
     const profileImage = 'data:image/svg+xml;base64,PHN2Zy8+';
-    await browser.post('/api/auth/register', { ...newcomer, profileImage }).expect(400);
+    expect((await browser.post('/api/auth/register', { ...newcomer, profileImage })).status).toBe(
+      400
+    );
   });
 });
 
@@ -70,45 +81,51 @@ describe('signing in', () => {
 
   it('refuses a query object in place of an address', async () => {
     const browser = await visitor();
-    await browser.post('/api/auth/login', { email: { $ne: null }, password: 'x' }).expect(400);
+    expect(
+      (await browser.post('/api/auth/login', { email: { $ne: null }, password: 'x' })).status
+    ).toBe(400);
   });
 
   it('stops working when the account is deactivated', async () => {
     const tenant = await signedIn('tenant');
     await User.updateOne({ _id: tenant.user._id }, { isActive: false });
-    await tenant.get('/api/auth/me').expect(401);
+    expect((await tenant.get('/api/auth/me')).status).toBe(401);
   });
 
   it('ends when the person signs out', async () => {
     const tenant = await signedIn('tenant');
-    await tenant.post('/api/auth/logout').expect(200);
-    await tenant.get('/api/auth/me').expect(401);
+    expect((await tenant.post('/api/auth/logout')).status).toBe(200);
+    expect((await tenant.get('/api/auth/me')).status).toBe(401);
   });
 });
 
 describe('changing the password', () => {
   it('needs the current one', async () => {
     const tenant = await signedIn('tenant');
-    const change = { currentPassword: 'wrong', newPassword: 'another-gate-8' };
-    await tenant.put('/api/auth/password', change).expect(400);
+    const change = { currentPassword: 'wrong', newPassword: makePassword() };
+    expect((await tenant.put('/api/auth/password', change)).status).toBe(400);
   });
 
   it('signs out other devices and keeps this one', async () => {
     const here = await signedIn('tenant');
     const elsewhere = await visitor();
-    await elsewhere
-      .post('/api/auth/login', { email: here.user.email, password: PASSWORD })
-      .expect(200);
+    expect(
+      (await elsewhere.post('/api/auth/login', { email: here.user.email, password: PASSWORD }))
+        .status
+    ).toBe(200);
     // Sign-in times are kept in whole seconds
     await new Promise((resolve) => setTimeout(resolve, 2100));
 
-    const newPassword = 'another-gate-8';
-    await here.put('/api/auth/password', { currentPassword: PASSWORD, newPassword }).expect(200);
-    await here.get('/api/auth/me').expect(200);
-    await elsewhere.get('/api/auth/me').expect(401);
-    await elsewhere
-      .post('/api/auth/login', { email: here.user.email, password: newPassword })
-      .expect(200);
+    const newPassword = makePassword();
+    expect(
+      (await here.put('/api/auth/password', { currentPassword: PASSWORD, newPassword })).status
+    ).toBe(200);
+    expect((await here.get('/api/auth/me')).status).toBe(200);
+    expect((await elsewhere.get('/api/auth/me')).status).toBe(401);
+    expect(
+      (await elsewhere.post('/api/auth/login', { email: here.user.email, password: newPassword }))
+        .status
+    ).toBe(200);
   });
 });
 
@@ -116,13 +133,13 @@ describe('deleting an account', () => {
   it('removes the listings with it', async () => {
     const owner = await signedIn('owner');
     await createProperty(owner.user);
-    await owner.delete('/api/auth/me').expect(200);
+    expect((await owner.delete('/api/auth/me')).status).toBe(200);
     expect(await Property.countDocuments()).toBe(0);
-    await owner.get('/api/auth/me').expect(401);
+    expect((await owner.get('/api/auth/me')).status).toBe(401);
   });
 
   it('is refused for an administrator', async () => {
     const admin = await signedIn('admin');
-    await admin.delete('/api/auth/me').expect(403);
+    expect((await admin.delete('/api/auth/me')).status).toBe(403);
   });
 });

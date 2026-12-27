@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import request from 'supertest';
 import { createApp } from '../../app.js';
 import Booking from '../../models/Booking.js';
@@ -5,7 +6,8 @@ import Property from '../../models/Property.js';
 import User from '../../models/User.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-export const PASSWORD = 'correct-horse-9';
+export const makePassword = () => `a1-${crypto.randomBytes(8).toString('hex')}`;
+export const PASSWORD = makePassword();
 export const app = createApp({ clientDir: 'no-build-here' });
 export const daysFromNow = (days) => new Date(Date.now() + days * DAY_MS);
 

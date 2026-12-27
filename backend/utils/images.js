@@ -100,18 +100,18 @@ export const presentProperty = (doc) => {
   };
 };
 
+const LISTING_IMAGE = /^\/api\/properties\/([a-f0-9]{24})\/images\/(\d+)(?:\?v=\d+)?$/;
 export const isListingImageAddress = (value) =>
-  typeof value === 'string' &&
-  /^\/api\/properties\/[a-f0-9]{24}\/images\/\d+(\?v=\d+)?$/.test(value);
+  typeof value === 'string' && LISTING_IMAGE.test(value);
 
 // An edited listing sends back the addresses of the photos it keeps. Put the stored photos in
 // their place. Returns null when an address points at a photo this listing does not have.
 export const restoreStoredImages = (images, storedList, propertyId) => {
-  const own = new RegExp(`^/api/properties/${propertyId}/images/(\\d+)(?:\\?.*)?$`);
   const restored = images.map((image) => {
-    const match = own.exec(image);
-    if (match) return storedList[Number(match[1])];
-    return isListingImageAddress(image) ? undefined : image; // the address of another listing's photo
+    const match = LISTING_IMAGE.exec(image);
+    if (!match) return image;
+    const [, listing, index] = match;
+    return listing === String(propertyId) ? storedList[Number(index)] : undefined;
   });
   return restored.every(Boolean) ? restored : null;
 };
