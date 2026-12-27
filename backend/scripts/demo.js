@@ -21,5 +21,6 @@ const passphrase = createPassphrase();
 const { logins } = await seedDatabase({ passphrase });
 await import('../server.js');
 
-console.log(`\nSign in as ${logins.join(', ')}\nwith: ${passphrase}\n`);
+// The phrase opens this temporary database only, and changes on every run
+process.stdout.write(`\nSign in as ${logins.join(', ')}\nwith: ${passphrase}\n\n`);
 process.once('exit', () => database.stop());
