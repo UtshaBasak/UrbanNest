@@ -50,7 +50,7 @@ bookingSchema.pre('validate', function () {
   // already started can still be cancelled, decided or shortened
   const datesChanged = this.isNew || this.isModified('startDate') || this.isModified('endDate');
   if (datesChanged && this.startDate >= this.endDate) {
-    throw new Error('End date must be after start date');
+    this.invalidate('endDate', 'End date must be after start date');
   }
 
   // New bookings cannot start in the past (same-day bookings are allowed)
@@ -60,9 +60,12 @@ bookingSchema.pre('validate', function () {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     if (startDay < today) {
-      throw new Error('Start date cannot be in the past');
+      this.invalidate('startDate', 'Start date cannot be in the past');
     }
   }
 });
+
+bookingSchema.index({ property: 1, status: 1, startDate: 1, endDate: 1 });
+bookingSchema.index({ tenant: 1, createdAt: -1 });
 
 export default mongoose.model('Booking', bookingSchema);

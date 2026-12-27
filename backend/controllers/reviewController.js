@@ -1,283 +1,140 @@
-import mongoose from 'mongoose';
-import { validationResult } from 'express-validator';
-import Review from '../models/Review.js';
-import Property from '../models/Property.js';
 import Booking from '../models/Booking.js';
-import { parsePagination, buildPagination } from '../utils/request.js';
+import Property from '../models/Property.js';
+import Review from '../models/Review.js';
+import { conflict, forbidden, notFound } from '../utils/httpError.js';
+import {
+  PERSON_SELECT,
+  PROPERTY_CARD_SELECT,
+  presentProperty,
+  presentUser,
+} from '../utils/images.js';
+import { notify } from '../utils/notify.js';
+import { buildPagination, parsePagination, requireId } from '../utils/request.js';
 
-// A tenant may review a property once their approved or completed stay has started
-const hasEligibleStay = (tenantId, propertyId) =>
+const presentReview = (review) => ({
+  ...review,
+  tenant: presentUser(review.tenant),
+  property: presentProperty(review.property),
+});
+
+const populateReview = (query) =>
+  query.populate('tenant', PERSON_SELECT).populate('property', PROPERTY_CARD_SELECT).lean();
+
+const listReviews = async (filter, query) => {
+  const { page, limit, skip } = parsePagination(query, { defaultLimit: 10 });
+  const [reviews, total] = await Promise.all([
+    populateReview(Review.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit)),
+    Review.countDocuments(filter),
+  ]);
+  return { reviews: reviews.map(presentReview), pagination: buildPagination(total, page, limit) };
+};
+
+// A tenant may review a home once an approved stay there has begun
+const hasStayed = (tenant, property) =>
   Booking.exists({
-    tenant: tenantId,
-    property: propertyId,
+    tenant,
+    property,
     status: { $in: ['approved', 'completed'] },
     startDate: { $lte: new Date() },
   });
 
-// @desc Create review
-// @route POST /api/reviews
-// @access Private (Tenant)
+// POST /api/reviews (tenant)
 export const createReview = async (req, res) => {
-  try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({
-        message: 'Validation failed',
-        errors: errors.array(),
-      });
-    }
-
-    const { property: propertyId, rating, comment } = req.body;
-    if (typeof propertyId !== 'string') {
-      return res.status(400).json({ message: 'Invalid property ID' });
-    }
-
-    // Check if property exists
-    const property = await Property.findOne({ _id: propertyId, isActive: true });
-    if (!property) {
-      return res.status(404).json({ message: 'Property not found' });
-    }
-
-    if (!(await hasEligibleStay(req.user._id, propertyId))) {
-      return res.status(400).json({
-        message: 'You can only review properties where your approved booking has started',
-      });
-    }
-
-    // Check if user already reviewed this property
-    const existingReview = await Review.findOne({
-      tenant: req.user._id,
-      property: propertyId,
-    });
-
-    if (existingReview) {
-      return res.status(400).json({ message: 'You have already reviewed this property' });
-    }
-
-    const review = new Review({
-      tenant: req.user._id,
-      property: propertyId,
-      rating,
-      comment,
-    });
-
-    await review.save();
-
-    const populatedReview = await Review.findById(review._id)
-      .populate('tenant', 'name profileImage')
-      .populate('property', 'title');
-
-    res.status(201).json({
-      message: 'Review created successfully',
-      data: { review: populatedReview },
-    });
-  } catch (error) {
-    // Unique index on tenant+property catches concurrent duplicate submissions
-    if (error?.code === 11000) {
-      return res.status(400).json({ message: 'You have already reviewed this property' });
-    }
-    console.error('Create review error:', error);
-    res.status(500).json({ message: 'Server error while creating review' });
+  const { rating, comment } = req.body;
+  const propertyId = requireId(req.body.property, 'property');
+  const property = await Property.findOne({ _id: propertyId, isActive: true })
+    .select('owner title')
+    .lean();
+  if (!property) throw notFound('Property');
+  if (!(await hasStayed(req.user._id, propertyId))) {
+    throw forbidden('You can review a home once your approved stay there has started');
   }
+  if (await Review.exists({ tenant: req.user._id, property: propertyId })) {
+    throw conflict('You have already reviewed this home');
+  }
+
+  const { _id } = await Review.create({
+    tenant: req.user._id,
+    property: propertyId,
+    rating,
+    comment,
+  });
+  await notify({
+    user: property.owner,
+    title: 'New review',
+    message: `${req.user.name} gave ${property.title} ${rating} out of 5.`,
+    link: `/properties/${propertyId}/reviews`,
+    meta: { propertyId },
+  });
+  const review = presentReview(await populateReview(Review.findById(_id)));
+  res.status(201).json({ message: 'Thank you for your review', data: { review } });
 };
 
-// @desc Check if current user can review a property (tenant with approved booking)
-// @route GET /api/reviews/can-review?propertyId=
-// @access Private (Tenant)
+// GET /api/reviews/can-review/check?propertyId= (tenant)
 export const canReviewCheck = async (req, res) => {
-  try {
-    const { propertyId } = req.query;
-    if (typeof propertyId !== 'string' || !mongoose.isValidObjectId(propertyId)) {
-      return res.status(400).json({ message: 'A valid propertyId is required' });
-    }
-    const [eligible, alreadyReviewed] = await Promise.all([
-      hasEligibleStay(req.user._id, propertyId),
-      Review.exists({ tenant: req.user._id, property: propertyId }),
-    ]);
-    return res.json({
-      data: { canReview: !!eligible && !alreadyReviewed, alreadyReviewed: !!alreadyReviewed },
-    });
-  } catch (error) {
-    console.error('canReviewCheck error:', error);
-    res.status(500).json({ message: 'Server error while checking review permission' });
-  }
+  const propertyId = requireId(req.query.propertyId, 'property');
+  const [stayed, reviewed] = await Promise.all([
+    hasStayed(req.user._id, propertyId),
+    Review.exists({ tenant: req.user._id, property: propertyId }),
+  ]);
+  res.json({
+    data: { canReview: Boolean(stayed) && !reviewed, alreadyReviewed: Boolean(reviewed) },
+  });
 };
 
-// @desc Get reviews for a property
-// @route GET /api/reviews/property/:propertyId
-// @access Public
+// GET /api/reviews/property/:propertyId (public)
 export const getPropertyReviews = async (req, res) => {
-  try {
-    const { propertyId } = req.params;
-    const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 10 });
-
-    const reviews = await Review.find({
-      property: propertyId,
-      isPublic: true,
-    })
-      .populate('tenant', 'name profileImage')
-      .sort({ createdAt: -1 })
-      .limit(limit)
-      .skip(skip);
-
-    const total = await Review.countDocuments({
-      property: propertyId,
-      isPublic: true,
-    });
-
-    // Calculate average rating
-    const ratingStats = await Review.aggregate([
-      { $match: { property: new mongoose.Types.ObjectId(propertyId), isPublic: true } },
-      {
-        $group: {
-          _id: null,
-          averageRating: { $avg: '$rating' },
-          totalReviews: { $sum: 1 },
-        },
+  const property = Review.schema.path('property').cast(req.params.propertyId);
+  const filter = { property, isPublic: true };
+  const [list, groups] = await Promise.all([
+    listReviews(filter, req.query),
+    Review.aggregate([{ $match: filter }, { $group: { _id: '$rating', count: { $sum: 1 } } }]),
+  ]);
+  const totalReviews = groups.reduce((sum, { count }) => sum + count, 0);
+  const totalStars = groups.reduce((sum, { _id, count }) => sum + _id * count, 0);
+  res.json({
+    data: {
+      ...list,
+      stats: {
+        averageRating: totalReviews ? totalStars / totalReviews : 0,
+        totalReviews,
+        // How many reviews gave each number of stars
+        spread: Object.fromEntries(
+          [5, 4, 3, 2, 1].map((stars) => [stars, groups.find((g) => g._id === stars)?.count || 0])
+        ),
       },
-    ]);
-
-    const { averageRating = 0, totalReviews = 0 } = ratingStats[0] || {};
-    const stats = { averageRating, totalReviews };
-
-    res.json({
-      data: {
-        reviews,
-        stats,
-        pagination: buildPagination(total, page, limit),
-      },
-    });
-  } catch (error) {
-    console.error('Get property reviews error:', error);
-    res.status(500).json({ message: 'Server error while fetching reviews' });
-  }
+    },
+  });
 };
 
-// @desc Get user's reviews
-// @route GET /api/reviews/my
-// @access Private
+// GET /api/reviews/my
 export const getMyReviews = async (req, res) => {
-  try {
-    const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 10 });
-
-    const reviews = await Review.find({ tenant: req.user._id })
-      .populate('property', 'title images location')
-      .sort({ createdAt: -1 })
-      .limit(limit)
-      .skip(skip);
-
-    const total = await Review.countDocuments({ tenant: req.user._id });
-
-    res.json({
-      data: {
-        reviews,
-        pagination: buildPagination(total, page, limit),
-      },
-    });
-  } catch (error) {
-    console.error('Get my reviews error:', error);
-    res.status(500).json({ message: 'Server error while fetching reviews' });
-  }
+  res.json({ data: await listReviews({ tenant: req.user._id }, req.query) });
 };
 
-// @desc Get reviews for owner's properties
-// @route GET /api/reviews/my-properties
-// @access Private (Owner)
+// GET /api/reviews/my-properties (owner)
 export const getMyPropertiesReviews = async (req, res) => {
-  try {
-    const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 10 });
-
-    // First, get all properties owned by the current user
-    const propertyIds = await Property.find({ owner: req.user._id }).distinct('_id');
-
-    // Then get all reviews for these properties
-    const reviews = await Review.find({ property: { $in: propertyIds } })
-      .populate('property', 'title images location')
-      .populate('tenant', 'name email')
-      .sort({ createdAt: -1 })
-      .limit(limit)
-      .skip(skip);
-
-    const total = await Review.countDocuments({ property: { $in: propertyIds } });
-
-    res.json({
-      message: 'Reviews for owner properties fetched successfully',
-      data: {
-        reviews,
-        pagination: buildPagination(total, page, limit),
-      },
-    });
-  } catch (error) {
-    console.error('Get my properties reviews error:', error);
-    res.status(500).json({ message: 'Server error while fetching property reviews' });
-  }
+  const properties = await Property.distinct('_id', { owner: req.user._id });
+  res.json({ data: await listReviews({ property: { $in: properties } }, req.query) });
 };
 
-// @desc Update review
-// @route PUT /api/reviews/:id
-// @access Private (Review owner)
+// PUT /api/reviews/:id (its author)
 export const updateReview = async (req, res) => {
-  try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({
-        message: 'Validation failed',
-        errors: errors.array(),
-      });
-    }
-
-    const review = await Review.findById(req.params.id);
-
-    if (!review) {
-      return res.status(404).json({ message: 'Review not found' });
-    }
-
-    // Check if user owns the review
-    if (review.tenant.toString() !== req.user._id.toString()) {
-      return res.status(403).json({ message: 'Access denied' });
-    }
-
-    const { rating, comment } = req.body;
-
-    review.rating = rating;
-    review.comment = comment;
-    await review.save();
-
-    const updatedReview = await Review.findById(review._id)
-      .populate('tenant', 'name profileImage')
-      .populate('property', 'title');
-
-    res.json({
-      message: 'Review updated successfully',
-      data: { review: updatedReview },
-    });
-  } catch (error) {
-    console.error('Update review error:', error);
-    res.status(500).json({ message: 'Server error while updating review' });
-  }
+  const review = await Review.findById(req.params.id);
+  if (!review) throw notFound('Review');
+  if (String(review.tenant) !== String(req.user._id)) throw forbidden();
+  review.set({ rating: req.body.rating, comment: req.body.comment });
+  await review.save();
+  const updated = presentReview(await populateReview(Review.findById(review._id)));
+  res.json({ message: 'Review updated', data: { review: updated } });
 };
 
-// @desc Delete review
-// @route DELETE /api/reviews/:id
-// @access Private (Review owner, Admin)
+// DELETE /api/reviews/:id (its author, admin)
 export const deleteReview = async (req, res) => {
-  try {
-    const review = await Review.findById(req.params.id);
-
-    if (!review) {
-      return res.status(404).json({ message: 'Review not found' });
-    }
-
-    // Check if user owns the review or is admin
-    if (req.user.role !== 'admin' && review.tenant.toString() !== req.user._id.toString()) {
-      return res.status(403).json({ message: 'Access denied' });
-    }
-
-    await Review.findByIdAndDelete(req.params.id);
-
-    res.json({ message: 'Review deleted successfully' });
-  } catch (error) {
-    console.error('Delete review error:', error);
-    res.status(500).json({ message: 'Server error while deleting review' });
-  }
+  const review = await Review.findById(req.params.id).select('tenant').lean();
+  if (!review) throw notFound('Review');
+  if (req.user.role !== 'admin' && String(review.tenant) !== String(req.user._id))
+    throw forbidden();
+  await Review.deleteOne({ _id: review._id });
+  res.json({ message: 'Review removed' });
 };

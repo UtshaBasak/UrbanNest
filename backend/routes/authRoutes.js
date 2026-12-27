@@ -1,79 +1,76 @@
 import express from 'express';
 import { body } from 'express-validator';
 import {
-  register,
+  changePassword,
+  deleteCurrentUser,
+  getCurrentUser,
   login,
   logout,
-  getCurrentUser,
-  updateCurrentUser,
-  deleteCurrentUser,
+  register,
 } from '../controllers/authController.js';
+import { updateCurrentUser } from '../controllers/userController.js';
 import { authenticateToken } from '../middleware/auth.js';
-import { normalizePhone, PHONE_PATTERN } from '../utils/request.js';
+import { validate } from '../middleware/validate.js';
+import { passwordProblem } from '../utils/passwordPolicy.js';
+import { avatarRule, nameRule, phoneRule } from './rules.js';
 
 const router = express.Router();
 
-// Validation rules
-const registerValidation = [
-  body('name')
-    .isString()
-    .trim()
-    .isLength({ min: 2, max: 100 })
-    .withMessage('Name must be 2-100 characters'),
-  body('email')
-    .isEmail()
-    .normalizeEmail({
-      gmail_remove_dots: false,
-      gmail_remove_subaddress: false,
-      gmail_convert_googlemaildotcom: false,
-    })
-    .withMessage('Please enter a valid email'),
-  body('password')
-    .isString()
-    .isLength({ min: 6, max: 128 })
-    .withMessage('Password must be 6-128 characters'),
-  body('phone')
-    .customSanitizer(normalizePhone)
-    .matches(PHONE_PATTERN)
-    .withMessage('Please enter a valid phone number'),
-  body('profileImage').optional().isString().withMessage('Profile image must be a string'),
-  body('role').optional().isIn(['owner', 'tenant']).withMessage('Invalid role'),
-];
+const emailRule = body('email')
+  .isString()
+  .isEmail()
+  .normalizeEmail({
+    gmail_remove_dots: false,
+    gmail_remove_subaddress: false,
+    gmail_convert_googlemaildotcom: false,
+  })
+  .withMessage('Please enter a valid email');
 
-const loginValidation = [
-  body('email')
-    .isEmail()
-    .normalizeEmail({
-      gmail_remove_dots: false,
-      gmail_remove_subaddress: false,
-      gmail_convert_googlemaildotcom: false,
-    })
-    .withMessage('Please enter a valid email'),
-  body('password').isString().notEmpty().withMessage('Password is required'),
-];
+const newPasswordRule = (field) =>
+  body(field).custom((value) => {
+    const problem = passwordProblem(value);
+    if (problem) throw new Error(problem);
+    return true;
+  });
 
-const updateProfileValidation = [
-  body('name')
-    .optional()
-    .isString()
-    .trim()
-    .isLength({ min: 2, max: 100 })
-    .withMessage('Name must be 2-100 characters'),
-  body('phone')
-    .optional()
-    .customSanitizer(normalizePhone)
-    .matches(PHONE_PATTERN)
-    .withMessage('Please enter a valid phone number'),
-  // Accept any non-empty string to allow base64 data URLs or hosted URLs
-  body('profileImage').optional().isString().withMessage('Profile image must be a string'),
-];
-
-// Routes
-router.post('/register', registerValidation, register);
-router.post('/login', loginValidation, login);
+router.post(
+  '/register',
+  validate([
+    nameRule(),
+    emailRule,
+    newPasswordRule('password'),
+    phoneRule(),
+    avatarRule(),
+    body('role').optional().isIn(['owner', 'tenant']).withMessage('Choose tenant or owner'),
+  ]),
+  register
+);
+router.post(
+  '/login',
+  validate([
+    emailRule,
+    body('password').isString().notEmpty().withMessage('Please enter your password'),
+  ]),
+  login
+);
 router.post('/logout', logout);
+
 router.get('/me', authenticateToken, getCurrentUser);
-router.put('/me', authenticateToken, updateProfileValidation, updateCurrentUser);
+router.put(
+  '/me',
+  authenticateToken,
+  validate([nameRule().optional(), phoneRule().optional(), avatarRule()]),
+  updateCurrentUser
+);
 router.delete('/me', authenticateToken, deleteCurrentUser);
+router.put(
+  '/password',
+  authenticateToken,
+  validate([
+    body('currentPassword').isString().notEmpty().withMessage('Please enter your current password'),
+    newPasswordRule('newPassword'),
+  ]),
+  changePassword
+);
 
 export default router;

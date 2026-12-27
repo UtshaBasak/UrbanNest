@@ -1,227 +1,89 @@
-import jwt from 'jsonwebtoken';
-import { validationResult } from 'express-validator';
+import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
+import { signIn, signOut } from '../middleware/auth.js';
 import { deleteUserCascade } from '../utils/cascadeDelete.js';
+import { HttpError, badRequest, conflict, forbidden } from '../utils/httpError.js';
+import { ACCOUNT_SELECT, presentUser } from '../utils/images.js';
 import { runInTransaction } from '../utils/transaction.js';
-import { handleKnownDbError } from '../utils/request.js';
 
-const TOKEN_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+// Compared against when no account matches, so a wrong address takes as long as a wrong password
+const DECOY_HASH = bcrypt.hashSync(
+  'no-account-uses-this',
+  process.env.NODE_ENV === 'test' ? 4 : 12
+);
 
-// Generate JWT token
-const generateToken = (userId) => {
-  return jwt.sign({ userId }, process.env.JWT_SECRET, {
-    expiresIn: '7d',
-  });
+// What an account sees of itself
+const toAccount = (doc) => {
+  const { _id, name, email, phone, role, profileImage, createdAt } = presentUser(doc);
+  return { id: _id, name, email, phone, role, profileImage, createdAt };
 };
+const loadAccount = async (id) => toAccount(await User.findById(id).select(ACCOUNT_SELECT));
 
-// Shared cookie options. Set COOKIE_SAME_SITE=none when the frontend and API
-// are served from different domains (requires HTTPS).
-const cookieOptions = () => {
-  const sameSite = process.env.COOKIE_SAME_SITE || 'strict';
-  return {
-    httpOnly: true,
-    // Browsers reject SameSite=None cookies that are not Secure
-    secure: process.env.NODE_ENV === 'production' || sameSite === 'none',
-    sameSite,
-    path: '/',
-  };
-};
-
-// Set secure HTTP-only cookie
-const setTokenCookie = (res, token) => {
-  res.cookie('token', token, { ...cookieOptions(), maxAge: TOKEN_MAX_AGE_MS });
-};
-
-const clearTokenCookie = (res) => {
-  res.clearCookie('token', cookieOptions());
-};
-
-// Public shape of a user returned by auth endpoints
-const toAuthUser = (user) => ({
-  id: user._id,
-  name: user.name,
-  email: user.email,
-  phone: user.phone,
-  role: user.role,
-  profileImage: user.profileImage,
-});
-
-// @desc Delete current user (hard delete + cascade)
-// @route DELETE /api/auth/me
-// @access Private
-export const deleteCurrentUser = async (req, res) => {
-  try {
-    if (req.user.role === 'admin') {
-      return res.status(403).json({ message: 'Admin accounts cannot be deleted' });
-    }
-
-    await runInTransaction(async (session) => {
-      const user = await User.findById(req.user._id).session(session);
-      if (!user) throw new Error('User not found');
-      await deleteUserCascade(user, session);
-    });
-
-    clearTokenCookie(res);
-    return res.json({ message: 'Account and related data deleted successfully' });
-  } catch (error) {
-    console.error('Delete account error:', error);
-    res.status(500).json({ message: 'Server error during account deletion' });
-  }
-};
-
-// @desc Register user
-// @route POST /api/auth/register
-// @access Public
+// POST /api/auth/register (public)
 export const register = async (req, res) => {
-  try {
-    // Check validation errors
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({
-        message: 'Validation failed',
-        errors: errors.array(),
-      });
-    }
-
-    const { name, email, password, phone, role, profileImage } = req.body;
-    // Only plain strings may reach the query (rejects objects like {"$ne": null})
-    if (typeof email !== 'string') {
-      return res.status(400).json({ message: 'Please enter a valid email' });
-    }
-
-    // Check if user already exists
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ message: 'User already exists with this email' });
-    }
-
-    // Create user (admin accounts can only be created via scripts/createAdmin.js)
-    const user = new User({
-      name,
-      email,
-      password,
-      phone,
-      role: role === 'owner' ? 'owner' : 'tenant',
-      profileImage: profileImage || '',
-    });
-
-    await user.save();
-
-    // Generate token and set cookie
-    const token = generateToken(user._id);
-    setTokenCookie(res, token);
-
-    res.status(201).json({
-      message: 'User registered successfully',
-      data: {
-        user: toAuthUser(user),
-      },
-    });
-  } catch (error) {
-    if (handleKnownDbError(res, error)) return;
-    console.error('Registration error:', error);
-    res.status(500).json({ message: 'Server error during registration' });
+  const { name, email, password, phone, role, profileImage } = req.body;
+  if (await User.exists({ email: String(email) })) {
+    throw conflict('An account with this email already exists. Try signing in instead.');
   }
-};
-
-// @desc Login user
-// @route POST /api/auth/login
-// @access Public
-export const login = async (req, res) => {
-  try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({
-        message: 'Validation failed',
-        errors: errors.array(),
-      });
-    }
-
-    const { email, password } = req.body;
-    if (typeof email !== 'string') {
-      return res.status(400).json({ message: 'Please enter a valid email' });
-    }
-
-    const user = await User.findOne({ email });
-    if (!user || !user.isActive) {
-      return res.status(401).json({ message: 'Invalid credentials' });
-    }
-
-    // Check password
-    const isPasswordValid = await user.comparePassword(password);
-    if (!isPasswordValid) {
-      return res.status(401).json({ message: 'Invalid credentials' });
-    }
-
-    // Generate token and set cookie
-    const token = generateToken(user._id);
-    setTokenCookie(res, token);
-
-    res.json({
-      message: 'Login successful',
-      data: {
-        user: toAuthUser(user),
-      },
-    });
-  } catch (error) {
-    console.error('Login error:', error);
-    res.status(500).json({ message: 'Server error during login' });
-  }
-};
-
-// @desc Logout user
-// @route POST /api/auth/logout
-// @access Private
-export const logout = (req, res) => {
-  clearTokenCookie(res);
-
-  res.json({ message: 'Logout successful' });
-};
-
-// @desc Get current user
-// @route GET /api/auth/me
-// @access Private
-export const getCurrentUser = (req, res) => {
-  res.json({
-    data: {
-      user: toAuthUser(req.user),
-    },
+  // Administrators are created with `npm run create-admin`, never here
+  const user = await User.create({
+    name,
+    email,
+    password,
+    phone,
+    role: role === 'owner' ? 'owner' : 'tenant',
+    profileImage: profileImage || '',
+  });
+  signIn(res, user._id);
+  res.status(201).json({
+    message: 'Welcome to UrbanNest',
+    data: { user: await loadAccount(user._id) },
   });
 };
 
-// @desc Update current user
-// @route PUT /api/auth/me
-// @access Private
-export const updateCurrentUser = async (req, res) => {
-  try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({
-        message: 'Validation failed',
-        errors: errors.array(),
-      });
-    }
+// POST /api/auth/login (public)
+export const login = async (req, res) => {
+  const { email, password } = req.body;
+  const user = await User.findOne({ email: String(email) }).select('password isActive');
+  const matches = await bcrypt.compare(password, user?.password || DECOY_HASH);
+  if (!user?.isActive || !matches) throw new HttpError(401, 'Wrong email or password');
 
-    const { name, phone, profileImage } = req.body;
-    const updates = {};
-    if (typeof name === 'string') updates.name = name;
-    if (typeof phone === 'string') updates.phone = phone;
-    if (typeof profileImage === 'string') updates.profileImage = profileImage;
+  signIn(res, user._id);
+  res.json({ message: 'Signed in', data: { user: await loadAccount(user._id) } });
+};
 
-    const user = await User.findByIdAndUpdate(req.user._id, updates, {
-      returnDocument: 'after',
-      runValidators: true,
-    });
+// POST /api/auth/logout (public)
+export const logout = (req, res) => {
+  signOut(res);
+  res.json({ message: 'Signed out' });
+};
 
-    res.json({
-      message: 'Profile updated successfully',
-      data: {
-        user,
-      },
-    });
-  } catch (error) {
-    if (handleKnownDbError(res, error)) return;
-    console.error('Profile update error:', error);
-    res.status(500).json({ message: 'Server error during profile update' });
+// GET /api/auth/me
+export const getCurrentUser = (req, res) => {
+  res.json({ data: { user: toAccount(req.user) } });
+};
+
+// PUT /api/auth/password
+export const changePassword = async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  const user = await User.findById(req.user._id).select('password');
+  if (!(await user.comparePassword(currentPassword))) {
+    throw badRequest('Your current password is not right');
   }
+  if (currentPassword === newPassword) throw badRequest('Choose a password you are not using now');
+
+  user.password = newPassword;
+  user.passwordChangedAt = new Date();
+  await user.save();
+  // Every earlier sign-in stops working; this browser gets a new one
+  signIn(res, user._id);
+  res.json({ message: 'Password changed. Other devices have been signed out.' });
+};
+
+// DELETE /api/auth/me: removes the account and everything attached to it
+export const deleteCurrentUser = async (req, res) => {
+  if (req.user.role === 'admin') throw forbidden('Admin accounts cannot be deleted');
+  await runInTransaction((session) => deleteUserCascade(req.user, session));
+  signOut(res);
+  res.json({ message: 'Your account and its data have been deleted' });
 };

@@ -10,7 +10,7 @@
   },
   "author": "Utsha Basak",
   "engines": {
-    "node": ">=22"
+    "node": "^22.13.0 || >=24.0.0"
   },
   "scripts": {
     "install:all": "npm install && npm install --prefix backend && npm install --prefix frontend",
@@ -21,7 +21,11 @@
     "start": "npm start --prefix backend",
     "create-admin": "npm run create-admin --prefix backend --",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "demo": "concurrently -n api,web -c blue,green \"npm run demo --prefix backend\" \"npm run dev --prefix frontend\"",
+    "seed": "npm run seed --prefix backend",
+    "lint": "npm run lint --prefix backend",
+    "test": "npm test --prefix backend"
   },
   "devDependencies": {
     "concurrently": "^10.0.7",

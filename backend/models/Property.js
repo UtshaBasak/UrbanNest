@@ -1,21 +1,12 @@
 import mongoose from 'mongoose';
-
-// Function to generate unique 8-character alphanumeric ID
-const generateUniquePropertyId = () => {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  let result = '';
-  for (let i = 0; i < 8; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return result;
-};
+import { generatePropertyId } from '../utils/propertyId.js';
 
 const propertySchema = new mongoose.Schema(
   {
     propertyId: {
       type: String,
       unique: true,
-      default: generateUniquePropertyId,
+      default: generatePropertyId,
     },
     owner: {
       type: mongoose.Schema.Types.ObjectId,
@@ -95,8 +86,9 @@ const propertySchema = new mongoose.Schema(
   }
 );
 
-// Index for geospatial queries
-propertySchema.index({ 'coordinates.latitude': 1, 'coordinates.longitude': 1 });
+propertySchema.index({ latitude: 1, longitude: 1 });
+propertySchema.index({ isActive: 1, createdAt: -1 });
+propertySchema.index({ owner: 1, isActive: 1 });
 propertySchema.index({ price: 1, bedrooms: 1, availabilityStatus: 1 });
 
 export default mongoose.model('Property', propertySchema);

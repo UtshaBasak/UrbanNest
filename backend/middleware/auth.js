@@ -1,95 +1,80 @@
 import jwt from 'jsonwebtoken';
-import mongoose from 'mongoose';
 import User from '../models/User.js';
+import { ACCOUNT_SELECT } from '../utils/images.js';
+import { HttpError, forbidden, notFound } from '../utils/httpError.js';
 
-const findUserFromToken = async (token) => {
-  const decoded = jwt.verify(token, process.env.JWT_SECRET);
-  const user = await User.findById(decoded.userId).select('-password');
-  return user && user.isActive ? user : null;
+const TOKEN_LIFETIME_SECONDS = 7 * 24 * 60 * 60;
+const TOKEN_COOKIE = 'token';
+
+// Set COOKIE_SAME_SITE=none only when the site and the API are on different domains
+const cookieOptions = () => {
+  const sameSite = process.env.COOKIE_SAME_SITE || 'strict';
+  return {
+    httpOnly: true,
+    // Browsers reject SameSite=None cookies that are not Secure
+    secure: process.env.NODE_ENV === 'production' || sameSite === 'none',
+    sameSite,
+    path: '/',
+  };
 };
 
-// Verify JWT token from HTTP-only cookie
-export const authenticateToken = async (req, res, next) => {
-  try {
-    const token = req.cookies.token;
-
-    if (!token) {
-      return res.status(401).json({ message: 'Access denied. No token provided.' });
-    }
-
-    const user = await findUserFromToken(token);
-    if (!user) {
-      return res.status(401).json({ message: 'Invalid token or user not found.' });
-    }
-
-    req.user = user;
-    next();
-  } catch (error) {
-    res.status(401).json({ message: 'Invalid token.' });
-  }
+export const signIn = (res, userId) => {
+  const token = jwt.sign({ userId }, process.env.JWT_SECRET, {
+    algorithm: 'HS256',
+    expiresIn: TOKEN_LIFETIME_SECONDS,
+  });
+  res.cookie(TOKEN_COOKIE, token, { ...cookieOptions(), maxAge: TOKEN_LIFETIME_SECONDS * 1000 });
 };
 
-// Attach req.user when a valid cookie is present, but never reject the request.
-// Used by public endpoints that reveal more to the owner of the data.
-export const optionalAuth = async (req, res, next) => {
+export const signOut = (res) => res.clearCookie(TOKEN_COOKIE, cookieOptions());
+
+const findSignedInUser = async (req) => {
+  const token = req.cookies[TOKEN_COOKIE];
+  if (!token) return null;
+
+  let payload;
   try {
-    const token = req.cookies.token;
-    if (token) {
-      req.user = (await findUserFromToken(token)) || undefined;
-    }
+    payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
   } catch {
-    req.user = undefined;
+    return null;
   }
+  const user = await User.findById(payload.userId).select(ACCOUNT_SELECT);
+  if (!user?.isActive) return null;
+  // A new password signs out every other device. `iat` is in whole seconds, hence the margin.
+  const issuedAt = payload.iat * 1000;
+  if (user.passwordChangedAt && issuedAt < user.passwordChangedAt.getTime() - 1000) return null;
+  return user;
+};
+
+export const authenticateToken = async (req, res, next) => {
+  const user = await findSignedInUser(req);
+  if (!user) throw new HttpError(401, 'Please sign in to continue');
+  req.user = user;
   next();
 };
 
-// Role-based access control
-export const authorize = (...roles) => {
-  return (req, res, next) => {
-    if (!req.user) {
-      return res.status(401).json({ message: 'Authentication required.' });
-    }
-
-    if (!roles.includes(req.user.role)) {
-      return res.status(403).json({
-        message: 'Access denied. Insufficient permissions.',
-      });
-    }
-
-    next();
-  };
+// Sets req.user when someone is signed in and lets everyone else through. For public endpoints
+// that show more to the person the data belongs to.
+export const optionalAuth = async (req, res, next) => {
+  req.user = (await findSignedInUser(req)) || undefined;
+  next();
 };
 
-// Check that the authenticated user owns the resource (admins always pass).
-// ownerField names the document field holding the owner's user id.
-export const checkOwnership = (Model, paramName = 'id', ownerField = 'owner') => {
-  return async (req, res, next) => {
-    try {
-      const resourceId = req.params[paramName];
-      if (!mongoose.isValidObjectId(resourceId)) {
-        return res.status(400).json({ message: 'Invalid id' });
-      }
-
-      const resource = await Model.findById(resourceId);
-      if (!resource) {
-        return res.status(404).json({ message: 'Resource not found' });
-      }
-
-      if (req.user.role === 'admin') {
-        return next();
-      }
-
-      const ownerId = resource[ownerField];
-      if (!ownerId || ownerId.toString() !== req.user._id.toString()) {
-        return res.status(403).json({
-          message: 'Access denied. You can only access your own resources.',
-        });
-      }
-
-      next();
-    } catch (error) {
-      console.error('Ownership check error:', error);
-      res.status(500).json({ message: 'Server error during authorization' });
+export const authorize =
+  (...roles) =>
+  (req, res, next) => {
+    if (!roles.includes(req.user?.role)) {
+      throw forbidden('Your account cannot do this');
     }
+    next();
   };
+
+// Only the owner of a listing, or an administrator, may go on
+export const checkOwnership = (Model, what) => async (req, res, next) => {
+  const resource = await Model.findById(req.params.id).select('owner').lean();
+  if (!resource) throw notFound(what);
+  if (req.user.role !== 'admin' && String(resource.owner) !== String(req.user._id)) {
+    throw forbidden(`This ${what.toLowerCase()} belongs to someone else`);
+  }
+  next();
 };

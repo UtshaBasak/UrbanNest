@@ -53,5 +53,5 @@ export const csrfProtection = (req, res, next) => {
 // @route GET /api/csrf-token
 // @access Public
 export const getCsrfToken = (req, res) => {
-  res.json({ data: { csrfToken: res.locals.csrfToken } });
+  res.set('Cache-Control', 'no-store').json({ data: { csrfToken: res.locals.csrfToken } });
 };

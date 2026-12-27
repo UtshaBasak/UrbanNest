@@ -1,75 +1,84 @@
 import express from 'express';
 import { body } from 'express-validator';
 import {
+  AVAILABILITY_STATUSES,
+  PROPERTY_TYPES,
+  createProperty,
+  deleteProperty,
+  getFacets,
   getProperties,
+  getPropertiesByOwner,
   getProperty,
   getPropertyByPropertyId,
-  createProperty,
-  updateProperty,
-  deleteProperty,
-  getPropertiesByOwner,
-  getTopRatedProperties,
+  getPropertyImage,
   getSuggestedProperties,
+  getTopRatedProperties,
+  updateProperty,
 } from '../controllers/propertyController.js';
-import { authenticateToken, authorize, checkOwnership } from '../middleware/auth.js';
-import { registerObjectIdParams } from '../utils/request.js';
+import { authenticateToken, authorize, checkOwnership, optionalAuth } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
 import Property from '../models/Property.js';
+import {
+  MAX_IMAGES,
+  MAX_TOTAL_IMAGES_LENGTH,
+  isImageReference,
+  isListingImageAddress,
+} from '../utils/images.js';
+import { registerObjectIdParams } from '../utils/request.js';
 
 const router = express.Router();
-
 registerObjectIdParams(router, ['id', 'ownerId']);
 
-const PROPERTY_TYPES = Property.schema.path('type').enumValues;
-const AVAILABILITY_STATUSES = Property.schema.path('availabilityStatus').enumValues;
-const MAX_IMAGES = 10;
-const MAX_IMAGE_LENGTH = 3_000_000; // ~2.2 MB image once base64-encoded
-const MAX_TOTAL_IMAGES_LENGTH = 14_000_000;
+const isAmenity = (item) => typeof item === 'string' && item.trim() !== '' && item.length <= 100;
 
-const isImageReference = (value) =>
-  typeof value === 'string' &&
-  value.length <= MAX_IMAGE_LENGTH &&
-  (/^https?:\/\//i.test(value) || /^data:image\/[a-z0-9.+-]+;base64,/i.test(value));
-
-// On create every required field must be present; on update fields are optional
-const propertyValidation = (isUpdate) => {
-  const field = (name) => (isUpdate ? body(name).optional() : body(name));
+// A new listing needs every main field; an edit may send only what changed
+const listingRules = ({ isUpdate }) => {
+  const main = (name) => (isUpdate ? body(name).optional() : body(name));
+  const isPhoto = (image) => isImageReference(image) || (isUpdate && isListingImageAddress(image));
   return [
-    field('title')
+    main('title')
       .isString()
       .trim()
       .isLength({ min: 3, max: 120 })
-      .withMessage('Title must be 3-120 characters'),
-    field('description')
+      .withMessage('Title must be 3 to 120 characters'),
+    main('description')
       .isString()
       .trim()
       .isLength({ min: 10, max: 5000 })
-      .withMessage('Description must be 10-5000 characters'),
-    field('location').isString().trim().notEmpty().withMessage('Location is required'),
-    field('price').isFloat({ min: 0 }).withMessage('Price must be a positive number').toFloat(),
+      .withMessage('Description must be 10 to 5000 characters'),
+    main('location')
+      .isString()
+      .trim()
+      .isLength({ min: 2, max: 200 })
+      .withMessage('Location must be 2 to 200 characters'),
+    main('price')
+      .isFloat({ min: 0, max: 100_000_000 })
+      .withMessage('Rent must be 0 or more')
+      .toFloat(),
     body('latitude')
       .optional({ values: 'null' })
       .isFloat({ min: -90, max: 90 })
-      .withMessage('Invalid latitude')
+      .withMessage('Latitude must be between -90 and 90')
       .toFloat(),
     body('longitude')
       .optional({ values: 'null' })
       .isFloat({ min: -180, max: 180 })
-      .withMessage('Invalid longitude')
+      .withMessage('Longitude must be between -180 and 180')
       .toFloat(),
     body('bedrooms')
       .optional()
       .isInt({ min: 0, max: 50 })
-      .withMessage('Bedrooms must be 0-50')
+      .withMessage('Bedrooms must be 0 to 50')
       .toInt(),
     body('bathrooms')
       .optional()
       .isInt({ min: 0, max: 50 })
-      .withMessage('Bathrooms must be 0-50')
+      .withMessage('Bathrooms must be 0 to 50')
       .toInt(),
     body('size')
-      .optional()
+      .optional({ values: 'null' })
       .isFloat({ min: 0 })
-      .withMessage('Size must be a positive number')
+      .withMessage('Size must be 0 or more')
       .toFloat(),
     body('type')
       .optional()
@@ -78,57 +87,47 @@ const propertyValidation = (isUpdate) => {
     body('availabilityStatus')
       .optional()
       .isIn(AVAILABILITY_STATUSES)
-      .withMessage('Invalid availability status'),
-    field('images')
+      .withMessage('Choose a status from the list'),
+    main('images')
       .isArray({ min: 1, max: MAX_IMAGES })
-      .withMessage(`Provide 1-${MAX_IMAGES} images`)
-      .custom((images) => images.every(isImageReference))
-      .withMessage('Each image must be an http(s) URL or an image under ~2 MB')
-      // MongoDB documents are capped at 16 MB, so leave room for the other fields
+      .withMessage(`Add 1 to ${MAX_IMAGES} photos`)
+      .bail()
+      .custom((images) => images.every(isPhoto))
+      .withMessage('Each photo must be a JPEG, PNG, WebP or GIF under 2 MB, or an https address')
       .custom(
-        (images) => images.reduce((sum, img) => sum + img.length, 0) <= MAX_TOTAL_IMAGES_LENGTH
+        (images) => images.reduce((sum, image) => sum + image.length, 0) <= MAX_TOTAL_IMAGES_LENGTH
       )
-      .withMessage('Images are too large in total; use fewer or smaller images'),
+      .withMessage('The photos are too large together. Use fewer or smaller ones.'),
     body('amenities')
       .optional()
       .isArray({ max: 50 })
       .withMessage('Amenities must be a list')
-      .custom((items) => items.every((a) => typeof a === 'string' && a.length <= 100))
+      .bail()
+      .custom((items) => items.every(isAmenity))
       .withMessage('Each amenity must be short text'),
   ];
 };
 
-// Routes
 router.get('/', getProperties);
+router.get('/facets', getFacets);
 router.get('/top-rated', getTopRatedProperties);
 router.get('/suggested', authenticateToken, getSuggestedProperties);
 router.get('/owner/:ownerId', getPropertiesByOwner);
-router.get('/property-id/:propertyId', getPropertyByPropertyId);
-router.get('/:id', getProperty);
+router.get('/property-id/:propertyId', optionalAuth, getPropertyByPropertyId);
+router.get('/:id/images/:index', getPropertyImage);
+router.get('/:id', optionalAuth, getProperty);
 
-router.post(
-  '/',
-  authenticateToken,
-  authorize('owner', 'admin'),
-  propertyValidation(false),
-  createProperty
-);
+const mayList = [authenticateToken, authorize('owner', 'admin')];
+const ownsListing = checkOwnership(Property, 'Property');
 
+router.post('/', mayList, validate(listingRules({ isUpdate: false })), createProperty);
 router.put(
   '/:id',
-  authenticateToken,
-  authorize('owner', 'admin'),
-  checkOwnership(Property),
-  propertyValidation(true),
+  mayList,
+  ownsListing,
+  validate(listingRules({ isUpdate: true })),
   updateProperty
 );
-
-router.delete(
-  '/:id',
-  authenticateToken,
-  authorize('owner', 'admin'),
-  checkOwnership(Property),
-  deleteProperty
-);
+router.delete('/:id', mayList, ownsListing, deleteProperty);
 
 export default router;

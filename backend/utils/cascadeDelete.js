@@ -36,6 +36,21 @@ export const deleteUserCascade = async (user, session) => {
   const propertyIds = await Property.find({ owner: userId }).session(session).distinct('_id');
   await deletePropertiesCascade(propertyIds, session);
 
+  // Homes this person lives in now are free again once their bookings are gone
+  const now = new Date();
+  const homes = await Booking.find({
+    tenant: userId,
+    status: 'approved',
+    startDate: { $lte: now },
+    endDate: { $gt: now },
+  })
+    .session(session)
+    .distinct('property');
+  await Property.updateMany(
+    { _id: { $in: homes }, availabilityStatus: 'Booked' },
+    { $set: { availabilityStatus: 'Available' } }
+  ).session(session);
+
   // The user's own bookings as a tenant, plus any leave requests attached to them
   const tenantBookingIds = await Booking.find({ tenant: userId }).session(session).distinct('_id');
   await LeaveRequest.deleteMany({

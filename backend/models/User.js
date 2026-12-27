@@ -1,6 +1,9 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
+// Tests create many accounts, so they use the cheapest hash
+const HASH_ROUNDS = process.env.NODE_ENV === 'test' ? 4 : 12;
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -24,8 +27,10 @@ const userSchema = new mongoose.Schema(
     phone: {
       type: String,
       required: [true, 'Phone number is required'],
-      match: [/^[\+]?[0-9][\d]{0,15}$/, 'Please enter a valid phone number'],
+      match: [/^\+?\d{1,16}$/, 'Please enter a valid phone number'],
     },
+    // Sign-ins from before this moment stop working
+    passwordChangedAt: { type: Date },
     role: {
       type: String,
       enum: ['admin', 'owner', 'tenant'],
@@ -56,8 +61,7 @@ const userSchema = new mongoose.Schema(
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
 
-  const salt = await bcrypt.genSalt(12);
-  this.password = await bcrypt.hash(this.password, salt);
+  this.password = await bcrypt.hash(this.password, HASH_ROUNDS);
 });
 
 // Compare password method

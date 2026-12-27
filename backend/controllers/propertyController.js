@@ -1,18 +1,29 @@
-import mongoose from 'mongoose';
-import { validationResult } from 'express-validator';
+import Booking from '../models/Booking.js';
 import Property from '../models/Property.js';
 import User from '../models/User.js';
-import Booking from '../models/Booking.js';
-import Review from '../models/Review.js';
+import { badRequest, conflict, notFound } from '../utils/httpError.js';
 import {
-  toSearchRegex,
-  parsePagination,
+  MAX_TOTAL_IMAGES_LENGTH,
+  OWNER_CONTACT_SELECT,
+  PERSON_SELECT,
+  PROPERTY_SELECT,
+  presentProperty,
+  restoreStoredImages,
+  sendImage,
+} from '../utils/images.js';
+import { withPropertyRatings } from '../utils/ratings.js';
+import {
   buildPagination,
-  handleKnownDbError,
+  parsePagination,
+  pickFilter,
+  toNumber,
+  toSearchRegex,
 } from '../utils/request.js';
 
-// Fields owners may set when creating or editing a listing. Everything else
-// (owner, propertyId, isActive, timestamps) is controlled by the server.
+export const PROPERTY_TYPES = Property.schema.path('type').enumValues;
+export const AVAILABILITY_STATUSES = Property.schema.path('availabilityStatus').enumValues;
+
+// What an owner may set. The server controls the rest: owner, propertyId, isActive and dates.
 const EDITABLE_FIELDS = [
   'title',
   'description',
@@ -23,454 +34,274 @@ const EDITABLE_FIELDS = [
   'bedrooms',
   'bathrooms',
   'size',
-  'area',
   'type',
-  'propertyType',
   'images',
   'amenities',
   'availabilityStatus',
 ];
-const SORTABLE_FIELDS = ['createdAt', 'price', 'bedrooms'];
-const OWNER_FIELDS = 'name email phone profileImage';
+const SORTABLE_FIELDS = ['createdAt', 'price', 'bedrooms', 'size'];
+const SUGGESTION_COUNT = 8;
+const KM_PER_DEGREE = 111.32;
 
-const pickEditableFields = (body) => {
-  const data = {};
-  for (const field of EDITABLE_FIELDS) {
-    if (body[field] !== undefined) data[field] = body[field];
+const pickEditableFields = (body) =>
+  Object.fromEntries(
+    EDITABLE_FIELDS.filter((field) => body[field] !== undefined).map((field) => [
+      field,
+      body[field],
+    ])
+  );
+
+const listProperties = async (query, { sort = { createdAt: -1, _id: -1 }, skip = 0, limit }) => {
+  const docs = await Property.find(query)
+    .select(PROPERTY_SELECT)
+    .populate('owner', PERSON_SELECT)
+    .sort(sort)
+    .skip(skip)
+    .limit(limit)
+    .lean();
+  return withPropertyRatings(docs.map(presentProperty));
+};
+
+const between = (min, max) => {
+  const range = {};
+  if (min !== undefined) range.$gte = min;
+  if (max !== undefined) range.$lte = max;
+  return Object.keys(range).length ? range : undefined;
+};
+
+const buildFilter = (params) => {
+  const filter = { isActive: true };
+
+  const price = between(toNumber(params.minPrice), toNumber(params.maxPrice));
+  if (price) filter.price = price;
+
+  const bedrooms = toNumber(params.bedrooms);
+  const minBedrooms = toNumber(params.minBedrooms);
+  if (bedrooms !== undefined) filter.bedrooms = bedrooms;
+  else if (minBedrooms !== undefined) filter.bedrooms = { $gte: minBedrooms };
+
+  const type = pickFilter(params.type, PROPERTY_TYPES, 'type');
+  if (type) filter.type = type;
+  const status = pickFilter(params.availabilityStatus, AVAILABILITY_STATUSES, 'availability');
+  if (status) filter.availabilityStatus = status;
+
+  const location = toSearchRegex(params.location);
+  if (location) filter.location = location;
+  const search = toSearchRegex(params.search);
+  if (search) {
+    filter.$or = ['title', 'location', 'description', 'propertyId', 'type'].map((field) => ({
+      [field]: search,
+    }));
   }
-  // Keep the legacy coordinates sub-document in sync with latitude/longitude
-  if (data.latitude !== undefined || data.longitude !== undefined) {
-    data.coordinates = { latitude: data.latitude, longitude: data.longitude };
+
+  // A box around a point; the radius is in kilometres
+  const latitude = toNumber(params.lat);
+  const longitude = toNumber(params.lng);
+  if (latitude !== undefined && longitude !== undefined) {
+    const radius = Math.min(Math.max(toNumber(params.radius) || 10, 0.1), 500);
+    const latitudeSpan = radius / KM_PER_DEGREE;
+    const longitudeSpan =
+      radius / (KM_PER_DEGREE * Math.max(Math.cos((latitude * Math.PI) / 180), 0.01));
+    filter.latitude = between(latitude - latitudeSpan, latitude + latitudeSpan);
+    filter.longitude = between(longitude - longitudeSpan, longitude + longitudeSpan);
   }
-  return data;
+  return filter;
 };
 
-const sendValidationErrors = (req, res) => {
-  const errors = validationResult(req);
-  if (errors.isEmpty()) return false;
-  res.status(400).json({ message: 'Validation failed', errors: errors.array() });
-  return true;
-};
-
-// Attach averageRating/totalReviews to a list of plain property objects
-const withRatings = async (properties) => {
-  if (!properties.length) return properties;
-  const ratings = await Review.aggregate([
-    { $match: { property: { $in: properties.map((p) => p._id) } } },
-    { $group: { _id: '$property', averageRating: { $avg: '$rating' }, totalReviews: { $sum: 1 } } },
-  ]);
-  const ratingMap = new Map(ratings.map((r) => [String(r._id), r]));
-  return properties.map((p) => ({
-    ...p,
-    averageRating: ratingMap.get(String(p._id))?.averageRating || 0,
-    totalReviews: ratingMap.get(String(p._id))?.totalReviews || 0,
-  }));
-};
-
-// Tenant currently living in (or next booked into) each property
-const findCurrentTenants = async (propertyIds) => {
-  const now = new Date();
-  const bookings = await Booking.find({
-    property: { $in: propertyIds },
-    $or: [
-      {
-        startDate: { $lte: now },
-        endDate: { $gt: now },
-        status: { $in: ['approved', 'completed'] },
-      },
-      { startDate: { $gt: now }, status: 'approved' },
-    ],
-  })
-    .sort({ startDate: 1 })
-    .populate('tenant', 'name');
-
-  const byProperty = new Map();
-  for (const b of bookings) {
-    if (!b.tenant) continue;
-    const key = b.property.toString();
-    const isActive = b.startDate <= now;
-    const existing = byProperty.get(key);
-    // Prefer an active booking; otherwise keep the earliest future one
-    if (!existing || (isActive && !existing.isActive)) {
-      byProperty.set(key, { isActive, tenant: { id: b.tenant._id, name: b.tenant.name } });
-    }
-  }
-  return byProperty;
-};
-
-// Full details for a single property document
-const buildPropertyDetails = async (propertyDoc) => {
-  const property = propertyDoc.toObject();
-  const tenants = await findCurrentTenants([propertyDoc._id]);
-  const current = tenants.get(propertyDoc._id.toString());
-  if (current) property.currentTenant = current.tenant;
-  const [rated] = await withRatings([property]);
-  return rated;
-};
-
-// @desc Get suggested properties for a user based on favorites and bookings
-// @route GET /api/properties/suggested
-// @access Private
-export const getSuggestedProperties = async (req, res) => {
-  try {
-    const userId = req.user._id;
-    const user = await User.findById(userId).select('favourites');
-    if (!user) return res.status(404).json({ message: 'User not found' });
-
-    const favPropertyIds = user.favourites
-      .filter((fav) => fav.itemType === 'property')
-      .map((fav) => fav.itemId.toString());
-    const bookedPropertyIds = (await Booking.find({ tenant: userId }).distinct('property')).map(
-      String
-    );
-    const activityPropertyIds = Array.from(new Set([...favPropertyIds, ...bookedPropertyIds]));
-
-    let suggested = [];
-    if (activityPropertyIds.length > 0) {
-      const activityProps = await Property.find({ _id: { $in: activityPropertyIds } }).select(
-        'type location'
-      );
-      const types = Array.from(new Set(activityProps.map((p) => p.type).filter(Boolean)));
-      const locations = Array.from(new Set(activityProps.map((p) => p.location).filter(Boolean)));
-
-      suggested = await Property.find({
-        isActive: true,
-        owner: { $ne: userId },
-        _id: { $nin: activityPropertyIds },
-        $or: [{ type: { $in: types } }, { location: { $in: locations } }],
-      })
-        .sort({ createdAt: -1 })
-        .limit(8)
-        .populate('owner', OWNER_FIELDS)
-        .lean();
-    }
-
-    // Fill up with recent listings
-    if (suggested.length < 8) {
-      const more = await Property.find({
-        isActive: true,
-        owner: { $ne: userId },
-        _id: { $nin: [...activityPropertyIds, ...suggested.map((p) => p._id.toString())] },
-      })
-        .sort({ createdAt: -1 })
-        .limit(8 - suggested.length)
-        .populate('owner', OWNER_FIELDS)
-        .lean();
-      suggested = [...suggested, ...more];
-    }
-
-    res.json({ data: await withRatings(suggested) });
-  } catch (error) {
-    console.error('Get suggested properties error:', error);
-    res.status(500).json({ message: 'Server error while fetching suggested properties' });
-  }
-};
-
-// @desc Get all properties with filters
-// @route GET /api/properties
-// @access Public
+// GET /api/properties (public)
 export const getProperties = async (req, res) => {
-  try {
-    const {
-      minPrice,
-      maxPrice,
-      bedrooms,
-      propertyType,
-      type,
-      availabilityStatus,
-      search,
-      lat,
-      lng,
-    } = req.query;
-    const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 12 });
+  const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 12 });
+  const filter = buildFilter(req.query);
+  const sortBy = SORTABLE_FIELDS.find((field) => field === req.query.sortBy) || 'createdAt';
+  const order = req.query.sortOrder === 'asc' ? 1 : -1;
 
-    const query = { isActive: true };
-
-    const min = Number(minPrice);
-    const max = Number(maxPrice);
-    if (minPrice !== undefined && minPrice !== '' && Number.isFinite(min))
-      query.price = { ...query.price, $gte: min };
-    if (maxPrice !== undefined && maxPrice !== '' && Number.isFinite(max))
-      query.price = { ...query.price, $lte: max };
-
-    const beds = Number(bedrooms);
-    if (bedrooms !== undefined && bedrooms !== '' && Number.isFinite(beds)) query.bedrooms = beds;
-    if (typeof propertyType === 'string' && propertyType) query.propertyType = propertyType;
-    if (typeof type === 'string' && type) query.type = type;
-    if (typeof availabilityStatus === 'string' && availabilityStatus)
-      query.availabilityStatus = availabilityStatus;
-
-    const searchRegex = toSearchRegex(search);
-    if (searchRegex) {
-      query.$or = [
-        { title: searchRegex },
-        { location: searchRegex },
-        { description: searchRegex },
-        { propertyId: searchRegex },
-      ];
-    }
-
-    // Bounding-box search around lat/lng (radius in km)
-    const latNum = Number(lat);
-    const lngNum = Number(lng);
-    if (Number.isFinite(latNum) && Number.isFinite(lngNum) && lat !== '' && lng !== '') {
-      const radiusKm = Math.min(Math.max(Number(req.query.radius) || 10, 0.1), 500);
-      const dLat = radiusKm / 111.32;
-      const dLng = radiusKm / (111.32 * Math.max(Math.cos((latNum * Math.PI) / 180), 0.01));
-      query.latitude = { $gte: latNum - dLat, $lte: latNum + dLat };
-      query.longitude = { $gte: lngNum - dLng, $lte: lngNum + dLng };
-    }
-
-    const sortBy = SORTABLE_FIELDS.includes(req.query.sortBy) ? req.query.sortBy : 'createdAt';
-    const sortOrder = req.query.sortOrder === 'asc' ? 1 : -1;
-
-    const [docs, total] = await Promise.all([
-      Property.find(query)
-        .populate('owner', OWNER_FIELDS)
-        .sort({ [sortBy]: sortOrder, _id: sortOrder })
-        .limit(limit)
-        .skip(skip)
-        .lean(),
-      Property.countDocuments(query),
-    ]);
-
-    const tenants = await findCurrentTenants(docs.map((p) => p._id));
-    const properties = await withRatings(
-      docs.map((p) => {
-        const current = tenants.get(p._id.toString());
-        return current ? { ...p, currentTenant: current.tenant } : p;
-      })
-    );
-
-    res.json({
-      data: {
-        properties,
-        pagination: buildPagination(total, page, limit),
-      },
-    });
-  } catch (error) {
-    console.error('Get properties error:', error);
-    res.status(500).json({ message: 'Server error while fetching properties' });
-  }
+  const [properties, total] = await Promise.all([
+    listProperties(filter, { sort: { [sortBy]: order, _id: order }, skip, limit }),
+    Property.countDocuments(filter),
+  ]);
+  res.json({ data: { properties, pagination: buildPagination(total, page, limit) } });
 };
 
-// @desc Get top-rated properties (by average rating and review count)
-// @route GET /api/properties/top-rated
-// @access Public
+// GET /api/properties/facets (public): areas and types with their number of listings
+export const getFacets = async (req, res) => {
+  const countBy = (field, limit) => [
+    { $match: { [field]: { $nin: [null, ''] } } },
+    { $group: { _id: `$${field}`, count: { $sum: 1 } } },
+    { $sort: { count: -1, _id: 1 } },
+    { $limit: limit },
+    { $project: { _id: 0, name: '$_id', count: 1 } },
+  ];
+  const [facets] = await Property.aggregate([
+    { $match: { isActive: true } },
+    { $project: { type: 1, location: { $trim: { input: { $ifNull: ['$location', ''] } } } } },
+    { $facet: { types: countBy('type', 10), areas: countBy('location', 12) } },
+  ]);
+  res.set('Cache-Control', 'public, max-age=60').json({ data: facets });
+};
+
+// GET /api/properties/suggested: homes like the ones this person saved or booked, then new ones
+export const getSuggestedProperties = async (req, res) => {
+  const { _id: userId } = req.user;
+  const [{ favourites }, booked] = await Promise.all([
+    User.findById(userId).select('favourites').lean(),
+    Booking.distinct('property', { tenant: userId }),
+  ]);
+  const seen = [
+    ...favourites.filter((item) => item.itemType === 'property').map((item) => item.itemId),
+    ...booked,
+  ];
+  const base = { isActive: true, owner: { $ne: userId } };
+
+  let suggested = [];
+  if (seen.length) {
+    const [types, locations] = await Promise.all([
+      Property.distinct('type', { _id: { $in: seen } }),
+      Property.distinct('location', { _id: { $in: seen } }),
+    ]);
+    suggested = await listProperties(
+      {
+        ...base,
+        _id: { $nin: seen },
+        $or: [{ type: { $in: types } }, { location: { $in: locations } }],
+      },
+      { limit: SUGGESTION_COUNT }
+    );
+  }
+  if (suggested.length < SUGGESTION_COUNT) {
+    const more = await listProperties(
+      { ...base, _id: { $nin: [...seen, ...suggested.map((property) => property._id)] } },
+      { limit: SUGGESTION_COUNT - suggested.length }
+    );
+    suggested = [...suggested, ...more];
+  }
+  res.json({ data: suggested });
+};
+
+// GET /api/properties/top-rated (public)
 export const getTopRatedProperties = async (req, res) => {
-  try {
-    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 6, 1), 50);
-    const minReviews = Math.max(parseInt(req.query.minReviews, 10) || 1, 1);
-
-    // Join active properties before limiting so deleted listings don't shorten the list
-    const agg = await Review.aggregate([
-      {
-        $group: { _id: '$property', averageRating: { $avg: '$rating' }, totalReviews: { $sum: 1 } },
-      },
-      { $match: { totalReviews: { $gte: minReviews } } },
-      {
-        $lookup: {
-          from: Property.collection.name,
-          localField: '_id',
-          foreignField: '_id',
-          as: 'property',
-        },
-      },
-      { $match: { 'property.isActive': true } },
-      { $sort: { averageRating: -1, totalReviews: -1 } },
-      { $limit: limit },
-      { $project: { averageRating: 1, totalReviews: 1 } },
-    ]);
-
-    const props = await Property.find({ _id: { $in: agg.map((a) => a._id) }, isActive: true })
-      .populate('owner', OWNER_FIELDS)
-      .lean();
-
-    const map = new Map(agg.map((a) => [String(a._id), a]));
-    const properties = props
-      .map((p) => ({
-        ...p,
-        averageRating: map.get(String(p._id))?.averageRating || 0,
-        totalReviews: map.get(String(p._id))?.totalReviews || 0,
-      }))
-      .sort((a, b) => b.averageRating - a.averageRating || b.totalReviews - a.totalReviews);
-
-    res.json({ data: { properties } });
-  } catch (error) {
-    console.error('getTopRatedProperties error:', error);
-    res.status(500).json({ message: 'Server error while fetching top-rated properties' });
-  }
+  const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 6, 1), 50);
+  // Join the listing before limiting, so removed listings do not shorten the result
+  const ranked = await Property.aggregate([
+    { $match: { isActive: true } },
+    { $project: { _id: 1 } },
+    { $lookup: { from: 'reviews', localField: '_id', foreignField: 'property', as: 'reviews' } },
+    { $match: { 'reviews.0': { $exists: true } } },
+    { $project: { average: { $avg: '$reviews.rating' }, count: { $size: '$reviews' } } },
+    { $sort: { average: -1, count: -1, _id: 1 } },
+    { $limit: limit },
+  ]);
+  const properties = await listProperties(
+    { _id: { $in: ranked.map(({ _id }) => _id) } },
+    { limit }
+  );
+  const rank = new Map(ranked.map(({ _id }, index) => [String(_id), index]));
+  properties.sort((a, b) => rank.get(String(a._id)) - rank.get(String(b._id)));
+  res.json({ data: { properties } });
 };
 
-// @desc Get single property
-// @route GET /api/properties/:id
-// @access Public
-export const getProperty = async (req, res) => {
-  try {
-    const propertyDoc = await Property.findOne({ _id: req.params.id, isActive: true }).populate(
-      'owner',
-      OWNER_FIELDS
-    );
+const sendDetails = async (req, res, filter) => {
+  const doc = await Property.findOne({ ...filter, isActive: true })
+    .select(PROPERTY_SELECT)
+    .populate('owner', OWNER_CONTACT_SELECT)
+    .lean();
+  if (!doc) throw notFound('Property');
 
-    if (!propertyDoc) {
-      return res.status(404).json({ message: 'Property not found' });
-    }
-
-    res.json({ data: { property: await buildPropertyDetails(propertyDoc) } });
-  } catch (error) {
-    console.error('Get property error:', error);
-    res.status(500).json({ message: 'Server error while fetching property' });
+  const [property] = await withPropertyRatings([presentProperty(doc)]);
+  const bookings = await Booking.find({
+    property: doc._id,
+    status: 'approved',
+    endDate: { $gt: new Date() },
+  })
+    .select('startDate endDate tenant')
+    .sort({ startDate: 1 })
+    .populate('tenant', 'name')
+    .lean();
+  // Everyone may see which dates are taken; only the owner and administrators see by whom
+  property.bookedPeriods = bookings.map(({ startDate, endDate }) => ({ startDate, endDate }));
+  const managesListing =
+    req.user && (req.user.role === 'admin' || String(doc.owner?._id) === String(req.user._id));
+  if (managesListing && bookings[0]?.tenant) {
+    property.currentTenant = { id: bookings[0].tenant._id, name: bookings[0].tenant.name };
   }
+  res.json({ data: { property } });
 };
 
-// @desc Get property by propertyId
-// @route GET /api/properties/property-id/:propertyId
-// @access Public
-export const getPropertyByPropertyId = async (req, res) => {
-  try {
-    const propertyDoc = await Property.findOne({
-      propertyId: String(req.params.propertyId).toUpperCase(),
-      isActive: true,
-    }).populate('owner', OWNER_FIELDS);
+// GET /api/properties/:id (public)
+export const getProperty = (req, res) => sendDetails(req, res, { _id: req.params.id });
 
-    if (!propertyDoc) {
-      return res.status(404).json({ message: 'Property not found' });
-    }
+// GET /api/properties/property-id/:propertyId (public)
+export const getPropertyByPropertyId = (req, res) =>
+  sendDetails(req, res, { propertyId: String(req.params.propertyId).toUpperCase() });
 
-    res.json({ data: { property: await buildPropertyDetails(propertyDoc) } });
-  } catch (error) {
-    console.error('Get property by propertyId error:', error);
-    res.status(500).json({ message: 'Server error while fetching property' });
-  }
+// GET /api/properties/:id/images/:index (public)
+export const getPropertyImage = async (req, res) => {
+  const index = Number(req.params.index);
+  if (!Number.isInteger(index) || index < 0) throw notFound('Image');
+  const doc = await Property.findOne({ _id: req.params.id, isActive: true })
+    .select({ images: { $slice: [index, 1] } })
+    .lean();
+  return sendImage(res, doc?.images?.[0]);
 };
 
-// Generate a unique 8-character alphanumeric public ID
-const generateUniquePropertyId = async () => {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  for (;;) {
-    let propertyId = '';
-    for (let i = 0; i < 8; i++) {
-      propertyId += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    if (!(await Property.exists({ propertyId }))) return propertyId;
-  }
+const sendProperty = async (res, status, message, id) => {
+  const doc = await Property.findById(id)
+    .select(PROPERTY_SELECT)
+    .populate('owner', OWNER_CONTACT_SELECT)
+    .lean();
+  res.status(status).json({ message, data: { property: presentProperty(doc) } });
 };
 
-// @desc Create property
-// @route POST /api/properties
-// @access Private (Owner, Admin)
+// POST /api/properties (owner, admin)
 export const createProperty = async (req, res) => {
-  try {
-    if (sendValidationErrors(req, res)) return;
-
-    const property = await Property.create({
-      ...pickEditableFields(req.body),
-      propertyId: await generateUniquePropertyId(),
-      owner: req.user._id,
-    });
-
-    const populatedProperty = await Property.findById(property._id).populate('owner', OWNER_FIELDS);
-
-    res.status(201).json({
-      message: 'Property created successfully',
-      data: { property: populatedProperty },
-    });
-  } catch (error) {
-    if (handleKnownDbError(res, error)) return;
-    console.error('Create property error:', error);
-    res.status(500).json({ message: 'Server error while creating property' });
-  }
+  const { _id } = await Property.create({ ...pickEditableFields(req.body), owner: req.user._id });
+  await sendProperty(res, 201, 'Listing published', _id);
 };
 
-// @desc Update property
-// @route PUT /api/properties/:id
-// @access Private (Owner of property, Admin) - ownership checked by middleware
+// PUT /api/properties/:id (its owner, admin)
 export const updateProperty = async (req, res) => {
-  try {
-    if (sendValidationErrors(req, res)) return;
-
-    const updatedProperty = await Property.findOneAndUpdate(
-      { _id: req.params.id, isActive: true },
-      { $set: pickEditableFields(req.body) },
-      { returnDocument: 'after', runValidators: true }
-    ).populate('owner', OWNER_FIELDS);
-
-    if (!updatedProperty) {
-      return res.status(404).json({ message: 'Property not found' });
+  const { id } = req.params;
+  const changes = pickEditableFields(req.body);
+  if (changes.images) {
+    const stored = await Property.findById(id).select('images').lean();
+    changes.images = restoreStoredImages(changes.images, stored?.images || [], id);
+    if (!changes.images) throw badRequest('One of the photos is no longer part of this listing');
+    if (changes.images.reduce((sum, image) => sum + image.length, 0) > MAX_TOTAL_IMAGES_LENGTH) {
+      throw badRequest('The photos are too large together. Use fewer or smaller ones.');
     }
-
-    res.json({
-      message: 'Property updated successfully',
-      data: { property: updatedProperty },
-    });
-  } catch (error) {
-    if (handleKnownDbError(res, error)) return;
-    console.error('Update property error:', error);
-    res.status(500).json({ message: 'Server error while updating property' });
   }
+  const updated = await Property.findOneAndUpdate(
+    { _id: id, isActive: true },
+    { $set: changes },
+    { runValidators: true, projection: '_id' }
+  );
+  if (!updated) throw notFound('Property');
+  await sendProperty(res, 200, 'Listing updated', id);
 };
 
-// @desc Delete property (soft delete; bookings and reviews are kept for history)
-// @route DELETE /api/properties/:id
-// @access Private (Owner of property, Admin) - ownership checked by middleware
+// DELETE /api/properties/:id (its owner, admin): hidden, not erased, so past stays keep their record
 export const deleteProperty = async (req, res) => {
-  try {
-    const activeBooking = await Booking.exists({
-      property: req.params.id,
-      status: 'approved',
-      endDate: { $gt: new Date() },
-    });
-    if (activeBooking) {
-      return res
-        .status(409)
-        .json({
-          message:
-            'This property has an active or upcoming approved booking. End or cancel it before deleting the listing.',
-        });
-    }
-
-    await Property.updateOne({ _id: req.params.id }, { $set: { isActive: false } });
-
-    // Pending requests for a removed listing can no longer be accepted
-    await Booking.updateMany(
-      { property: req.params.id, status: 'pending' },
-      { $set: { status: 'rejected', rejectionReason: 'The listing was removed by the owner' } }
+  const { id } = req.params;
+  if (await Booking.exists({ property: id, status: 'approved', endDate: { $gt: new Date() } })) {
+    throw conflict(
+      'This listing has a current or upcoming stay. End or cancel it before removing the listing.'
     );
-
-    res.json({ message: 'Property deleted successfully' });
-  } catch (error) {
-    console.error('Delete property error:', error);
-    res.status(500).json({ message: 'Server error while deleting property' });
   }
+  await Property.updateOne({ _id: id }, { $set: { isActive: false } });
+  // Requests for a removed listing can no longer be accepted
+  await Booking.updateMany(
+    { property: id, status: 'pending' },
+    { $set: { status: 'rejected', rejectionReason: 'The listing was removed by the owner' } }
+  );
+  res.json({ message: 'Listing removed' });
 };
 
-// @desc Get properties by owner
-// @route GET /api/properties/owner/:ownerId
-// @access Public
+// GET /api/properties/owner/:ownerId (public)
 export const getPropertiesByOwner = async (req, res) => {
-  try {
-    const { ownerId } = req.params;
-    const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 12 });
-    const query = { owner: new mongoose.Types.ObjectId(ownerId), isActive: true };
-
-    const [docs, total] = await Promise.all([
-      Property.find(query)
-        .populate('owner', OWNER_FIELDS)
-        .sort({ createdAt: -1 })
-        .limit(limit)
-        .skip(skip)
-        .lean(),
-      Property.countDocuments(query),
-    ]);
-
-    res.json({
-      data: {
-        properties: await withRatings(docs),
-        pagination: buildPagination(total, page, limit),
-      },
-    });
-  } catch (error) {
-    console.error('Get properties by owner error:', error);
-    res.status(500).json({ message: 'Server error while fetching owner properties' });
-  }
+  const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 12 });
+  const filter = { owner: req.params.ownerId, isActive: true };
+  const [properties, total] = await Promise.all([
+    listProperties(filter, { skip, limit }),
+    Property.countDocuments(filter),
+  ]);
+  res.json({ data: { properties, pagination: buildPagination(total, page, limit) } });
 };
