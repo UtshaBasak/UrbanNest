@@ -1,0 +1,213 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { useAuth } from '../context/AuthContext';
+import { http } from './client';
+
+// Every read and write the pages make. The first part of a key names the data, so a change can
+// refresh everything it touches by name.
+
+const useList = (key, path, params, options) =>
+  useQuery({
+    queryKey: [...key, params],
+    queryFn: () => http.get(path, params),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+
+// The page's own onSuccess (such as going to another page) has to run before the refreshed data
+// arrives, since that can remove the component that asked. So the refresh is not waited for,
+// unless `settle` keeps the change pending until the new data is on screen.
+const useChange = (mutationFn, { refresh = [], success, settle = false, ...options } = {}) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      if (success) toast.success(success);
+      const refreshed = Promise.all(
+        refresh.map((name) => client.invalidateQueries({ queryKey: [name] }))
+      );
+      return settle ? refreshed : undefined;
+    },
+    onError: (error) => toast.error(error.message),
+    ...options,
+  });
+};
+
+// Shown by the form itself, next to the fields
+const quiet = { onError: undefined };
+
+// --- Site ---
+export const useStats = () => useQuery({ queryKey: ['stats'], queryFn: () => http.get('/stats') });
+
+// --- Listings ---
+export const useProperties = (params, options) =>
+  useList(['properties', 'list'], '/properties', params, options);
+export const useFacets = () =>
+  useQuery({ queryKey: ['properties', 'facets'], queryFn: () => http.get('/properties/facets') });
+export const useTopRated = () =>
+  useQuery({
+    queryKey: ['properties', 'top-rated'],
+    queryFn: () => http.get('/properties/top-rated', { limit: 8 }),
+  });
+export const useSuggested = ({ enabled }) =>
+  useQuery({
+    queryKey: ['properties', 'suggested'],
+    queryFn: () => http.get('/properties/suggested'),
+    enabled,
+  });
+export const useProperty = (id, options) =>
+  useQuery({
+    queryKey: ['properties', 'one', id],
+    queryFn: async () => (await http.get(`/properties/${id}`)).property,
+    enabled: Boolean(id),
+    ...options,
+  });
+export const useOwnerProperties = (ownerId, params) =>
+  useList(['properties', 'owner', ownerId], `/properties/owner/${ownerId}`, params, {
+    enabled: Boolean(ownerId),
+  });
+export const useSaveProperty = (id) =>
+  useChange((data) => (id ? http.put(`/properties/${id}`, data) : http.post('/properties', data)), {
+    refresh: ['properties', 'stats', 'admin'],
+    success: id ? 'Listing updated' : 'Your listing is live',
+    ...quiet,
+  });
+export const useDeleteProperty = () =>
+  useChange((id) => http.delete(`/properties/${id}`), {
+    refresh: ['properties', 'bookings', 'stats'],
+    success: 'Listing removed',
+  });
+
+// --- Bookings ---
+export const useMyBookings = (params, options) =>
+  useList(['bookings'], '/bookings/my', params, options);
+export const useCreateBooking = () =>
+  useChange((data) => http.post('/bookings', data), {
+    refresh: ['bookings'],
+    success: 'Request sent. The owner has been told.',
+    ...quiet,
+  });
+const bookingChange = { refresh: ['bookings', 'properties', 'users'] };
+export const useDecideBooking = () =>
+  useChange(({ id, ...decision }) => http.put(`/bookings/${id}/status`, decision), bookingChange);
+export const useCancelBooking = () =>
+  useChange((id) => http.put(`/bookings/${id}/cancel`), {
+    ...bookingChange,
+    success: 'Booking cancelled',
+  });
+export const useDeleteBooking = () =>
+  useChange((id) => http.delete(`/bookings/${id}`), {
+    refresh: ['bookings'],
+    success: 'Removed from your history',
+  });
+
+// --- Leaving early ---
+export const useLeaveRequests = () =>
+  useQuery({ queryKey: ['leave-requests'], queryFn: () => http.get('/leave-requests/my') });
+export const useCreateLeaveRequest = () =>
+  useChange((data) => http.post('/leave-requests', data), {
+    refresh: ['leave-requests'],
+    success: 'Request sent. The owner has been told.',
+    ...quiet,
+  });
+export const useDecideLeaveRequest = () =>
+  useChange(({ id, ...decision }) => http.put(`/leave-requests/${id}/decision`, decision), {
+    refresh: ['leave-requests', 'bookings', 'properties'],
+    success: 'Your decision was sent',
+  });
+
+// --- Reviews of homes ---
+export const usePropertyReviews = (id, params) =>
+  useList(['reviews', 'property', id], `/reviews/property/${id}`, params, { enabled: Boolean(id) });
+export const useMyReviews = (role, params) =>
+  useList(['reviews', role], role === 'owner' ? '/reviews/my-properties' : '/reviews/my', params);
+export const useCanReview = (propertyId, enabled) =>
+  useQuery({
+    queryKey: ['reviews', 'eligible', propertyId],
+    queryFn: () => http.get('/reviews/can-review/check', { propertyId }),
+    enabled,
+  });
+export const useCreateReview = () =>
+  useChange((data) => http.post('/reviews', data), {
+    refresh: ['reviews', 'properties', 'stats'],
+    success: 'Thank you for your review',
+    ...quiet,
+  });
+export const useDeleteReview = () =>
+  useChange((id) => http.delete(`/reviews/${id}`), {
+    refresh: ['reviews', 'properties', 'stats'],
+    success: 'Review removed',
+  });
+
+// --- People ---
+export const useUsers = (params, options) => useList(['users', 'list'], '/users', params, options);
+export const useUserProfile = (id) =>
+  useQuery({
+    queryKey: ['users', 'one', id],
+    queryFn: () => http.get(`/users/${id}`),
+    enabled: Boolean(id),
+  });
+export const useUserRatings = (id, params) =>
+  useList(['users', 'ratings', id], `/ratings/${id}`, params, { enabled: Boolean(id) });
+export const useCanRate = (rateeId, context, enabled) =>
+  useQuery({
+    queryKey: ['users', 'can-rate', rateeId, context],
+    queryFn: async () => (await http.get('/ratings/can-rate/check', { rateeId, context })).canRate,
+    enabled,
+  });
+export const useRateUser = () =>
+  useChange((data) => http.post('/ratings', data), {
+    refresh: ['users'],
+    success: 'Your rating was saved',
+    ...quiet,
+  });
+
+// --- Favourites (tenants) ---
+export const useFavourites = () => {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['favourites'],
+    queryFn: async () => (await http.get('/users/me/favourites')).favourites,
+    enabled: user?.role === 'tenant',
+  });
+};
+export const useToggleFavourite = () =>
+  useChange(
+    ({ itemType, itemId, saved }) =>
+      saved
+        ? http.delete(`/users/me/favourites/${itemType}/${itemId}`)
+        : http.post('/users/me/favourites', { itemType, itemId }),
+    { refresh: ['favourites'], settle: true }
+  );
+
+// --- Notifications ---
+const NOTIFICATION_POLL_MS = 60_000;
+export const useNotifications = (params) => {
+  const { user } = useAuth();
+  return useList(['notifications'], '/notifications/my', params, {
+    enabled: Boolean(user),
+    refetchInterval: NOTIFICATION_POLL_MS,
+  });
+};
+export const useMarkNotification = () =>
+  useChange(
+    ({ id, read }) =>
+      http.put(
+        id
+          ? `/notifications/${id}/${read ? 'read' : 'unread'}`
+          : `/notifications/${read ? 'read' : 'unread'}-all`
+      ),
+    { refresh: ['notifications'] }
+  );
+export const useDeleteNotification = () =>
+  useChange((id) => http.delete(`/notifications/${id}`), { refresh: ['notifications'] });
+
+// --- Administration ---
+export const useAdminStats = () =>
+  useQuery({ queryKey: ['admin', 'stats'], queryFn: () => http.get('/admin/stats') });
+export const useAdminList = (name, params) => useList(['admin', name], `/admin/${name}`, params);
+const adminChange = { refresh: ['admin', 'properties', 'users', 'stats'] };
+export const useAdminDelete = () =>
+  useChange((path) => http.delete(`/admin/${path}`), { ...adminChange, success: 'Deleted' });
+export const useSetAccountStatus = () =>
+  useChange(({ id, isActive }) => http.put(`/users/${id}/status`, { isActive }), adminChange);

@@ -1,76 +1,57 @@
-// Client-side image compression for property photos. Images are stored as
-// base64 data URLs, so they are resized and re-encoded as JPEG before upload
-// to keep request bodies (and the database) small.
+import { API_BASE_URL } from '../api/client';
 
+export const PLACEHOLDER = '/placeholder.svg';
 export const MAX_IMAGES = 10;
-export const MAX_IMAGE_DIMENSION = 1600;
-export const JPEG_QUALITY = 0.8;
-// Backend accepts up to 3,000,000 chars per image; leave some headroom
-export const MAX_IMAGE_CHARS = 2_500_000;
-// Backend rejects when all image strings together exceed 14,000,000 chars (16 MB document limit)
-export const MAX_TOTAL_IMAGE_CHARS = 14_000_000;
-export const TOTAL_IMAGES_TOO_LARGE_MESSAGE = 'Images are too large in total; use fewer or smaller images';
+const MAX_IMAGE_CHARS = 2_500_000;
+const MAX_TOTAL_CHARS = 14_000_000;
+const PHOTO = { maxSide: 1600, quality: 0.8 };
+const AVATAR = { maxSide: 384, quality: 0.85 };
 
-export const totalImageChars = (images = []) => images.reduce((sum, img) => sum + (typeof img === 'string' ? img.length : 0), 0);
-
-const loadImage = (file) => new Promise((resolve, reject) => {
-  const url = URL.createObjectURL(file);
-  const img = new Image();
-  img.onload = () => {
-    URL.revokeObjectURL(url);
-    resolve(img);
-  };
-  img.onerror = () => {
-    URL.revokeObjectURL(url);
-    reject(new Error(`Could not read image "${file.name}"`));
-  };
-  img.src = url;
-});
-
-// Resize so the longest side is at most maxDimension and encode as JPEG.
-// Resolves to a data:image/jpeg;base64 URL.
-export const compressImage = async (file, { maxDimension = MAX_IMAGE_DIMENSION, quality = JPEG_QUALITY } = {}) => {
-  if (!file || !file.type || !file.type.startsWith('image/')) {
-    throw new Error(`"${file?.name || 'File'}" is not an image`);
-  }
-  const img = await loadImage(file);
-  const scale = Math.min(1, maxDimension / Math.max(img.naturalWidth, img.naturalHeight));
-  const width = Math.max(1, Math.round(img.naturalWidth * scale));
-  const height = Math.max(1, Math.round(img.naturalHeight * scale));
-
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  // JPEG has no alpha channel; paint a white background for transparent images
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, width, height);
-  ctx.drawImage(img, 0, 0, width, height);
-  const dataUrl = canvas.toDataURL('image/jpeg', quality);
-
-  if (dataUrl.length > MAX_IMAGE_CHARS) {
-    throw new Error(`"${file.name}" is too large even after compression (max ~2.5 MB)`);
-  }
-  return dataUrl;
+// Uploaded photos come back as "/api/…" addresses, which live wherever the API does
+export const imageSrc = (src) => {
+  if (!src) return PLACEHOLDER;
+  return src.startsWith('/api/') ? `${API_BASE_URL}${src.slice(4)}` : src;
 };
 
-// Compress a list of selected files, respecting the overall image cap.
-// Returns { images, errors } so callers can keep the good images and report the rest.
-export const compressImageFiles = async (files, existingCount = 0) => {
-  const errors = [];
-  const remaining = Math.max(0, MAX_IMAGES - existingCount);
-  let list = Array.from(files || []);
-  if (list.length > remaining) {
-    errors.push(`You can upload at most ${MAX_IMAGES} images; ${list.length - remaining} extra file(s) were ignored.`);
-    list = list.slice(0, remaining);
+// Shrink a photo in the browser and return it as a JPEG data URL
+const compress = async (file, { maxSide, quality }) => {
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error(`"${file.name}" is not a photo this browser can read`);
   }
-  const images = [];
-  for (const file of list) {
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const context = canvas.getContext('2d');
+  // JPEG has no transparency, so see-through areas become white rather than black
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const data = canvas.toDataURL('image/jpeg', quality);
+  if (data.length > MAX_IMAGE_CHARS) throw new Error(`"${file.name}" is too large`);
+  return data;
+};
+
+export const compressAvatar = (file) => compress(file, AVATAR);
+
+// Keeps every photo that works and explains the ones that do not
+export const compressPhotos = async (files, existing = []) => {
+  const room = MAX_IMAGES - existing.length;
+  const problems = files.length > room ? [`A listing holds up to ${MAX_IMAGES} photos`] : [];
+  const images = [...existing];
+  for (const file of files.slice(0, room)) {
     try {
-      images.push(await compressImage(file));
-    } catch (err) {
-      errors.push(err.message || `Failed to process "${file.name}"`);
+      images.push(await compress(file, PHOTO));
+    } catch (error) {
+      problems.push(error.message);
     }
   }
-  return { images, errors };
+  if (images.reduce((sum, image) => sum + image.length, 0) > MAX_TOTAL_CHARS) {
+    return { images: existing, problems: ['Together these photos are too large'] };
+  }
+  return { images, problems };
 };

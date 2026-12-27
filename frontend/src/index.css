@@ -1,389 +1,205 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/bricolage-grotesque';
 
-@custom-variant dark (&:is(.dark *));
+/* The Taka sign, which the two typefaces above lack. One glyph cut from Noto Sans Bengali
+   (SIL Open Font License, fonts/OFL-noto-sans-bengali.txt). */
+@font-face {
+  font-family: 'Taka';
+  src: url('./fonts/taka.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+09F3;
+}
 
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* The look, in one place: the teal of the logo, brick for calls to action, marigold for ratings,
+   and warm paper surfaces. Every name becomes a utility (bg-surface, text-ink-muted) and changes
+   by itself in dark mode, so components never name a raw colour. */
 @theme {
-  --color-primary-50: #eff6ff;
-  --color-primary-100: #dbeafe;
-  --color-primary-200: #bfdbfe;
-  --color-primary-300: #93c5fd;
-  --color-primary-400: #60a5fa;
-  --color-primary-500: #3b82f6;
-  --color-primary-600: #2563eb;
-  --color-primary-700: #1d4ed8;
-  --color-primary-800: #1e40af;
-  --color-primary-900: #1e3a8a;
+  --font-sans:
+    'Taka', 'Figtree Variable', system-ui, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif;
+  --font-display: 'Taka', 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
 
-  --color-secondary-50: #f0fdfa;
-  --color-secondary-100: #ccfbf1;
-  --color-secondary-200: #99f6e4;
-  --color-secondary-300: #5eead4;
-  --color-secondary-400: #2dd4bf;
-  --color-secondary-500: #14b8a6;
-  --color-secondary-600: #0d9488;
-  --color-secondary-700: #0f766e;
-  --color-secondary-800: #115e59;
-  --color-secondary-900: #134e4a;
+  --color-brand: #0b7285;
+  --color-brand-strong: #095c6b;
+  --color-brand-fill: #0b7285;
+  --color-brand-tint: #e2f3f4;
+  --color-brand-line: #b5dde1;
+  --color-deep: #06303a;
+  --color-deep-soft: #0d4551;
+  --color-brick: #c2410c;
+  --color-brick-strong: #9a3412;
+  --color-brick-tint: #fdeee4;
+  --color-marigold: #e59b12;
 
-  --color-accent-50: #fff7ed;
-  --color-accent-100: #ffedd5;
-  --color-accent-200: #fed7aa;
-  --color-accent-300: #fdba74;
-  --color-accent-400: #fb923c;
-  --color-accent-500: #f97316;
-  --color-accent-600: #ea580c;
-  --color-accent-700: #c2410c;
-  --color-accent-800: #9a3412;
-  --color-accent-900: #7c2d12;
+  --color-ink: #14242b;
+  --color-ink-soft: #34474f;
+  --color-ink-muted: #5b6b72;
+  --color-line: #e3dfd4;
+  --color-line-strong: #8b979b;
+  --color-page: #f8f6f0;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f2efe6;
 
-  --color-success-50: #f0fdf4;
-  --color-success-100: #dcfce7;
-  --color-success-200: #bbf7d0;
-  --color-success-300: #86efac;
-  --color-success-400: #4ade80;
-  --color-success-500: #22c55e;
-  --color-success-600: #16a34a;
-  --color-success-700: #15803d;
-  --color-success-800: #166534;
-  --color-success-900: #14532d;
+  --color-good: #166534;
+  --color-good-tint: #dcf5e3;
+  --color-warn: #854d0e;
+  --color-warn-tint: #fdf0c8;
+  --color-bad: #b42318;
+  --color-bad-tint: #fde8e6;
+  --color-info: #1e4f8f;
+  --color-info-tint: #e3edfb;
 
-  --color-warning-50: #fffbeb;
-  --color-warning-100: #fef3c7;
-  --color-warning-200: #fde68a;
-  --color-warning-300: #fcd34d;
-  --color-warning-400: #fbbf24;
-  --color-warning-500: #f59e0b;
-  --color-warning-600: #d97706;
-  --color-warning-700: #b45309;
-  --color-warning-800: #92400e;
-  --color-warning-900: #78350f;
-
-  --color-error-50: #fef2f2;
-  --color-error-100: #fee2e2;
-  --color-error-200: #fecaca;
-  --color-error-300: #fca5a5;
-  --color-error-400: #f87171;
-  --color-error-500: #ef4444;
-  --color-error-600: #dc2626;
-  --color-error-700: #b91c1c;
-  --color-error-800: #991b1b;
-  --color-error-900: #7f1d1d;
-
-  --color-neutral-50: #fafafa;
-  --color-neutral-100: #f5f5f5;
-  --color-neutral-200: #e5e5e5;
-  --color-neutral-300: #d4d4d4;
-  --color-neutral-400: #a3a3a3;
-  --color-neutral-500: #737373;
-  --color-neutral-600: #525252;
-  --color-neutral-700: #404040;
-  --color-neutral-800: #262626;
-  --color-neutral-900: #171717;
-
-  --backdrop-blur-xs: 2px;
-
-  --animate-fade-in: fadeIn 0.5s ease-in-out;
-  --animate-slide-up: slideUp 0.3s ease-out;
-  --animate-bounce-soft: bounceSoft 0.6s ease-out;
-
-  @keyframes fadeIn {
-    0% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-  @keyframes slideUp {
-    0% {
-      transform: translateY(10px);
-      opacity: 0;
-    }
-    100% {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  }
-  @keyframes bounceSoft {
-    0%,
-    20%,
-    53%,
-    80%,
-    100% {
-      transform: translateY(0);
-    }
-    40%,
-    43% {
-      transform: translateY(-8px);
-    }
-    70% {
-      transform: translateY(-4px);
-    }
-    90% {
-      transform: translateY(-2px);
-    }
-  }
+  --radius-card: 1.125rem;
+  --shadow-card: 0 1px 2px rgb(20 36 43 / 0.05), 0 6px 20px rgb(20 36 43 / 0.06);
+  --shadow-lift: 0 4px 10px rgb(20 36 43 / 0.08), 0 18px 40px rgb(20 36 43 / 0.14);
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+[data-theme='dark'] {
+  color-scheme: dark;
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
+  --color-brand: #5cc8d3;
+  --color-brand-strong: #8adbe3;
+  --color-brand-fill: #0e7f93;
+  --color-brand-tint: #0f3239;
+  --color-brand-line: #1d525c;
+  --color-deep: #04222a;
+  --color-deep-soft: #0b3640;
+  --color-brick: #fb9a6b;
+  --color-brick-strong: #fdba97;
+  --color-brick-tint: #3a2118;
+  --color-marigold: #f5b83d;
+
+  --color-ink: #edf3f4;
+  --color-ink-soft: #cbd6d9;
+  --color-ink-muted: #9fb0b5;
+  --color-line: #253a41;
+  --color-line-strong: #6d8188;
+  --color-page: #0b171b;
+  --color-surface: #122228;
+  --color-surface-alt: #1a2e35;
+
+  --color-good: #86e0a3;
+  --color-good-tint: #12331f;
+  --color-warn: #f7cf6b;
+  --color-warn-tint: #392b0c;
+  --color-bad: #ff9e94;
+  --color-bad-tint: #3f1a17;
+  --color-info: #9cc2f7;
+  --color-info-tint: #172c47;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px rgb(0 0 0 / 0.3);
+  --shadow-lift: 0 4px 10px rgb(0 0 0 / 0.45), 0 18px 40px rgb(0 0 0 / 0.5);
+}
+
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem;
+  }
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold tracking-tight text-ink;
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  [role='button'],
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
   *,
-  ::after,
   ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+  ::after {
+    border-color: var(--color-line);
+  }
+  dialog {
+    margin: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-/* Hide all scrollbars (WebKit, Firefox, IE/Edge) */
-* {
-  scrollbar-width: none;           /* Firefox */
-  /* Note: 'scrollbar-width' is not supported by Chrome < 121, Safari, iOS Safari, Samsung Internet. Consider using ::-webkit-scrollbar for cross-browser support. */
-  -ms-overflow-style: none;        /* IE and Edge */
-}
-
-*::-webkit-scrollbar {             /* Chrome, Safari, Opera */
-  width: 0 !important;
-  height: 0 !important;
-  display: none !important;
-}
-
-/* Admin table scrollbar - override the hidden scrollbar for better UX */
-.admin-table-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 #f1f5f9;
-  position: relative;
-}
-
-.admin-table-scroll::-webkit-scrollbar {
-  width: 12px !important;
-  height: 12px !important;
-  display: block !important;
-}
-
-.admin-table-scroll::-webkit-scrollbar-track {
-  background: #f1f5f9;
-  border-radius: 6px;
-}
-
-.admin-table-scroll::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 6px;
-  border: 2px solid #f1f5f9;
-}
-
-.admin-table-scroll::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-.admin-table-scroll::-webkit-scrollbar-corner {
-  background: #f1f5f9;
-}
-
-/* Ensure the horizontal scrollbar is always visible and accessible */
-.admin-table-scroll {
-  scrollbar-gutter: stable;
-  overflow-x: scroll !important;
-  overflow-y: auto;
-}
-
-/* Force horizontal scrollbar to always be present */
-.admin-table-scroll::-webkit-scrollbar:horizontal {
-  height: 14px !important;
-}
-
-/* Dark mode scrollbar styling */
-.dark .admin-table-scroll {
-  scrollbar-color: #6b7280 #374151;
-}
-
-.dark .admin-table-scroll::-webkit-scrollbar-track {
-  background: #374151;
-}
-
-.dark .admin-table-scroll::-webkit-scrollbar-thumb {
-  background: #6b7280;
-  border: 2px solid #374151;
-}
-
-.dark .admin-table-scroll::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
-}
-
-.dark .admin-table-scroll::-webkit-scrollbar-corner {
-  background: #374151;
-}
-
-/* Smooth transitions (in the base layer so transition utilities can override it) */
-@layer base {
-  * {
-    @apply transition-colors duration-200;
-  }
-}
-
-/*
-  Reusable component classes live in the components layer so that utility
-  classes on the same element can override them (matching Tailwind v3).
-*/
 @layer components {
-  /* Form inputs */
-  .form-input {
-    @apply w-full px-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200;
+  .wrap {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
-
-  .dark .form-input {
-    @apply bg-neutral-800 border-neutral-600 text-white;
-  }
-
-  /* Buttons */
-  .btn {
-    @apply px-4 py-2 rounded-lg font-medium transition-all duration-200 focus:outline-hidden focus:ring-2 focus:ring-offset-2;
-  }
-
-  .btn-primary {
-    @apply bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500;
-  }
-
-  .btn-secondary {
-    @apply bg-secondary-600 text-white hover:bg-secondary-700 focus:ring-secondary-500;
-  }
-
-  .btn-outline {
-    @apply border border-neutral-300 text-neutral-700 hover:bg-neutral-50 focus:ring-neutral-500;
-  }
-
-  .dark .btn-outline {
-    @apply border-neutral-600 text-neutral-300 hover:bg-neutral-800;
-  }
-
-  /* Cards */
   .card {
-    @apply bg-white rounded-xl shadow-xs border border-neutral-200 transition-all duration-200;
+    @apply rounded-card border bg-surface shadow-card;
   }
 
-  .dark .card {
-    @apply bg-neutral-800 border-neutral-700;
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-transparent px-5 text-[0.95rem] font-semibold whitespace-nowrap transition duration-150 disabled:cursor-not-allowed disabled:opacity-55;
+  }
+  .btn-primary {
+    @apply bg-brand-fill text-white enabled:hover:brightness-110;
+  }
+  a.btn-primary:hover {
+    @apply brightness-110;
+  }
+  .btn-accent {
+    @apply bg-[#c2410c] text-white hover:bg-[#a93809];
+  }
+  .btn-outline {
+    @apply border-line-strong/60 bg-surface text-ink hover:border-brand hover:text-brand;
+  }
+  .btn-quiet {
+    @apply text-brand hover:bg-brand-tint;
+  }
+  .btn-danger {
+    @apply border-bad/50 bg-surface text-bad hover:bg-bad-tint;
+  }
+  .btn-sm {
+    @apply min-h-9 px-4 text-sm;
+  }
+  .icon-btn {
+    @apply relative inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-soft transition hover:bg-brand-tint hover:text-brand;
   }
 
-  .card:hover {
-    @apply shadow-md transform -translate-y-1;
+  .field {
+    @apply min-h-11 w-full rounded-xl border border-line-strong/70 bg-surface px-3.5 py-2 text-ink transition placeholder:text-ink-muted focus:border-brand focus:ring-2 focus:ring-brand/25 focus:outline-none aria-invalid:border-bad;
+  }
+  .link {
+    @apply font-semibold text-brand underline-offset-4 hover:underline;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap;
+  }
+  .chip {
+    @apply inline-flex min-h-10 items-center gap-2 rounded-full border bg-surface px-4 text-sm font-semibold text-ink-soft transition hover:border-brand hover:text-brand;
+  }
+  .skeleton {
+    @apply animate-pulse rounded-xl bg-surface-alt;
   }
 
-  /* Loading spinner */
-  .spinner {
-    @apply inline-block w-6 h-6 border-2 border-current border-t-transparent rounded-full animate-spin;
+  /* Long-form text: the help and legal pages */
+  .prose {
+    @apply max-w-3xl leading-relaxed text-ink-soft;
   }
-
-  /* Glass morphism effect */
-  .glass {
-    @apply backdrop-blur-xl bg-white/70 border border-white/20;
+  .prose h2 {
+    @apply mt-10 mb-3 text-2xl;
   }
-
-  .dark .glass {
-    @apply bg-neutral-900/70 border-neutral-700/50;
+  .prose p,
+  .prose ul {
+    @apply mb-4;
   }
-
-  /* Gradient text */
-  .gradient-text {
-    @apply bg-linear-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent;
-  }
-
-  .dark .gradient-text {
-    @apply from-primary-400 to-secondary-400;
-  }
-
-  /* Property status colors */
-  .status-available {
-    @apply bg-success-100 text-success-800 dark:bg-success-900/30 dark:text-success-300;
-  }
-
-  .status-booked {
-    @apply bg-error-100 text-error-800 dark:bg-error-900/30 dark:text-error-300;
-  }
-
-  .status-not-available {
-    @apply bg-neutral-100 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-300;
-  }
-
-  .status-under-construction {
-    @apply bg-warning-100 text-warning-800 dark:bg-warning-900/30 dark:text-warning-300;
-  }
-
-  .status-pre-booking-available {
-    @apply bg-primary-100 text-primary-800 dark:bg-primary-900/30 dark:text-primary-300;
-  }
-
-  /* Rating stars */
-  .star-rating {
-    @apply inline-flex items-center gap-1;
-  }
-
-  .star {
-    @apply w-4 h-4 text-warning-500;
-  }
-
-  .star.filled {
-    @apply text-warning-500;
-  }
-
-  .star.empty {
-    @apply text-neutral-300 dark:text-neutral-600;
-  }
-
-  /* Form validation */
-  .form-error {
-    @apply text-error-600 text-sm mt-1;
-  }
-
-  .form-success {
-    @apply text-success-600 text-sm mt-1;
-  }
-
-  /* Focus visible for accessibility */
-  .focus-visible:focus-visible {
-    @apply outline-hidden ring-2 ring-primary-500 ring-offset-2;
-  }
-
-  .dark .focus-visible:focus-visible {
-    @apply ring-offset-neutral-800;
-  }
-}
-
-/* Dynamic island navbar */
-.dynamic-island {
-  @apply fixed top-4 left-1/2 transform -translate-x-1/2 z-50 px-6 py-3 rounded-full;
-  @apply backdrop-blur-xl bg-white/70 border border-white/20 dark:bg-neutral-900/70 dark:border-neutral-700/50 shadow-lg shadow-cyan-500/20;
-  -webkit-backdrop-filter: blur(20px); /* Safari 9+, iOS 9+ */
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.dark .dynamic-island {
-  @apply shadow-cyan-400/20;
-  border: 1px solid rgba(99, 102, 241, 0.3);
-}
-
-/* Custom animations */
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-}
-
-.float-animation {
-  animation: float 3s ease-in-out infinite;
-}
-
-/* Mobile responsive adjustments */
-@media (max-width: 768px) {
-  .dynamic-island {
-    @apply top-2 px-4 py-2;
+  .prose ul {
+    @apply list-disc space-y-1.5 pl-6;
   }
 }

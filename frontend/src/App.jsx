@@ -1,148 +1,122 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
-import { ThemeProvider } from './context/ThemeContext';
-import Navbar from './components/Navbar';
+import { Suspense, lazy, useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Toaster } from 'sonner';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { RequireRole } from './components/RequireRole';
+import { Spinner } from './components/ui';
+import { useAuth } from './context/AuthContext';
+import { useTheme } from './hooks/useTheme';
 import Home from './pages/Home';
-import Properties from './pages/Properties';
-import PropertyDetails from './pages/PropertyDetails';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Dashboard from './pages/Dashboard';
-import UserProfile from './pages/UserProfile';
-import CreateProperty from './pages/CreateProperty';
-import EditProperty from './pages/EditProperty';
-import Owners from './pages/Owners';
-import Tenants from './pages/Tenants';
-import OwnerProperties from './pages/OwnerProperties';
-import Notifications from './pages/Notifications';
-import ProfileSettings from './pages/ProfileSettings';
-import ProfileStatus from './pages/ProfileStatus';
-import UserRatings from './pages/UserRatings';
-import PropertyReviews from './pages/PropertyReviews';
-import PropertyReviewNew from './pages/PropertyReviewNew';
-import Favourites from './pages/Favourites';
-import Compare from './pages/Compare';
-import ProtectedRoute from './components/ProtectedRoute';
-import LeaveRequests from './pages/LeaveRequests';
-import LeaveRequestNew from './pages/LeaveRequestNew';
-import NotFound from './pages/NotFound';
 
-function App() {
+// Home is in the first download; every other page is fetched when it is opened
+const Properties = lazy(() => import('./pages/Properties'));
+const PropertyDetails = lazy(() => import('./pages/PropertyDetails'));
+const PropertyEditor = lazy(() => import('./pages/PropertyEditor'));
+const PropertyReviews = lazy(() => import('./pages/PropertyReviews'));
+const PropertyReviewNew = lazy(() => import('./pages/PropertyReviewNew'));
+const Compare = lazy(() => import('./pages/Compare'));
+const People = lazy(() => import('./pages/People'));
+const OwnerProperties = lazy(() => import('./pages/OwnerProperties'));
+const UserProfile = lazy(() => import('./pages/UserProfile'));
+const UserRatings = lazy(() => import('./pages/UserRatings'));
+const Login = lazy(() => import('./pages/account/Login'));
+const Register = lazy(() => import('./pages/account/Register'));
+const Settings = lazy(() => import('./pages/account/Settings'));
+const Dashboard = lazy(() => import('./pages/account/Dashboard'));
+const Favourites = lazy(() => import('./pages/account/Favourites'));
+const Notifications = lazy(() => import('./pages/account/Notifications'));
+const LeaveRequests = lazy(() => import('./pages/account/LeaveRequests'));
+const LeaveRequestNew = lazy(() => import('./pages/account/LeaveRequestNew'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const HowItWorks = lazy(() => import('./pages/info/HowItWorks'));
+const About = lazy(() => import('./pages/info/About'));
+const Contact = lazy(() => import('./pages/info/Contact'));
+const Privacy = lazy(() => import('./pages/info/Privacy'));
+const Terms = lazy(() => import('./pages/info/Terms'));
+const NotFound = lazy(() => import('./pages/NotFound'));
+
+const MyProfile = () => {
+  const { user } = useAuth();
+  return <Navigate to={`/users/${user.id}`} replace />;
+};
+const MyDashboard = () => {
+  const { user } = useAuth();
+  return user.role === 'admin' ? <AdminDashboard /> : <Dashboard />;
+};
+
+const only = (page, ...roles) => <RequireRole roles={roles}>{page}</RequireRole>;
+
+const App = () => {
+  const { pathname } = useLocation();
+  const { theme } = useTheme();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <Router>
-          <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 transition-colors duration-200">
-            <Navbar />
-            <main className="pt-20">
-              <Routes>
-                <Route path="/compare" element={<Compare />} />
-                <Route path="/" element={<Home />} />
-                <Route path="/properties" element={<Properties />} />
-                <Route 
-                  path="/properties/new" 
-                  element={
-                    <ProtectedRoute roles={['owner','admin']}>
-                      <CreateProperty />
-                    </ProtectedRoute>
-                  } 
-                />
-                <Route path="/properties/:id" element={<PropertyDetails />} />
-                {/* Alias route for direct property links */}
-                <Route path="/property/:id" element={<PropertyDetails />} />
-                <Route 
-                  path="/properties/:id/edit" 
-                  element={
-                    <ProtectedRoute roles={['owner','admin']}>
-                      <EditProperty />
-                    </ProtectedRoute>
-                  } 
-                />
-                <Route path="/owners" element={<Owners />} />
-                <Route path="/tenants" element={<Tenants />} />
-                <Route path="/owners/:id/properties" element={<OwnerProperties />} />
-                {/* Map page removed */}
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/users/:id" element={<UserProfile />} />
-                <Route path="/users/:id/ratings" element={<UserRatings />} />
-                <Route path="/property/:id/reviews" element={<PropertyReviews />} />
-                {/* Alias for pluralized properties path */}
-                <Route path="/properties/:id/reviews" element={<PropertyReviews />} />
-                {/* New review form (tenants only) */}
-                <Route 
-                  path="/properties/:id/reviews/new" 
-                  element={
-                    <ProtectedRoute roles={['tenant']}>
-                      <PropertyReviewNew />
-                    </ProtectedRoute>
-                  } 
-                />
-                <Route 
-                  path="/favourites" 
-                  element={
-                    <ProtectedRoute roles={['tenant']}>
-                      <Favourites />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route 
-                  path="/profile-settings" 
-                  element={
-                    <ProtectedRoute>
-                      <ProfileSettings />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route 
-                  path="/profile-status" 
-                  element={
-                    <ProtectedRoute>
-                      <ProfileStatus />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route 
-                  path="/dashboard" 
-                  element={
-                    <ProtectedRoute>
-                      <Dashboard />
-                    </ProtectedRoute>
-                  } 
-                />
-                <Route 
-                  path="/notifications" 
-                  element={
-                    <ProtectedRoute>
-                      <Notifications />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route 
-                  path="/leave-requests" 
-                  element={
-                    <ProtectedRoute roles={['tenant','owner','admin']}>
-                      <LeaveRequests />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route 
-                  path="/leave-requests/new" 
-                  element={
-                    <ProtectedRoute roles={['tenant']}>
-                      <LeaveRequestNew />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </main>
-          </div>
-        </Router>
-      </AuthProvider>
-    </ThemeProvider>
+    <div className="flex min-h-dvh flex-col">
+      <a
+        href="#main"
+        className="btn btn-primary fixed top-3 left-3 z-50 -translate-y-20 focus:translate-y-0"
+      >
+        Skip to content
+      </a>
+      <Header />
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        <ErrorBoundary key={pathname}>
+          <Suspense fallback={<Spinner />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/properties" element={<Properties />} />
+              <Route
+                path="/properties/new"
+                element={only(<PropertyEditor key="new" />, 'owner', 'admin')}
+              />
+              <Route path="/properties/:id" element={<PropertyDetails key={pathname} />} />
+              <Route path="/property/:id" element={<PropertyDetails key={pathname} />} />
+              <Route
+                path="/properties/:id/edit"
+                element={only(<PropertyEditor />, 'owner', 'admin')}
+              />
+              <Route path="/properties/:id/reviews" element={<PropertyReviews />} />
+              <Route path="/property/:id/reviews" element={<PropertyReviews />} />
+              <Route
+                path="/properties/:id/reviews/new"
+                element={only(<PropertyReviewNew />, 'tenant')}
+              />
+              <Route path="/compare" element={<Compare />} />
+              <Route path="/owners" element={<People key="owners" role="owner" />} />
+              <Route path="/tenants" element={<People key="tenants" role="tenant" />} />
+              <Route path="/owners/:id/properties" element={<OwnerProperties />} />
+              <Route path="/users/:id" element={<UserProfile key={pathname} />} />
+              <Route path="/users/:id/ratings" element={<UserRatings />} />
+
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/dashboard" element={only(<MyDashboard />)} />
+              <Route path="/profile-status" element={only(<MyProfile />)} />
+              <Route path="/profile-settings" element={only(<Settings />)} />
+              <Route path="/favourites" element={only(<Favourites />, 'tenant')} />
+              <Route path="/notifications" element={only(<Notifications />)} />
+              <Route path="/leave-requests" element={only(<LeaveRequests />)} />
+              <Route path="/leave-requests/new" element={only(<LeaveRequestNew />, 'tenant')} />
+
+              <Route path="/how-it-works" element={<HowItWorks />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
+      </main>
+      <Footer />
+      <Toaster theme={theme} richColors closeButton position="top-center" />
+    </div>
   );
-}
+};
 
 export default App;
