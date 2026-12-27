@@ -11,7 +11,7 @@ import {
   getMyFavourites,
   addFavourite,
   removeFavourite,
-  updateUserProfile
+  updateUserProfile,
 } from '../controllers/userController.js';
 import { authenticateToken, authorize, optionalAuth } from '../middleware/auth.js';
 import { registerObjectIdParams, normalizePhone, PHONE_PATTERN } from '../utils/request.js';
@@ -21,17 +21,25 @@ const router = express.Router();
 // Reject malformed ids with 400 before they reach the controllers
 registerObjectIdParams(router, ['id', 'itemId']);
 
-
 // Validation rules
 const statusUpdateValidation = [
-  body('isActive').isBoolean().withMessage('isActive must be a boolean').toBoolean()
+  body('isActive').isBoolean().withMessage('isActive must be a boolean').toBoolean(),
 ];
 
 const profileUpdateValidation = [
-  body('name').optional().isString().trim().isLength({ min: 2, max: 100 }).withMessage('Name must be 2-100 characters'),
-  body('phone').optional().customSanitizer(normalizePhone).matches(PHONE_PATTERN).withMessage('Please enter a valid phone number'),
+  body('name')
+    .optional()
+    .isString()
+    .trim()
+    .isLength({ min: 2, max: 100 })
+    .withMessage('Name must be 2-100 characters'),
+  body('phone')
+    .optional()
+    .customSanitizer(normalizePhone)
+    .matches(PHONE_PATTERN)
+    .withMessage('Please enter a valid phone number'),
   body('profileImage').optional().isString().withMessage('Profile image must be a string'),
-  body('role').optional().isIn(['owner', 'tenant']).withMessage('Role must be owner or tenant')
+  body('role').optional().isIn(['owner', 'tenant']).withMessage('Role must be owner or tenant'),
 ];
 
 // Update user profile (self or admin)
@@ -49,10 +57,11 @@ router.delete('/me/favourites/:itemType/:itemId', authenticateToken, removeFavou
 router.get('/:id/can-view-contact', authenticateToken, canViewTenantContact);
 router.get('/:id', optionalAuth, getUser);
 
-router.put('/:id/status', 
-  authenticateToken, 
-  authorize('admin'), 
-  statusUpdateValidation, 
+router.put(
+  '/:id/status',
+  authenticateToken,
+  authorize('admin'),
+  statusUpdateValidation,
   updateUserStatus
 );
 

@@ -1,48 +1,51 @@
 import mongoose from 'mongoose';
 
-const bookingSchema = new mongoose.Schema({
-  tenant: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
+const bookingSchema = new mongoose.Schema(
+  {
+    tenant: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    property: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Property',
+      required: true,
+    },
+    startDate: {
+      type: Date,
+      required: true,
+    },
+    endDate: {
+      type: Date,
+      required: true,
+    },
+    totalAmount: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+    status: {
+      type: String,
+      enum: ['pending', 'approved', 'rejected', 'cancelled', 'completed'],
+      default: 'pending',
+    },
+    message: {
+      type: String,
+      maxlength: 500,
+    },
+    rejectionReason: {
+      type: String,
+      maxlength: 500,
+    },
   },
-  property: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Property',
-    required: true
-  },
-  startDate: {
-    type: Date,
-    required: true
-  },
-  endDate: {
-    type: Date,
-    required: true
-  },
-  totalAmount: {
-    type: Number,
-    required: true,
-    min: 0
-  },
-  status: {
-    type: String,
-    enum: ['pending', 'approved', 'rejected', 'cancelled', 'completed'],
-    default: 'pending'
-  },
-  message: {
-    type: String,
-    maxlength: 500
-  },
-  rejectionReason: {
-    type: String,
-    maxlength: 500
+  {
+    timestamps: true,
   }
-}, {
-  timestamps: true
-});
+);
 
 // Validate date range
-bookingSchema.pre('validate', function() {
+bookingSchema.pre('validate', function () {
   // Only check dates when they are set or changed, so existing bookings that have
   // already started can still be cancelled, decided or shortened
   const datesChanged = this.isNew || this.isModified('startDate') || this.isModified('endDate');

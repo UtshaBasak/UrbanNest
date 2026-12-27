@@ -16,11 +16,8 @@ export const getMyNotifications = async (req, res) => {
     if (String(req.query.unreadOnly) === 'true') filter.read = false;
 
     const [notifications, total] = await Promise.all([
-      Notification.find(filter)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit),
-      Notification.countDocuments(filter)
+      Notification.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+      Notification.countDocuments(filter),
     ]);
 
     res.json({ data: { notifications, total, page, limit } });

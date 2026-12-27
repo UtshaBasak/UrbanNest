@@ -13,7 +13,9 @@ const detectTransactionSupport = async () => {
       supportsTransactions = false;
     }
     if (!supportsTransactions) {
-      console.warn('MongoDB is not a replica set: multi-document deletes will run without a transaction.');
+      console.warn(
+        'MongoDB is not a replica set: multi-document deletes will run without a transaction.'
+      );
     }
   }
   return supportsTransactions;

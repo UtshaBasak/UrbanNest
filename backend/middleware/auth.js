@@ -52,7 +52,7 @@ export const authorize = (...roles) => {
 
     if (!roles.includes(req.user.role)) {
       return res.status(403).json({
-        message: 'Access denied. Insufficient permissions.'
+        message: 'Access denied. Insufficient permissions.',
       });
     }
 
@@ -82,7 +82,7 @@ export const checkOwnership = (Model, paramName = 'id', ownerField = 'owner') =>
       const ownerId = resource[ownerField];
       if (!ownerId || ownerId.toString() !== req.user._id.toString()) {
         return res.status(403).json({
-          message: 'Access denied. You can only access your own resources.'
+          message: 'Access denied. You can only access your own resources.',
         });
       }
 

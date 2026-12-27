@@ -4,7 +4,12 @@ import Booking from '../models/Booking.js';
 import Property from '../models/Property.js';
 import LeaveRequest from '../models/LeaveRequest.js';
 import { createNotification } from './notificationController.js';
-import { parsePagination, buildPagination, handleKnownDbError, pickAllowed } from '../utils/request.js';
+import {
+  parsePagination,
+  buildPagination,
+  handleKnownDbError,
+  pickAllowed,
+} from '../utils/request.js';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const BOOKING_STATUSES = ['pending', 'approved', 'rejected', 'cancelled', 'completed'];
@@ -14,17 +19,22 @@ const UNBOOKABLE_STATUSES = ['Not Available', 'Under Construction'];
 const DELETABLE_STATUSES = ['rejected', 'cancelled', 'completed'];
 
 // Approved bookings whose date range overlaps [start, end)
-const findOverlappingApprovedBookings = (propertyId, start, end, excludeId) => Booking.find({
-  property: propertyId,
-  status: 'approved',
-  ...(excludeId ? { _id: { $ne: excludeId } } : {}),
-  startDate: { $lt: end },
-  endDate: { $gt: start }
-});
+const findOverlappingApprovedBookings = (propertyId, start, end, excludeId) =>
+  Booking.find({
+    property: propertyId,
+    status: 'approved',
+    ...(excludeId ? { _id: { $ne: excludeId } } : {}),
+    startDate: { $lt: end },
+    endDate: { $gt: start },
+  });
 
-const formatRanges = (bookings) => bookings
-  .map(b => `${new Date(b.startDate).toLocaleDateString()} - ${new Date(b.endDate).toLocaleDateString()}`)
-  .join(', ');
+const formatRanges = (bookings) =>
+  bookings
+    .map(
+      (b) =>
+        `${new Date(b.startDate).toLocaleDateString()} - ${new Date(b.endDate).toLocaleDateString()}`
+    )
+    .join(', ');
 
 // Keep availabilityStatus in sync with current occupancy, but only toggle between
 // Available and Booked so statuses set by the owner are preserved
@@ -37,7 +47,7 @@ const updatePropertyAvailability = async (propertyId) => {
     property: propertyId,
     status: 'approved',
     startDate: { $lte: now },
-    endDate: { $gte: now }
+    endDate: { $gte: now },
   });
   const next = occupied ? 'Booked' : 'Available';
   if (property.availabilityStatus !== next) {
@@ -93,7 +103,11 @@ export const createBooking = async (req, res) => {
     if (conflictingBookings.length > 0) {
       return res.status(400).json({
         message: `Cannot create booking request due to conflicts with approved bookings: ${formatRanges(conflictingBookings)}`,
-        conflictingBookings: conflictingBookings.map(cb => ({ id: cb._id, startDate: cb.startDate, endDate: cb.endDate }))
+        conflictingBookings: conflictingBookings.map((cb) => ({
+          id: cb._id,
+          startDate: cb.startDate,
+          endDate: cb.endDate,
+        })),
       });
     }
 
@@ -107,26 +121,28 @@ export const createBooking = async (req, res) => {
       startDate: start,
       endDate: end,
       totalAmount,
-      message
+      message,
     });
 
     const populatedBooking = await Booking.findById(booking._id)
       .populate('tenant', 'name email phone')
       .populate('property', 'title location price images');
 
-    await notifySafely({
-      user: property.owner,
-      title: 'New booking request',
-      message: `${req.user.name || 'A tenant'} requested to book ${property.title} (${start.toLocaleDateString()} - ${end.toLocaleDateString()}).`,
-      link: '/dashboard?tab=bookings',
-      meta: { bookingId: booking._id, propertyId: property._id }
-    }, 'createBooking');
+    await notifySafely(
+      {
+        user: property.owner,
+        title: 'New booking request',
+        message: `${req.user.name || 'A tenant'} requested to book ${property.title} (${start.toLocaleDateString()} - ${end.toLocaleDateString()}).`,
+        link: '/dashboard?tab=bookings',
+        meta: { bookingId: booking._id, propertyId: property._id },
+      },
+      'createBooking'
+    );
 
     res.status(201).json({
       message: 'Booking request created successfully',
-      data: { booking: populatedBooking }
+      data: { booking: populatedBooking },
     });
-
   } catch (error) {
     if (handleKnownDbError(res, error)) return;
     console.error('Create booking error:', error);
@@ -164,21 +180,20 @@ export const getMyBookings = async (req, res) => {
         .populate({
           path: 'property',
           select: 'title location price images owner',
-          populate: { path: 'owner', select: 'name email _id' }
+          populate: { path: 'owner', select: 'name email _id' },
         })
         .sort({ createdAt: -1 })
         .limit(limit)
         .skip(skip),
-      Booking.countDocuments(query)
+      Booking.countDocuments(query),
     ]);
 
     res.json({
       data: {
         bookings,
-        pagination: buildPagination(total, page, limit)
-      }
+        pagination: buildPagination(total, page, limit),
+      },
     });
-
   } catch (error) {
     console.error('Get my bookings error:', error);
     res.status(500).json({ message: 'Server error while fetching bookings' });
@@ -202,24 +217,35 @@ export const updateBookingStatus = async (req, res) => {
       return res.status(404).json({ message: 'Booking not found' });
     }
 
-    if (req.user.role !== 'admin' && booking.property.owner.toString() !== req.user._id.toString()) {
+    if (
+      req.user.role !== 'admin' &&
+      booking.property.owner.toString() !== req.user._id.toString()
+    ) {
       return res.status(403).json({ message: 'Access denied' });
     }
 
     if (booking.status !== 'pending') {
-      return res.status(400).json({ message: `Only pending bookings can be ${status}; this one is ${booking.status}` });
+      return res
+        .status(400)
+        .json({ message: `Only pending bookings can be ${status}; this one is ${booking.status}` });
     }
 
     if (status === 'approved') {
       const conflictingBookings = await findOverlappingApprovedBookings(
-        booking.property._id, booking.startDate, booking.endDate, booking._id
+        booking.property._id,
+        booking.startDate,
+        booking.endDate,
+        booking._id
       );
       if (conflictingBookings.length > 0) {
         return res.status(400).json({
           message: `Cannot approve booking due to date conflicts with existing approved bookings: ${formatRanges(conflictingBookings)}`,
-          conflictingBookings: conflictingBookings.map(cb => ({
-            id: cb._id, startDate: cb.startDate, endDate: cb.endDate, tenant: cb.tenant
-          }))
+          conflictingBookings: conflictingBookings.map((cb) => ({
+            id: cb._id,
+            startDate: cb.startDate,
+            endDate: cb.endDate,
+            tenant: cb.tenant,
+          })),
         });
       }
     }
@@ -240,15 +266,19 @@ export const updateBookingStatus = async (req, res) => {
       await updatePropertyAvailability(booking.property._id);
     }
 
-    await notifySafely({
-      user: booking.tenant,
-      title: status === 'approved' ? 'Booking approved' : 'Booking rejected',
-      message: status === 'approved'
-        ? `Your booking for ${booking.property.title} was approved.`
-        : `Your booking for ${booking.property.title} was rejected${rejectionReason ? `: ${rejectionReason}` : ''}.`,
-      link: '/dashboard?tab=bookings',
-      meta: { bookingId: booking._id, propertyId: booking.property._id }
-    }, 'updateBookingStatus');
+    await notifySafely(
+      {
+        user: booking.tenant,
+        title: status === 'approved' ? 'Booking approved' : 'Booking rejected',
+        message:
+          status === 'approved'
+            ? `Your booking for ${booking.property.title} was approved.`
+            : `Your booking for ${booking.property.title} was rejected${rejectionReason ? `: ${rejectionReason}` : ''}.`,
+        link: '/dashboard?tab=bookings',
+        meta: { bookingId: booking._id, propertyId: booking.property._id },
+      },
+      'updateBookingStatus'
+    );
 
     const updatedBooking = await Booking.findById(booking._id)
       .populate('tenant', 'name email phone')
@@ -256,9 +286,8 @@ export const updateBookingStatus = async (req, res) => {
 
     res.json({
       message: 'Booking status updated successfully',
-      data: { booking: updatedBooking }
+      data: { booking: updatedBooking },
     });
-
   } catch (error) {
     if (handleKnownDbError(res, error)) return;
     console.error('Update booking status error:', error);
@@ -288,7 +317,12 @@ export const deleteBooking = async (req, res) => {
 
     // Active bookings must go through cancel/reject so the other party is notified
     if (!isAdmin && !DELETABLE_STATUSES.includes(booking.status)) {
-      return res.status(400).json({ message: 'Only rejected, cancelled or completed bookings can be deleted. Cancel the booking first.' });
+      return res
+        .status(400)
+        .json({
+          message:
+            'Only rejected, cancelled or completed bookings can be deleted. Cancel the booking first.',
+        });
     }
 
     await LeaveRequest.deleteMany({ booking: booking._id });
@@ -299,7 +333,6 @@ export const deleteBooking = async (req, res) => {
     }
 
     res.json({ message: 'Booking deleted successfully', data: { id: req.params.id } });
-
   } catch (error) {
     console.error('Delete booking error:', error);
     res.status(500).json({ message: 'Server error while deleting booking' });
@@ -335,20 +368,22 @@ export const cancelBooking = async (req, res) => {
 
     const property = await Property.findById(booking.property).select('owner title');
     if (property) {
-      await notifySafely({
-        user: property.owner,
-        title: 'Booking cancelled',
-        message: `${req.user.name || 'A tenant'} cancelled their booking for ${property.title}.`,
-        link: '/dashboard?tab=bookings',
-        meta: { bookingId: booking._id, propertyId: booking.property }
-      }, 'cancelBooking');
+      await notifySafely(
+        {
+          user: property.owner,
+          title: 'Booking cancelled',
+          message: `${req.user.name || 'A tenant'} cancelled their booking for ${property.title}.`,
+          link: '/dashboard?tab=bookings',
+          meta: { bookingId: booking._id, propertyId: booking.property },
+        },
+        'cancelBooking'
+      );
     }
 
     res.json({
       message: 'Booking cancelled successfully',
-      data: { booking }
+      data: { booking },
     });
-
   } catch (error) {
     if (handleKnownDbError(res, error)) return;
     console.error('Cancel booking error:', error);

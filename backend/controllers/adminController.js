@@ -41,42 +41,43 @@ export const getOwners = async (req, res) => {
     const total = await User.countDocuments(query);
 
     // Get rating summaries for owners
-    const ownerIds = owners.map(o => o._id);
+    const ownerIds = owners.map((o) => o._id);
     let ratings = [];
     if (ownerIds.length) {
       ratings = await UserRating.aggregate([
         { $match: { ratee: { $in: ownerIds }, context: 'owner' } },
-        { $group: { _id: '$ratee', avgRating: { $avg: '$rating' }, ratingCount: { $sum: 1 } } }
+        { $group: { _id: '$ratee', avgRating: { $avg: '$rating' }, ratingCount: { $sum: 1 } } },
       ]);
     }
 
-    const ratingsMap = new Map(ratings.map(r => [r._id.toString(), r]));
-    
+    const ratingsMap = new Map(ratings.map((r) => [r._id.toString(), r]));
+
     // Get property counts for each owner
     const propertyCounts = await Property.aggregate([
       { $match: { owner: { $in: ownerIds }, isActive: true } },
-      { $group: { _id: '$owner', propertyCount: { $sum: 1 } } }
+      { $group: { _id: '$owner', propertyCount: { $sum: 1 } } },
     ]);
-    
-    const propertyCountsMap = new Map(propertyCounts.map(p => [p._id.toString(), p.propertyCount]));
 
-    const ownersWithDetails = owners.map(owner => {
+    const propertyCountsMap = new Map(
+      propertyCounts.map((p) => [p._id.toString(), p.propertyCount])
+    );
+
+    const ownersWithDetails = owners.map((owner) => {
       const rating = ratingsMap.get(owner._id.toString()) || {};
       return {
         ...owner.toObject(),
         avgRating: rating.avgRating || 0,
         ratingCount: rating.ratingCount || 0,
-        propertyCount: propertyCountsMap.get(owner._id.toString()) || 0
+        propertyCount: propertyCountsMap.get(owner._id.toString()) || 0,
       };
     });
 
     res.json({
       data: {
         owners: ownersWithDetails,
-        pagination: buildPagination(total, page, limit)
-      }
+        pagination: buildPagination(total, page, limit),
+      },
     });
-
   } catch (error) {
     console.error('Get owners error:', error);
     res.status(500).json({ message: 'Server error while fetching owners' });
@@ -100,33 +101,32 @@ export const getTenants = async (req, res) => {
     const total = await User.countDocuments(query);
 
     // Get rating summaries for tenants
-    const tenantIds = tenants.map(t => t._id);
+    const tenantIds = tenants.map((t) => t._id);
     let ratings = [];
     if (tenantIds.length) {
       ratings = await UserRating.aggregate([
         { $match: { ratee: { $in: tenantIds }, context: 'tenant' } },
-        { $group: { _id: '$ratee', avgRating: { $avg: '$rating' }, ratingCount: { $sum: 1 } } }
+        { $group: { _id: '$ratee', avgRating: { $avg: '$rating' }, ratingCount: { $sum: 1 } } },
       ]);
     }
 
-    const ratingsMap = new Map(ratings.map(r => [r._id.toString(), r]));
+    const ratingsMap = new Map(ratings.map((r) => [r._id.toString(), r]));
 
-    const tenantsWithDetails = tenants.map(tenant => {
+    const tenantsWithDetails = tenants.map((tenant) => {
       const rating = ratingsMap.get(tenant._id.toString()) || {};
       return {
         ...tenant.toObject(),
         avgRating: rating.avgRating || 0,
-        ratingCount: rating.ratingCount || 0
+        ratingCount: rating.ratingCount || 0,
       };
     });
 
     res.json({
       data: {
         tenants: tenantsWithDetails,
-        pagination: buildPagination(total, page, limit)
-      }
+        pagination: buildPagination(total, page, limit),
+      },
     });
-
   } catch (error) {
     console.error('Get tenants error:', error);
     res.status(500).json({ message: 'Server error while fetching tenants' });
@@ -150,7 +150,7 @@ export const getProperties = async (req, res) => {
         { location: regex },
         { propertyId: regex },
         { type: regex },
-        { availabilityStatus: regex }
+        { availabilityStatus: regex },
       ];
     }
 
@@ -165,10 +165,9 @@ export const getProperties = async (req, res) => {
     res.json({
       data: {
         properties,
-        pagination: buildPagination(total, page, limit)
-      }
+        pagination: buildPagination(total, page, limit),
+      },
     });
-
   } catch (error) {
     console.error('Get properties error:', error);
     res.status(500).json({ message: 'Server error while fetching properties' });
@@ -183,7 +182,8 @@ export const deleteUserById = async (req, res) => {
     await runInTransaction(async (session) => {
       const user = await User.findById(req.params.id).session(session);
       if (!user) throw new HttpError(404, 'User not found');
-      if (String(req.user._id) === String(user._id)) throw new HttpError(403, 'Cannot delete your own admin account');
+      if (String(req.user._id) === String(user._id))
+        throw new HttpError(403, 'Cannot delete your own admin account');
       if (user.role === 'admin') throw new HttpError(403, 'Cannot delete admin accounts');
       await deleteUserCascade(user, session);
     });
@@ -231,7 +231,7 @@ export const getAdminStats = async (req, res) => {
       totalProperties,
       totalBookings,
       propertyReviews,
-      userRatings
+      userRatings,
     ] = await Promise.all([
       User.countDocuments({ isActive: true, role: { $ne: 'admin' } }),
       User.countDocuments({ role: 'owner', isActive: true }),
@@ -239,7 +239,7 @@ export const getAdminStats = async (req, res) => {
       Property.countDocuments({ isActive: true }),
       Booking.countDocuments({ status: 'approved' }),
       Review.countDocuments(),
-      UserRating.countDocuments()
+      UserRating.countDocuments(),
     ]);
 
     const totalReviews = propertyReviews + userRatings;
@@ -252,11 +252,10 @@ export const getAdminStats = async (req, res) => {
           totalTenants,
           totalProperties,
           totalBookings,
-          totalReviews
-        }
-      }
+          totalReviews,
+        },
+      },
     });
-
   } catch (error) {
     console.error('Get admin stats error:', error);
     res.status(500).json({ message: 'Server error while fetching admin statistics' });
@@ -277,34 +276,39 @@ export const getAllReviews = async (req, res) => {
     if (regex) {
       const [userIds, propertyIds] = await Promise.all([
         User.find({ $or: [{ name: regex }, { email: regex }] }).distinct('_id'),
-        Property.find({ title: regex }).distinct('_id')
+        Property.find({ title: regex }).distinct('_id'),
       ]);
-      propertyReviewQuery = { $or: [{ comment: regex }, { tenant: { $in: userIds } }, { property: { $in: propertyIds } }] };
-      userRatingQuery = { $or: [{ comment: regex }, { rater: { $in: userIds } }, { ratee: { $in: userIds } }] };
+      propertyReviewQuery = {
+        $or: [{ comment: regex }, { tenant: { $in: userIds } }, { property: { $in: propertyIds } }],
+      };
+      userRatingQuery = {
+        $or: [{ comment: regex }, { rater: { $in: userIds } }, { ratee: { $in: userIds } }],
+      };
     }
 
     // Both collections are merged and sorted by date, so fetch enough of each
     // to cover every item up to the end of the requested page, then slice.
     const windowSize = page * limit;
-    const [propertyReviews, userRatings, totalPropertyReviews, totalUserRatings] = await Promise.all([
-      Review.find(propertyReviewQuery)
-        .populate('tenant', 'name email')
-        .populate('property', 'title location')
-        .sort({ createdAt: -1 })
-        .limit(windowSize)
-        .lean(),
-      UserRating.find(userRatingQuery)
-        .populate('ratee', 'name email')
-        .populate('rater', 'name email')
-        .sort({ createdAt: -1 })
-        .limit(windowSize)
-        .lean(),
-      Review.countDocuments(propertyReviewQuery),
-      UserRating.countDocuments(userRatingQuery)
-    ]);
+    const [propertyReviews, userRatings, totalPropertyReviews, totalUserRatings] =
+      await Promise.all([
+        Review.find(propertyReviewQuery)
+          .populate('tenant', 'name email')
+          .populate('property', 'title location')
+          .sort({ createdAt: -1 })
+          .limit(windowSize)
+          .lean(),
+        UserRating.find(userRatingQuery)
+          .populate('ratee', 'name email')
+          .populate('rater', 'name email')
+          .sort({ createdAt: -1 })
+          .limit(windowSize)
+          .lean(),
+        Review.countDocuments(propertyReviewQuery),
+        UserRating.countDocuments(userRatingQuery),
+      ]);
 
     const allReviews = [
-      ...propertyReviews.map(review => ({
+      ...propertyReviews.map((review) => ({
         _id: review._id,
         type: 'property',
         rating: review.rating,
@@ -312,9 +316,9 @@ export const getAllReviews = async (req, res) => {
         createdAt: review.createdAt,
         reviewer: review.tenant,
         target: review.property,
-        targetType: 'Property'
+        targetType: 'Property',
       })),
-      ...userRatings.map(rating => ({
+      ...userRatings.map((rating) => ({
         _id: rating._id,
         type: 'user',
         rating: rating.rating,
@@ -323,8 +327,8 @@ export const getAllReviews = async (req, res) => {
         context: rating.context,
         reviewer: rating.rater,
         target: rating.ratee,
-        targetType: rating.context === 'owner' ? 'Owner' : 'Tenant'
-      }))
+        targetType: rating.context === 'owner' ? 'Owner' : 'Tenant',
+      })),
     ].sort((x, y) => new Date(y.createdAt) - new Date(x.createdAt));
 
     const total = totalPropertyReviews + totalUserRatings;
@@ -332,10 +336,9 @@ export const getAllReviews = async (req, res) => {
     res.json({
       data: {
         reviews: allReviews.slice((page - 1) * limit, page * limit),
-        pagination: buildPagination(total, page, limit)
-      }
+        pagination: buildPagination(total, page, limit),
+      },
     });
-
   } catch (error) {
     console.error('Get all reviews error:', error);
     res.status(500).json({ message: 'Server error while fetching reviews' });
@@ -370,9 +373,8 @@ export const deleteReviewById = async (req, res) => {
 
     res.json({
       message: 'Review deleted successfully',
-      data: { id }
+      data: { id },
     });
-
   } catch (error) {
     console.error('Delete review error:', error);
     res.status(500).json({ message: 'Server error while deleting review' });

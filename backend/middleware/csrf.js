@@ -18,7 +18,7 @@ const csrfCookieOptions = () => {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production' || sameSite === 'none',
     sameSite,
-    path: '/'
+    path: '/',
   };
 };
 

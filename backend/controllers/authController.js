@@ -10,7 +10,7 @@ const TOKEN_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 // Generate JWT token
 const generateToken = (userId) => {
   return jwt.sign({ userId }, process.env.JWT_SECRET, {
-    expiresIn: '7d'
+    expiresIn: '7d',
   });
 };
 
@@ -23,7 +23,7 @@ const cookieOptions = () => {
     // Browsers reject SameSite=None cookies that are not Secure
     secure: process.env.NODE_ENV === 'production' || sameSite === 'none',
     sameSite,
-    path: '/'
+    path: '/',
   };
 };
 
@@ -43,7 +43,7 @@ const toAuthUser = (user) => ({
   email: user.email,
   phone: user.phone,
   role: user.role,
-  profileImage: user.profileImage
+  profileImage: user.profileImage,
 });
 
 // @desc Delete current user (hard delete + cascade)
@@ -79,7 +79,7 @@ export const register = async (req, res) => {
     if (!errors.isEmpty()) {
       return res.status(400).json({
         message: 'Validation failed',
-        errors: errors.array()
+        errors: errors.array(),
       });
     }
 
@@ -102,7 +102,7 @@ export const register = async (req, res) => {
       password,
       phone,
       role: role === 'owner' ? 'owner' : 'tenant',
-      profileImage: profileImage || ''
+      profileImage: profileImage || '',
     });
 
     await user.save();
@@ -114,8 +114,8 @@ export const register = async (req, res) => {
     res.status(201).json({
       message: 'User registered successfully',
       data: {
-        user: toAuthUser(user)
-      }
+        user: toAuthUser(user),
+      },
     });
   } catch (error) {
     if (handleKnownDbError(res, error)) return;
@@ -133,7 +133,7 @@ export const login = async (req, res) => {
     if (!errors.isEmpty()) {
       return res.status(400).json({
         message: 'Validation failed',
-        errors: errors.array()
+        errors: errors.array(),
       });
     }
 
@@ -160,10 +160,9 @@ export const login = async (req, res) => {
     res.json({
       message: 'Login successful',
       data: {
-        user: toAuthUser(user)
-      }
+        user: toAuthUser(user),
+      },
     });
-
   } catch (error) {
     console.error('Login error:', error);
     res.status(500).json({ message: 'Server error during login' });
@@ -185,8 +184,8 @@ export const logout = (req, res) => {
 export const getCurrentUser = (req, res) => {
   res.json({
     data: {
-      user: toAuthUser(req.user)
-    }
+      user: toAuthUser(req.user),
+    },
   });
 };
 
@@ -199,7 +198,7 @@ export const updateCurrentUser = async (req, res) => {
     if (!errors.isEmpty()) {
       return res.status(400).json({
         message: 'Validation failed',
-        errors: errors.array()
+        errors: errors.array(),
       });
     }
 
@@ -209,19 +208,17 @@ export const updateCurrentUser = async (req, res) => {
     if (typeof phone === 'string') updates.phone = phone;
     if (typeof profileImage === 'string') updates.profileImage = profileImage;
 
-    const user = await User.findByIdAndUpdate(
-      req.user._id,
-      updates,
-      { returnDocument: 'after', runValidators: true }
-    );
+    const user = await User.findByIdAndUpdate(req.user._id, updates, {
+      returnDocument: 'after',
+      runValidators: true,
+    });
 
     res.json({
       message: 'Profile updated successfully',
       data: {
-        user
-      }
+        user,
+      },
     });
-
   } catch (error) {
     if (handleKnownDbError(res, error)) return;
     console.error('Profile update error:', error);

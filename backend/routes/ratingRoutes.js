@@ -1,7 +1,13 @@
 import express from 'express';
 import { authenticateToken } from '../middleware/auth.js';
 import { registerObjectIdParams } from '../utils/request.js';
-import { createRating, getRatingSummary, listRatings, canRateCheck, deleteRating } from '../controllers/ratingController.js';
+import {
+  createRating,
+  getRatingSummary,
+  listRatings,
+  canRateCheck,
+  deleteRating,
+} from '../controllers/ratingController.js';
 
 const router = express.Router();
 

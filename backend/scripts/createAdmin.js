@@ -38,7 +38,7 @@ const createAdminUser = async () => {
         password: ADMIN_PASSWORD, // hashed by the User pre-save hook
         phone: ADMIN_PHONE,
         role: 'admin',
-        profileImage: ''
+        profileImage: '',
       });
       await adminUser.save();
       console.log('Admin user created:', adminUser.email);
@@ -53,7 +53,7 @@ const createAdminUser = async () => {
     } else {
       throw new Error(
         `An account with ${ADMIN_EMAIL} already exists with role "${existing.role}". ` +
-        'Re-run with --force-promote to make it an admin (its password will be reset to ADMIN_PASSWORD).'
+          'Re-run with --force-promote to make it an admin (its password will be reset to ADMIN_PASSWORD).'
       );
     }
   } catch (error) {

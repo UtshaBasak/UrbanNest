@@ -7,7 +7,7 @@ import {
   deletePropertyById,
   getAdminStats,
   getAllReviews,
-  deleteReviewById
+  deleteReviewById,
 } from '../controllers/adminController.js';
 import { authenticateToken, authorize } from '../middleware/auth.js';
 import { registerObjectIdParams } from '../utils/request.js';

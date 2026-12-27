@@ -14,7 +14,8 @@ export const toSearchRegex = (value, maxLength = 100) => {
 export const pickAllowed = (value, allowed) => allowed.find((option) => option === value);
 
 // Strip spaces, dashes and brackets so "+880 1712-345678" matches the User model's phone format
-export const normalizePhone = (value) => (typeof value === 'string' ? value.replace(/[\s\-()]/g, '') : value);
+export const normalizePhone = (value) =>
+  typeof value === 'string' ? value.replace(/[\s\-()]/g, '') : value;
 export const PHONE_PATTERN = /^\+?\d{6,16}$/;
 
 // Parse page/limit query params into safe, bounded integers.
@@ -28,7 +29,7 @@ export const buildPagination = (total, page, limit) => ({
   total,
   page,
   pages: Math.ceil(total / limit),
-  limit
+  limit,
 });
 
 // router.param() handler: reject malformed ObjectIds with 400 instead of a CastError 500.

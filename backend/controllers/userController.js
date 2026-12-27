@@ -7,7 +7,13 @@ import Review from '../models/Review.js';
 import UserRating from '../models/UserRating.js';
 import { deleteUserCascade } from '../utils/cascadeDelete.js';
 import { runInTransaction } from '../utils/transaction.js';
-import { toSearchRegex, parsePagination, buildPagination, handleKnownDbError, pickAllowed } from '../utils/request.js';
+import {
+  toSearchRegex,
+  parsePagination,
+  buildPagination,
+  handleKnownDbError,
+  pickAllowed,
+} from '../utils/request.js';
 
 const DIRECTORY_ROLES = ['owner', 'tenant'];
 const FAVOURITE_TYPES = ['owner', 'property'];
@@ -21,14 +27,19 @@ const isSameUser = (user, id) => !!user && String(user._id) === String(id);
 const ownerHasCompletedBookingWith = async (ownerId, tenantId) => {
   const propertyIds = await Property.find({ owner: ownerId }).distinct('_id');
   if (!propertyIds.length) return false;
-  return !!(await Booking.exists({ tenant: tenantId, status: 'completed', property: { $in: propertyIds } }));
+  return !!(await Booking.exists({
+    tenant: tenantId,
+    status: 'completed',
+    property: { $in: propertyIds },
+  }));
 };
 
 // Phone numbers are private: visible to the user, admins, anyone for owners
 // (it is their business contact), and owners who completed a booking with a tenant
 const canSeePhone = async (viewer, target) => {
   if (!viewer) return target.role === 'owner';
-  if (isSameUser(viewer, target._id) || viewer.role === 'admin' || target.role === 'owner') return true;
+  if (isSameUser(viewer, target._id) || viewer.role === 'admin' || target.role === 'owner')
+    return true;
   if (target.role === 'tenant' && viewer.role === 'owner') {
     return ownerHasCompletedBookingWith(viewer._id, target._id);
   }
@@ -70,12 +81,22 @@ export const updateUserProfile = async (req, res) => {
         return res.status(403).json({ message: 'Admin roles cannot be changed here' });
       }
       // An owner with live listings must remove them before becoming a tenant
-      if (target.role === 'owner' && await Property.exists({ owner: target._id, isActive: true })) {
-        return res.status(409).json({ message: 'Remove your active property listings before switching to a tenant account' });
+      if (
+        target.role === 'owner' &&
+        (await Property.exists({ owner: target._id, isActive: true }))
+      ) {
+        return res
+          .status(409)
+          .json({
+            message: 'Remove your active property listings before switching to a tenant account',
+          });
       }
     }
 
-    const user = await User.findByIdAndUpdate(targetId, updates, { returnDocument: 'after', runValidators: true }).select('-password');
+    const user = await User.findByIdAndUpdate(targetId, updates, {
+      returnDocument: 'after',
+      runValidators: true,
+    }).select('-password');
 
     res.json({ message: 'Profile updated successfully', data: { user } });
   } catch (error) {
@@ -117,12 +138,18 @@ export const getUsers = async (req, res) => {
     const total = await User.countDocuments(query);
 
     // Attach rating summaries (owner/tenant) without altering existing client contract
-    const userIds = users.map(u => u._id);
+    const userIds = users.map((u) => u._id);
     let summaries = [];
     if (userIds.length) {
       summaries = await UserRating.aggregate([
         { $match: { ratee: { $in: userIds } } },
-        { $group: { _id: { ratee: '$ratee', context: '$context' }, avg: { $avg: '$rating' }, count: { $sum: 1 } } }
+        {
+          $group: {
+            _id: { ratee: '$ratee', context: '$context' },
+            avg: { $avg: '$rating' },
+            count: { $sum: 1 },
+          },
+        },
       ]);
     }
     const map = new Map();
@@ -130,13 +157,15 @@ export const getUsers = async (req, res) => {
       const key = s._id.ratee.toString();
       const prev = map.get(key) || {};
       if (s._id.context === 'owner') {
-        prev.avgOwner = s.avg; prev.countOwner = s.count;
+        prev.avgOwner = s.avg;
+        prev.countOwner = s.count;
       } else if (s._id.context === 'tenant') {
-        prev.avgTenant = s.avg; prev.countTenant = s.count;
+        prev.avgTenant = s.avg;
+        prev.countTenant = s.count;
       }
       map.set(key, prev);
     }
-    const usersWithRatings = users.map(u => {
+    const usersWithRatings = users.map((u) => {
       const r = map.get(u._id.toString()) || {};
       return {
         ...u.toObject(),
@@ -150,10 +179,9 @@ export const getUsers = async (req, res) => {
     res.json({
       data: {
         users: usersWithRatings,
-        pagination: buildPagination(total, page, limit)
-      }
+        pagination: buildPagination(total, page, limit),
+      },
     });
-
   } catch (error) {
     console.error('Get users error:', error);
     res.status(500).json({ message: 'Server error while fetching users' });
@@ -171,23 +199,33 @@ export const getMyFavourites = async (req, res) => {
     const user = await User.findById(req.user._id).select('favourites');
     if (!user) return res.status(404).json({ message: 'User not found' });
 
-    const ownerIds = user.favourites.filter(f => f.itemType === 'owner').map(f => f.itemId);
-    const propertyIds = user.favourites.filter(f => f.itemType === 'property').map(f => f.itemId);
+    const ownerIds = user.favourites.filter((f) => f.itemType === 'owner').map((f) => f.itemId);
+    const propertyIds = user.favourites
+      .filter((f) => f.itemType === 'property')
+      .map((f) => f.itemId);
 
     const [owners, properties] = await Promise.all([
-      ownerIds.length ? User.find({ _id: { $in: ownerIds }, isActive: true }).select('name profileImage role') : [],
-      propertyIds.length ? Property.find({ _id: { $in: propertyIds }, isActive: true }).select('title images price location availabilityStatus bedrooms bathrooms size') : []
+      ownerIds.length
+        ? User.find({ _id: { $in: ownerIds }, isActive: true }).select('name profileImage role')
+        : [],
+      propertyIds.length
+        ? Property.find({ _id: { $in: propertyIds }, isActive: true }).select(
+            'title images price location availabilityStatus bedrooms bathrooms size'
+          )
+        : [],
     ]);
 
     // Map by id for quick lookup
-    const ownersMap = new Map(owners.map(o => [o._id.toString(), o]));
-    const propertiesMap = new Map(properties.map(p => [p._id.toString(), p]));
+    const ownersMap = new Map(owners.map((o) => [o._id.toString(), o]));
+    const propertiesMap = new Map(properties.map((p) => [p._id.toString(), p]));
 
-    const result = user.favourites.map(f => {
-      const id = f.itemId.toString();
-      const details = f.itemType === 'owner' ? ownersMap.get(id) : propertiesMap.get(id);
-      return { ...f.toObject(), details };
-    }).filter(item => !!item.details);
+    const result = user.favourites
+      .map((f) => {
+        const id = f.itemId.toString();
+        const details = f.itemType === 'owner' ? ownersMap.get(id) : propertiesMap.get(id);
+        return { ...f.toObject(), details };
+      })
+      .filter((item) => !!item.details);
 
     res.json({ data: { favourites: result } });
   } catch (error) {
@@ -213,17 +251,22 @@ export const addFavourite = async (req, res) => {
       return res.status(400).json({ message: 'Invalid itemId' });
     }
 
-    const itemExists = itemType === 'owner'
-      ? await User.exists({ _id: itemId, role: 'owner', isActive: true })
-      : await Property.exists({ _id: itemId, isActive: true });
+    const itemExists =
+      itemType === 'owner'
+        ? await User.exists({ _id: itemId, role: 'owner', isActive: true })
+        : await Property.exists({ _id: itemId, isActive: true });
     if (!itemExists) {
-      return res.status(404).json({ message: `${itemType === 'owner' ? 'Owner' : 'Property'} not found` });
+      return res
+        .status(404)
+        .json({ message: `${itemType === 'owner' ? 'Owner' : 'Property'} not found` });
     }
 
     const user = await User.findById(req.user._id).select('favourites');
     if (!user) return res.status(404).json({ message: 'User not found' });
 
-    const exists = user.favourites.some(f => f.itemType === itemType && String(f.itemId) === String(itemId));
+    const exists = user.favourites.some(
+      (f) => f.itemType === itemType && String(f.itemId) === String(itemId)
+    );
     if (!exists) {
       user.favourites.push({ itemId, itemType });
       await user.save();
@@ -253,7 +296,9 @@ export const removeFavourite = async (req, res) => {
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     const before = user.favourites.length;
-    user.favourites = user.favourites.filter(f => !(f.itemType === itemType && String(f.itemId) === String(itemId)));
+    user.favourites = user.favourites.filter(
+      (f) => !(f.itemType === itemType && String(f.itemId) === String(itemId))
+    );
     if (user.favourites.length !== before) {
       await user.save();
     }
@@ -316,14 +361,16 @@ export const getUser = async (req, res) => {
     if (user.role === 'owner') {
       properties = await Property.find({
         owner: user._id,
-        isActive: true
-      }).sort({ createdAt: -1 }).limit(6);
+        isActive: true,
+      })
+        .sort({ createdAt: -1 })
+        .limit(6);
     }
 
     // Rating summary for profile view
     const groups = await UserRating.aggregate([
       { $match: { ratee: user._id } },
-      { $group: { _id: '$context', avg: { $avg: '$rating' }, count: { $sum: 1 } } }
+      { $group: { _id: '$context', avg: { $avg: '$rating' }, count: { $sum: 1 } } },
     ]);
     const summary = { owner: { avg: 0, count: 0 }, tenant: { avg: 0, count: 0 } };
     for (const g of groups) {
@@ -336,7 +383,7 @@ export const getUser = async (req, res) => {
     if (user.role === 'tenant') {
       const [bookingsCount, reviewsCount] = await Promise.all([
         Booking.countDocuments({ tenant: user._id }),
-        Review.countDocuments({ tenant: user._id })
+        Review.countDocuments({ tenant: user._id }),
       ]);
       tenantActivity = { bookingsCount, reviewsCount };
     }
@@ -346,10 +393,9 @@ export const getUser = async (req, res) => {
         user: userData,
         properties,
         ratingSummary: summary,
-        tenantActivity
-      }
+        tenantActivity,
+      },
     });
-
   } catch (error) {
     console.error('Get user error:', error);
     res.status(500).json({ message: 'Server error while fetching user' });
@@ -371,7 +417,7 @@ export const searchUsers = async (req, res) => {
     const query = {
       isActive: true,
       role: { $in: ['owner', 'tenant'] },
-      $or: [{ name: searchRegex }, { email: searchRegex }]
+      $or: [{ name: searchRegex }, { email: searchRegex }],
     };
 
     if (role !== undefined) {
@@ -382,12 +428,9 @@ export const searchUsers = async (req, res) => {
       query.role = roleFilter;
     }
 
-    const users = await User.find(query)
-      .select('name email role profileImage')
-      .limit(10);
+    const users = await User.find(query).select('name email role profileImage').limit(10);
 
     res.json({ data: { users } });
-
   } catch (error) {
     console.error('Search users error:', error);
     res.status(500).json({ message: 'Server error while searching users' });
@@ -442,11 +485,10 @@ export const updateUserStatus = async (req, res) => {
           name: user.name,
           email: user.email,
           role: user.role,
-          isActive
-        }
-      }
+          isActive,
+        },
+      },
     });
-
   } catch (error) {
     console.error('Update user status error:', error);
     res.status(500).json({ message: 'Server error while updating user status' });

@@ -1,7 +1,14 @@
 import express from 'express';
 import { authenticateToken } from '../middleware/auth.js';
 import { registerObjectIdParams } from '../utils/request.js';
-import { getMyNotifications, markAsRead, markAsUnread, markAllAsRead, markAllAsUnread, deleteNotification } from '../controllers/notificationController.js';
+import {
+  getMyNotifications,
+  markAsRead,
+  markAsUnread,
+  markAllAsRead,
+  markAllAsUnread,
+  deleteNotification,
+} from '../controllers/notificationController.js';
 
 const router = express.Router();
 

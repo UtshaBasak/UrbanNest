@@ -17,7 +17,7 @@ async function canRate(raterId, rateeId, context) {
   return !!(await Booking.exists({
     tenant: tenantId,
     property: { $in: propertyIds },
-    status: { $in: ['approved', 'completed'] }
+    status: { $in: ['approved', 'completed'] },
   }));
 }
 
@@ -97,12 +97,16 @@ export const getRatingSummary = async (req, res) => {
     const userId = req.params.userId;
     const groups = await UserRating.aggregate([
       { $match: { ratee: new mongoose.Types.ObjectId(userId) } },
-      { $group: { _id: '$context', avg: { $avg: '$rating' }, count: { $sum: 1 } } }
+      { $group: { _id: '$context', avg: { $avg: '$rating' }, count: { $sum: 1 } } },
     ]);
     const summary = { owner: { avg: 0, count: 0 }, tenant: { avg: 0, count: 0 } };
     for (const g of groups) {
-      if (g._id === 'owner') { summary.owner = { avg: g.avg || 0, count: g.count || 0 }; }
-      if (g._id === 'tenant') { summary.tenant = { avg: g.avg || 0, count: g.count || 0 }; }
+      if (g._id === 'owner') {
+        summary.owner = { avg: g.avg || 0, count: g.count || 0 };
+      }
+      if (g._id === 'tenant') {
+        summary.tenant = { avg: g.avg || 0, count: g.count || 0 };
+      }
     }
     res.json({ data: { summary } });
   } catch (error) {
@@ -124,7 +128,7 @@ export const listRatings = async (req, res) => {
         .sort({ createdAt: -1 })
         .limit(limit)
         .skip(skip),
-      UserRating.countDocuments({ ratee: userId })
+      UserRating.countDocuments({ ratee: userId }),
     ]);
     res.json({ data: { ratings, pagination: buildPagination(total, page, limit) } });
   } catch (error) {
@@ -155,7 +159,6 @@ export const deleteRating = async (req, res) => {
     await UserRating.findByIdAndDelete(req.params.id);
 
     res.json({ message: 'Rating deleted successfully', data: { id: req.params.id } });
-
   } catch (error) {
     console.error('Delete rating error:', error);
     res.status(500).json({ message: 'Server error while deleting rating' });

@@ -12,7 +12,8 @@ const LEAVE_STATUSES = ['pending', 'approved', 'rejected'];
 // Utility to compute effective end date based on condition
 function computeEffectiveEndDate(condition, booking) {
   const now = new Date();
-  const endOfMonth = (d, offset) => new Date(d.getFullYear(), d.getMonth() + 1 + offset, 0, 23, 59, 59, 999);
+  const endOfMonth = (d, offset) =>
+    new Date(d.getFullYear(), d.getMonth() + 1 + offset, 0, 23, 59, 59, 999);
 
   switch (condition) {
     case 'immediate':
@@ -46,8 +47,12 @@ export const createLeaveRequest = async (req, res) => {
       return res.status(400).json({ message: 'Message must be text of at most 1000 characters' });
     }
 
-    const booking = await Booking.findById(bookingId).populate({ path: 'property', select: 'owner title' });
-    if (!booking || !booking.property) return res.status(404).json({ message: 'Booking not found' });
+    const booking = await Booking.findById(bookingId).populate({
+      path: 'property',
+      select: 'owner title',
+    });
+    if (!booking || !booking.property)
+      return res.status(404).json({ message: 'Booking not found' });
     if (booking.tenant.toString() !== req.user._id.toString()) {
       return res.status(403).json({ message: 'Access denied' });
     }
@@ -57,7 +62,9 @@ export const createLeaveRequest = async (req, res) => {
 
     const existing = await LeaveRequest.findOne({ booking: booking._id, status: 'pending' });
     if (existing) {
-      return res.status(400).json({ message: 'There is already a pending leave request for this booking' });
+      return res
+        .status(400)
+        .json({ message: 'There is already a pending leave request for this booking' });
     }
 
     const lr = await LeaveRequest.create({
@@ -67,13 +74,16 @@ export const createLeaveRequest = async (req, res) => {
       message,
     });
 
-    await notifySafely({
-      user: booking.property.owner,
-      title: 'Leave request received',
-      message: `${req.user.name || 'Tenant'} requested to leave early for ${booking.property.title}.`,
-      link: '/leave-requests',
-      meta: { bookingId: booking._id, leaveRequestId: lr._id }
-    }, 'createLeaveRequest');
+    await notifySafely(
+      {
+        user: booking.property.owner,
+        title: 'Leave request received',
+        message: `${req.user.name || 'Tenant'} requested to leave early for ${booking.property.title}.`,
+        link: '/leave-requests',
+        meta: { bookingId: booking._id, leaveRequestId: lr._id },
+      },
+      'createLeaveRequest'
+    );
 
     res.status(201).json({ message: 'Leave request submitted', data: { leaveRequest: lr } });
   } catch (error) {
@@ -98,7 +108,11 @@ export const listMyLeaveRequests = async (req, res) => {
     }
 
     const items = await LeaveRequest.find(query)
-      .populate({ path: 'booking', select: 'startDate endDate status property tenant', populate: { path: 'property', select: 'title' } })
+      .populate({
+        path: 'booking',
+        select: 'startDate endDate status property tenant',
+        populate: { path: 'property', select: 'title' },
+      })
       .sort({ createdAt: -1 })
       .limit(200);
 
@@ -125,13 +139,17 @@ export const decideLeaveRequest = async (req, res) => {
       return res.status(400).json({ message: 'Note must be text of at most 1000 characters' });
     }
 
-    const lr = await LeaveRequest.findById(id).populate({ path: 'booking', populate: { path: 'property', select: 'owner title' } });
+    const lr = await LeaveRequest.findById(id).populate({
+      path: 'booking',
+      populate: { path: 'property', select: 'owner title' },
+    });
     if (!lr) return res.status(404).json({ message: 'Leave request not found' });
 
     const isAdmin = req.user.role === 'admin';
     const isOwner = lr.owner.toString() === req.user._id.toString();
     if (!isOwner && !isAdmin) return res.status(403).json({ message: 'Access denied' });
-    if (lr.status !== 'pending') return res.status(400).json({ message: 'This request has already been decided' });
+    if (lr.status !== 'pending')
+      return res.status(400).json({ message: 'This request has already been decided' });
 
     const booking = lr.booking;
     if (!booking) {
@@ -143,19 +161,24 @@ export const decideLeaveRequest = async (req, res) => {
       lr.decisionNote = note;
       await lr.save();
 
-      await notifySafely({
-        user: lr.tenant,
-        title: 'Leave request rejected',
-        message: `Your leave request was rejected.${note ? ` Note: ${note}` : ''}`,
-        link: '/leave-requests',
-        meta: { leaveRequestId: lr._id, bookingId: booking._id }
-      }, 'decideLeaveRequest');
+      await notifySafely(
+        {
+          user: lr.tenant,
+          title: 'Leave request rejected',
+          message: `Your leave request was rejected.${note ? ` Note: ${note}` : ''}`,
+          link: '/leave-requests',
+          meta: { leaveRequestId: lr._id, bookingId: booking._id },
+        },
+        'decideLeaveRequest'
+      );
 
       return res.json({ message: 'Request rejected', data: { leaveRequest: lr } });
     }
 
     if (booking.status !== 'approved') {
-      return res.status(409).json({ message: `The booking is ${booking.status}, so leave can no longer be approved` });
+      return res
+        .status(409)
+        .json({ message: `The booking is ${booking.status}, so leave can no longer be approved` });
     }
 
     // Approve: apply the change to the booking first so a failure cannot leave
@@ -183,13 +206,16 @@ export const decideLeaveRequest = async (req, res) => {
     lr.effectiveEndDate = effectiveEndDate;
     await lr.save();
 
-    await notifySafely({
-      user: lr.tenant,
-      title: 'Leave request approved',
-      message: `Your leave was approved. Effective end date: ${new Date(effectiveEndDate).toLocaleString()}`,
-      link: '/leave-requests',
-      meta: { leaveRequestId: lr._id, bookingId: booking._id }
-    }, 'decideLeaveRequest');
+    await notifySafely(
+      {
+        user: lr.tenant,
+        title: 'Leave request approved',
+        message: `Your leave was approved. Effective end date: ${new Date(effectiveEndDate).toLocaleString()}`,
+        link: '/leave-requests',
+        meta: { leaveRequestId: lr._id, bookingId: booking._id },
+      },
+      'decideLeaveRequest'
+    );
 
     res.json({ message: 'Request approved', data: { leaveRequest: lr } });
   } catch (error) {

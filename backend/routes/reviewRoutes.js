@@ -7,7 +7,7 @@ import {
   getMyPropertiesReviews,
   updateReview,
   deleteReview,
-  canReviewCheck
+  canReviewCheck,
 } from '../controllers/reviewController.js';
 import { authenticateToken, authorize } from '../middleware/auth.js';
 import { registerObjectIdParams } from '../utils/request.js';
@@ -20,34 +20,23 @@ registerObjectIdParams(router, ['id', 'userId', 'propertyId']);
 const reviewValidation = [
   body('property').isMongoId().withMessage('Invalid property ID'),
   body('rating').isInt({ min: 1, max: 5 }).withMessage('Rating must be between 1 and 5'),
-  body('comment').trim().isLength({ min: 10, max: 500 }).withMessage('Comment must be between 10 and 500 characters')
+  body('comment')
+    .trim()
+    .isLength({ min: 10, max: 500 })
+    .withMessage('Comment must be between 10 and 500 characters'),
 ];
 
 // Routes
 // Eligibility check first to avoid shadowing
 router.get('/can-review/check', authenticateToken, authorize('tenant'), canReviewCheck);
-router.post('/', 
-  authenticateToken, 
-  authorize('tenant'), 
-  reviewValidation, 
-  createReview
-);
+router.post('/', authenticateToken, authorize('tenant'), reviewValidation, createReview);
 
 router.get('/property/:propertyId', getPropertyReviews);
 router.get('/my', authenticateToken, getMyReviews);
 router.get('/my-properties', authenticateToken, authorize('owner'), getMyPropertiesReviews);
 
-router.put('/:id', 
-  authenticateToken, 
-  authorize('tenant'), 
-  reviewValidation, 
-  updateReview
-);
+router.put('/:id', authenticateToken, authorize('tenant'), reviewValidation, updateReview);
 
-router.delete('/:id', 
-  authenticateToken, 
-  authorize('tenant', 'admin'), 
-  deleteReview
-);
+router.delete('/:id', authenticateToken, authorize('tenant', 'admin'), deleteReview);
 
 export default router;
