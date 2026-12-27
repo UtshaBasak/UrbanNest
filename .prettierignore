@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+package-lock.json
+.claude
+.playwright-mcp
+.vscode
+PLAN.md
+docs/PROGRESS.md
+*.md
+frontend/public
+frontend/src
