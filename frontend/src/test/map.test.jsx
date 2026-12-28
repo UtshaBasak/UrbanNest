@@ -48,10 +48,10 @@ describe('the map', () => {
     openApp('/properties/new', { user: owner });
     const map = await screen.findByRole('region', { name: 'Map to choose the place' });
     expect(screen.getByLabelText('Latitude')).toHaveValue(null);
-    await waitFor(() => {
-      fireEvent.click(map, { clientX: 300, clientY: 300 });
-      expect(screen.getByLabelText('Latitude')).not.toHaveValue(null);
-    });
+    // The buttons are there once the map is ready to be used
+    await screen.findByRole('button', { name: 'Zoom in' });
+    fireEvent.click(map, { clientX: 300, clientY: 300 });
+    await waitFor(() => expect(screen.getByLabelText('Latitude')).not.toHaveValue(null));
     expect(await screen.findByTitle('The home')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Remove the pin' }));
     expect(screen.getByLabelText('Longitude')).toHaveValue(null);
