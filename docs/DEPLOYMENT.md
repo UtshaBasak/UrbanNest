@@ -21,16 +21,38 @@ cluster, and photos go to a free [Cloudinary](https://cloudinary.com) account.
    switched off without affecting your other projects.
 3. Keep the page open. You need the **cloud name**, the **API key** and the **API secret** next.
 
-## 3. The service
+## 3. Email (optional)
+
+The site sends from a Gmail account of yours. Render's free plan blocks the usual way of sending, so
+this uses Gmail's web API.
+
+1. In the [Google Cloud console](https://console.cloud.google.com), create a project and enable the
+   **Gmail API**.
+2. Under **Google Auth Platform**, set up the consent screen for **External** users. Then choose
+   **Publish app**: while it is in testing, Google ends the permission after seven days.
+3. Under **Clients**, create an OAuth client of the type **Web application** with the redirect address
+   `https://developers.google.com/oauthplayground`. Note the client ID and secret.
+4. Open the [OAuth Playground](https://developers.google.com/oauthplayground). Under the cog, choose
+   **Use your own OAuth credentials** and enter both.
+5. Enter the scope `https://www.googleapis.com/auth/gmail.send`, which can send and cannot read. Choose
+   **Authorize APIs**, sign in as the sending account, then **Exchange authorization code for tokens**.
+6. Note the **refresh token**. With the address (`SMTP_USER`) and the client ID and secret, that makes
+   the four values you need.
+
+A project that already sends this way from the same account can share its four values.
+
+## 4. The service
 
 1. In Render, choose **New > Blueprint** and pick this repository.
-2. Paste the connection string when it asks for `MONGO_URI`, and the three Cloudinary values. Render makes `JWT_SECRET` itself.
+2. Paste the connection string when it asks for `MONGO_URI`, the three Cloudinary
+   values and the four email values. Leave the email values empty to send none. Render makes
+   `JWT_SECRET` itself.
 3. Choose **Apply** and wait for the first build.
 4. Open `https://<name>.onrender.com/health`. It should say `"status":"ok"`.
 
 A later push to `main` deploys by itself.
 
-## 4. The administrator
+## 5. The administrator
 
 Run this on your own computer, with `MONGO_URI`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` for the live
 database in `backend/.env`:
