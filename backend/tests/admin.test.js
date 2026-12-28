@@ -9,6 +9,9 @@ import Review from '../models/Review.js';
 import User from '../models/User.js';
 import UserRating from '../models/UserRating.js';
 import Viewing from '../models/Viewing.js';
+import Conversation from '../models/Conversation.js';
+import Message from '../models/Message.js';
+import Report from '../models/Report.js';
 import SavedSearch from '../models/SavedSearch.js';
 import VerificationRequest from '../models/VerificationRequest.js';
 import { issueToken } from '../utils/accountTokens.js';
@@ -103,6 +106,14 @@ describe('deleting a person', () => {
     await issueToken(_id, 'confirm');
     await VerificationRequest.create({ owner: _id, note: 'Please call me' });
     await Viewing.create({ owner: _id, property: property._id, startsAt: new Date() });
+    const chat = await Conversation.create({ booking: booking._id, ...ids });
+    await Message.create({ conversation: chat._id, sender: tenant._id, text: 'Hello' });
+    await Report.create({
+      conversation: chat._id,
+      reporter: tenant._id,
+      reported: _id,
+      reason: 'Rude',
+    });
     await SavedSearch.create({ user: _id, name: 'Shops', params: { type: 'Shop' } });
     await User.updateOne(
       { _id: tenant._id },
@@ -127,6 +138,9 @@ describe('deleting a person', () => {
         VerificationRequest,
         SavedSearch,
         Viewing,
+        Conversation,
+        Message,
+        Report,
       ].map((model) => model.countDocuments())
     );
     expect(left).toEqual(left.map(() => 0));

@@ -104,6 +104,21 @@ export default {
   'A viewing soon': 'সামনে বাসা দেখার সময়',
   '{home}, {location}: {time}.': '{home}, {location}: {time}।',
 
+  // Messages
+  Conversation: 'কথোপকথন',
+  Report: 'অভিযোগ',
+  'You two can no longer write to each other': 'আপনারা আর একে অন্যকে লিখতে পারবেন না',
+  'You and this owner cannot contact each other':
+    'আপনি ও এই মালিক একে অন্যের সঙ্গে যোগাযোগ করতে পারবেন না',
+  'We already have your report': 'আপনার অভিযোগ আমরা আগেই পেয়েছি',
+  'Write 1 to 2000 characters': '১ থেকে ২০০০ অক্ষরের মধ্যে লিখুন',
+  'Tell us in 5 to 1000 characters what is wrong': 'কী সমস্যা তা ৫ থেকে ১০০০ অক্ষরে লিখুন',
+  'New message': 'নতুন বার্তা',
+  '{name} wrote to you about {home}.': '{name} {home} নিয়ে আপনাকে লিখেছেন।',
+  'A conversation was reported': 'একটি কথোপকথন নিয়ে অভিযোগ এসেছে',
+  '{name} asks an administrator to look at a conversation.':
+    '{name} একজন অ্যাডমিনকে একটি কথোপকথন দেখতে বলেছেন।',
+
   // Emails
   'Confirm your email address': 'আপনার ইমেইল ঠিকানা নিশ্চিত করুন',
   'Open the link below to confirm that this address is yours. It works for two days.':

@@ -7,6 +7,8 @@ import Review from '../models/Review.js';
 import User from '../models/User.js';
 import UserRating from '../models/UserRating.js';
 import Viewing from '../models/Viewing.js';
+import Conversation from '../models/Conversation.js';
+import Message from '../models/Message.js';
 import SavedSearch from '../models/SavedSearch.js';
 import VerificationRequest from '../models/VerificationRequest.js';
 import { settleBookings } from '../utils/bookingLifecycle.js';
@@ -462,6 +464,28 @@ export const seedDatabase = async ({ passphrase, now = new Date() }) => {
     owner: people.farhana._id,
     note: 'All five homes are mine. You can call me on weekdays after four, or visit the Dhanmondi one.',
   });
+  const chat = await Conversation.create({
+    booking: insertedIds[1],
+    tenant: people.tanvir._id,
+    owner: people.farhana._id,
+    lastText: 'Yes, Friday morning works. I will ask him to call you first.',
+    lastSender: people.farhana._id,
+    lastAt: day(-1),
+    unreadTenant: 1,
+  });
+  await Message.insertMany(
+    [
+      ['tanvir', -2, 'Hello! The tap in the kitchen drips. Could someone look at it?'],
+      ['farhana', -2, 'Sorry about that. I will send the plumber. Which day suits you?'],
+      ['tanvir', -1.5, 'Friday morning would be best.'],
+      ['farhana', -1, 'Yes, Friday morning works. I will ask him to call you first.'],
+    ].map(([sender, days, text]) => ({
+      conversation: chat._id,
+      sender: people[sender]._id,
+      text,
+      createdAt: day(days),
+    }))
+  );
   await SavedSearch.create({
     user: people.tanvir._id,
     name: '“Dhanmondi”, up to ৳45,000',

@@ -39,6 +39,12 @@ const NOTICES = {
   ],
   review_received: ['New review', '{name} gave {home} {rating} out of 5.', 'reviews'],
   rating_received: ['New rating', '{name} rated you {rating} out of 5.', 'reviews'],
+  message_received: ['New message', '{name} wrote to you about {home}.', 'messages'],
+  conversation_reported: [
+    'A conversation was reported',
+    '{name} asks an administrator to look at a conversation.',
+    'account',
+  ],
   viewing_booked: [
     'Someone wants to see your home',
     '{name} will come to see {home} on {time}.',
@@ -83,7 +89,7 @@ const NOTICES = {
   ],
 };
 
-export const EMAIL_GROUPS = ['bookings', 'reviews', 'searches', 'viewings'];
+export const EMAIL_GROUPS = ['bookings', 'messages', 'reviews', 'searches', 'viewings'];
 export const groupOf = (type) => NOTICES[type]?.[2];
 
 export const NOTICE_TEXTS = Object.values(NOTICES).flatMap(([title, message]) => [title, message]);

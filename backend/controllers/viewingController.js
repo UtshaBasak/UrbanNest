@@ -1,5 +1,6 @@
 import Property from '../models/Property.js';
 import Viewing from '../models/Viewing.js';
+import { isBlockedBetween } from '../utils/blocks.js';
 import { badRequest, conflict, forbidden, notFound } from '../utils/httpError.js';
 import { PROPERTY_CARD_SELECT, presentProperty } from '../utils/images.js';
 import { withLock } from '../utils/keyedLock.js';
@@ -98,6 +99,9 @@ export const bookViewing = async (req, res) => {
     .populate('property', 'title isActive')
     .lean();
   if (!viewing?.property?.isActive) throw notFound('Viewing');
+  if (await isBlockedBetween(viewing.owner, req.user._id)) {
+    throw forbidden('You and this owner cannot contact each other');
+  }
   const now = new Date();
   const taken = await withLock(`visitor-${req.user._id}`, async () => {
     if (

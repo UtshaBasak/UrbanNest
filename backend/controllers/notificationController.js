@@ -1,4 +1,5 @@
 import Notification from '../models/Notification.js';
+import { countUnreadMessages } from './messageController.js';
 import { notFound } from '../utils/httpError.js';
 import { writeNotice } from '../utils/notices.js';
 import { buildPagination, parsePagination } from '../utils/request.js';
@@ -8,15 +9,18 @@ export const getMyNotifications = async (req, res) => {
   const { page, limit, skip } = parsePagination(req.query);
   const mine = { user: req.user._id };
   const filter = req.query.unreadOnly === 'true' ? { ...mine, read: false } : mine;
-  const [notifications, total, unread] = await Promise.all([
+  const [notifications, total, unread, unreadMessages] = await Promise.all([
     Notification.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
     Notification.countDocuments(filter),
     Notification.countDocuments({ ...mine, read: false }),
+    // The header asks for both at once
+    countUnreadMessages(req.user._id),
   ]);
   res.json({
     data: {
       notifications: notifications.map((item) => ({ ...item, ...writeNotice(item, req.language) })),
       unread,
+      unreadMessages,
       pagination: buildPagination(total, page, limit),
     },
   });
