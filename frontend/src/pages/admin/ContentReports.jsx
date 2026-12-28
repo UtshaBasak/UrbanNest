@@ -7,6 +7,22 @@ import { Field } from '../../components/ui/Field';
 import { t } from '../../i18n';
 import { formatDate } from '../../utils/format';
 
+// What the site itself noticed. It may well be wrong.
+const FINDINGS = {
+  abuse: t('Strong or insulting words'),
+  burst: t('Many reviews within an hour'),
+  contact: t('A phone number or an email address'),
+  copied: t('Almost the same text as somebody else’s'),
+  link: t('A link to another website'),
+  payment: t('Asks for money before a visit'),
+  price: t('A rent far from others of this type'),
+  promotion: t('Reads like advertising'),
+  model_spam: t('Gemini: advertising or nonsense'),
+  model_abuse: t('Gemini: insults or threats'),
+  model_scam: t('Gemini: could be a fraud'),
+  model_unrelated: t('Gemini: not about a place to rent'),
+};
+
 const RemoveDialog = ({ item, onClose }) => {
   const [reason, setReason] = useState('');
   const decide = useDecideContentReport();
@@ -72,12 +88,18 @@ const Item = ({ item, onRemove }) => {
         <p className="mt-3 text-ink-muted">{t('It is gone already.')}</p>
       )}
       <ul className="mt-4 space-y-2 rounded-xl bg-surface-alt p-4 text-sm">
-        {reports.map(({ _id, reporter, reason, createdAt }) => (
+        {reports.map(({ _id, source, findings = [], reporter, reason, createdAt }) => (
           <li key={_id} className="break-words whitespace-pre-line">
-            <strong>{reporter?.name || t('Former member')}</strong>{' '}
+            <strong>
+              {source === 'system'
+                ? t('Noticed by the site')
+                : reporter?.name || t('Former member')}
+            </strong>{' '}
             <span className="text-ink-muted">{formatDate(createdAt)}</span>
             <br />
-            {reason}
+            {source === 'system'
+              ? findings.map((finding) => FINDINGS[finding] || finding).join(' · ')
+              : reason}
           </li>
         ))}
       </ul>
@@ -100,7 +122,7 @@ const Item = ({ item, onRemove }) => {
   );
 };
 
-/** Listings and reviews that members reported, the most often reported first. */
+/** Listings and reviews to look at, the most often reported first. */
 export const ContentReports = () => {
   const [page, setPage] = useState(1);
   const [removing, setRemoving] = useState(null);
@@ -108,7 +130,7 @@ export const ContentReports = () => {
   if (isPending) return <ListSkeleton />;
   if (error) return <ErrorState error={error} onRetry={refetch} />;
   if (!data.items.length) {
-    return <p className="text-ink-muted">{t('No listing or review is reported.')}</p>;
+    return <p className="text-ink-muted">{t('No listing or review needs a look.')}</p>;
   }
   return (
     <>

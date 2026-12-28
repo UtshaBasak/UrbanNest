@@ -107,6 +107,12 @@ const Privacy = () => (
           'The forms to sign in, join and replace a password may use Cloudflare Turnstile to tell people from bots. It looks at your browser and your network address, not at what you type, and tells us only whether you passed.'
         )}
       </p>
+      <h2>{t('Automatic checks')}</h2>
+      <p>
+        {t(
+          'New listings and reviews are checked for fraud, insults and advertising. The text may go to Google’s Gemini for that, without phone numbers and email addresses, and Google may use it to improve its products. Only an administrator decides, and nothing is hidden by itself. Private messages are never checked.'
+        )}
+      </p>
       <h2>{t('Searching by voice')}</h2>
       <p>
         {t(
