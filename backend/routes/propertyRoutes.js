@@ -1,8 +1,6 @@
 import express from 'express';
 import { body } from 'express-validator';
 import {
-  AVAILABILITY_STATUSES,
-  PROPERTY_TYPES,
   createProperty,
   deleteProperty,
   getFacets,
@@ -25,6 +23,7 @@ import {
   isImageReference,
   isListingImageAddress,
 } from '../utils/images.js';
+import { AVAILABILITY_STATUSES, PROPERTY_TYPES } from '../utils/propertyFilter.js';
 import { registerObjectIdParams } from '../utils/request.js';
 
 const router = express.Router();

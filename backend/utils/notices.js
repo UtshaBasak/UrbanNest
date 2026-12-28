@@ -39,6 +39,11 @@ const NOTICES = {
   ],
   review_received: ['New review', '{name} gave {home} {rating} out of 5.', 'reviews'],
   rating_received: ['New rating', '{name} rated you {rating} out of 5.', 'reviews'],
+  home_found: [
+    'A new home for you',
+    '{home}, ৳{price} a month, matches your search “{search}”.',
+    'searches',
+  ],
   // About the account itself: always emailed
   verification_requested: [
     'An owner asks to be checked',
@@ -62,7 +67,7 @@ const NOTICES = {
   ],
 };
 
-export const EMAIL_GROUPS = ['bookings', 'reviews'];
+export const EMAIL_GROUPS = ['bookings', 'reviews', 'searches'];
 export const groupOf = (type) => NOTICES[type]?.[2];
 
 export const NOTICE_TEXTS = Object.values(NOTICES).flatMap(([title, message]) => [title, message]);
