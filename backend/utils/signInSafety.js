@@ -53,7 +53,7 @@ const browserHash = (req) => {
 /** Whether this person signed in with this browser before, as its hash. */
 export const knownBrowser = async (req, user) => {
   const hash = user && browserHash(req);
-  return hash && (await AccountSafety.exists({ user: String(user), 'browsers.hash': hash }))
+  return hash && (await AccountSafety.exists({ user: String(user), 'browsers.hash': String(hash) }))
     ? hash
     : null;
 };
@@ -108,7 +108,7 @@ const noteBrowser = async (req, res, user) => {
   const known = await knownBrowser(req, user);
   if (known) {
     await AccountSafety.updateOne(
-      { user: String(user), 'browsers.hash': known },
+      { user: String(user), 'browsers.hash': String(known) },
       { $set: { 'browsers.$.seenAt': new Date() } }
     );
     return;
