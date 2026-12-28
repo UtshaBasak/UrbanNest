@@ -36,6 +36,7 @@ built site from the same address.
 | `contentreports` | A request to look at a listing or review | one open per person and target |
 | `searchlogs` | Searches people sent, without who, for 90 days | key |
 | `invites` | Invitations, with the address as a keyed hash | address |
+| `usagecounters` | Uses of something with a daily limit | name and day |
 | `watches` | A tenant who waits for a listing to be free | listing and person |
 | `propertyviews` | One look at a listing, under a daily hash, for 90 days | key |
 | `reports` | A request to an administrator to read one conversation | one open per person |
@@ -151,6 +152,19 @@ policy allow Cloudflare's script and frame.
 - [`public/theme-init.js`](../frontend/public/theme-init.js) sets the theme before the first paint.
   It is a file because the content policy blocks inline scripts.
 - Every page except the home page is loaded when it is opened.
+
+## Automatic checks
+
+After a listing or a review is saved, [`utils/moderation.js`](../backend/utils/moderation.js) looks for
+strong words, advertising, links, contact details in reviews, money asked before a visit, copied texts,
+unusual rents and many reviews at once. The rules are in
+[`moderationRules.js`](../backend/utils/moderationRules.js).
+
+- What it finds becomes a report by the site itself, among those of members. Nothing is hidden by itself.
+- A text an administrator has looked at is not reported again until it changes.
+- With `GEMINI_API_KEY`, Google's Gemini gives the text one of five labels. It gets no phone numbers or
+  email addresses, may use a fifth of the daily limit, and is left out when it does not answer.
+- Private messages are never checked.
 
 ## Live updates
 

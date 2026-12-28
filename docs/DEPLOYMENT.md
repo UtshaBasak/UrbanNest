@@ -108,6 +108,15 @@ It shows how people find the site, and lets you hand in the sitemap.
 3. In Render, open the service, then **Environment**, and add it as `GOOGLE_SITE_VERIFICATION`.
 4. When the site has restarted, choose **Verify**. Then open **Sitemaps** and hand in `sitemap.xml`.
 
+## 9. Gemini (optional)
+
+1. In [Google AI Studio](https://aistudio.google.com/apikey), choose **Create API key** in a project
+   **without billing**. Google may use what it gets on the free tier to improve its products, and the
+   Privacy page says so.
+2. In Render, open the service, then **Environment**, and add it as `GEMINI_API_KEY`.
+
+A project of its own keeps its limits apart from those of your other sites.
+
 ## Good to know
 
 - A free service sleeps after 15 minutes without visitors. The next visit takes up to a minute.
