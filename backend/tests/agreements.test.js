@@ -5,6 +5,7 @@ import Property from '../models/Property.js';
 import { createBooking, createProperty, signedIn } from './helpers/app.js';
 
 const terms = {
+  purpose: 'A grocery shop',
   deposit: 60000,
   noticeDays: 30,
   bills: 'গ্যাস ও পানি ভাড়ার মধ্যে',
@@ -52,7 +53,8 @@ describe('writing an agreement', () => {
     const other = await createProperty(owner.user);
     const next = await createBooking(tenant.user, other);
     const { body } = await owner.get(`/api/agreements/${next._id}`).expect(200);
-    expect(body.data.defaults.rules).toBe('No smoking');
+    // Not what it is used for: that belongs to one property
+    expect(body.data.defaults).toMatchObject({ rules: 'No smoking', purpose: '' });
   });
 
   it('is for approved bookings, and for the two people in it', async () => {

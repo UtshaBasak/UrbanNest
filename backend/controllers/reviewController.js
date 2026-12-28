@@ -47,10 +47,10 @@ export const createReview = async (req, res) => {
     .lean();
   if (!property) throw notFound('Property');
   if (!(await hasStayed(req.user._id, propertyId))) {
-    throw forbidden('You can review a home once your approved stay there has started');
+    throw forbidden('You can review a property once your approved booking has started');
   }
   if (await Review.exists({ tenant: req.user._id, property: propertyId })) {
-    throw conflict('You have already reviewed this home');
+    throw conflict('You have already reviewed this property');
   }
 
   const { _id } = await Review.create({

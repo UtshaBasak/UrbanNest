@@ -21,6 +21,8 @@ const agreementSchema = new mongoose.Schema(
     monthlyRent: { type: Number, required: true, min: 0 },
     deposit: { type: Number, default: 0, min: 0 },
     noticeDays: { type: Number, default: 30, min: 0, max: 365 },
+    // What the property may be used for: living, a shop, a warehouse
+    purpose: { type: String, maxlength: 300, default: '' },
     bills: { type: String, maxlength: 1000, default: '' },
     rules: { type: String, maxlength: 4000, default: '' },
     ownerConfirmedAt: { type: Date, default: null },

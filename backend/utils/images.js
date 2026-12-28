@@ -60,7 +60,7 @@ export const PROPERTY_SELECT = {
 };
 // For thumbnails: the first photo only
 export const PROPERTY_CARD_SELECT = {
-  ...fields('title location price owner updatedAt'),
+  ...fields('title type location price owner updatedAt'),
   images: listedImages({ $slice: [storedImages, 1] }),
 };
 export const PERSON_SELECT = {

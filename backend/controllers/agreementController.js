@@ -9,7 +9,7 @@ import { loadParties } from '../utils/parties.js';
 import { createPdf } from '../utils/pdf.js';
 import { monthlyRentOf } from '../utils/rent.js';
 
-const CHOICES = ['deposit', 'noticeDays', 'bills', 'rules'];
+const CHOICES = ['purpose', 'deposit', 'noticeDays', 'bills', 'rules'];
 const linkTo = (bookingId) => `/bookings/${bookingId}/agreement`;
 
 // What the booking and the listing say, for a new text or a changed one
@@ -37,10 +37,11 @@ const readDefaults = async ({ booking, owner }) => {
       .sort({ updatedAt: -1 })
       .lean();
   };
-  const last =
-    (await latestFor([booking.property._id])) ||
-    (await latestFor(await Property.distinct('_id', { owner })));
+  const sameProperty = await latestFor([booking.property._id]);
+  const last = sameProperty || (await latestFor(await Property.distinct('_id', { owner })));
   return {
+    // Only from this very property: another one may be let for something else
+    purpose: sameProperty?.purpose ?? '',
     deposit: last?.deposit ?? monthlyRentOf(booking),
     noticeDays: last?.noticeDays ?? 30,
     bills: last?.bills ?? '',
@@ -156,7 +157,8 @@ export const getAgreementPdf = async (req, res) => {
   pdf.rows([
     [say('Owner'), agreement.ownerName],
     [say('Tenant'), agreement.tenantName],
-    [say('Home'), agreement.home],
+    [say('Property'), agreement.home],
+    [say('To be used for'), agreement.purpose],
     [say('Time'), say('{start} to {end}', { start: agreement.startDate, end: agreement.endDate })],
     [say('Rent for thirty days'), say('৳{amount}', { amount: agreement.monthlyRent })],
     [say('Deposit'), say('৳{amount}', { amount: agreement.deposit })],
@@ -173,11 +175,11 @@ export const getAgreementPdf = async (req, res) => {
     ],
     [
       'Leaving early',
-      'Whoever wants to end the stay early tells the other in writing, with the notice above. Both can agree on another day.',
+      'Whoever wants to end the rental early tells the other in writing, with the notice above. Both can agree on another day.',
     ],
     [
-      'Care of the home',
-      'The tenant keeps the home clean and in good order, and does not let it to others without the owner’s consent. The owner keeps the building, water and electricity in working order.',
+      'Care of the property',
+      'The tenant uses the property only for what is written above, keeps it clean and in good order, and does not let it to others without the owner’s consent. The owner keeps what belongs to it, such as the building, water and electricity, in working order.',
     ],
   ];
   clauses.forEach(([title, text]) => {
@@ -189,7 +191,7 @@ export const getAgreementPdf = async (req, res) => {
     pdf.paragraph(agreement.bills);
   }
   if (agreement.rules) {
-    pdf.heading(say('House rules'));
+    pdf.heading(say('Rules for the property'));
     pdf.paragraph(agreement.rules);
   }
 
@@ -211,7 +213,7 @@ export const getAgreementPdf = async (req, res) => {
   pdf.signatures([say('Owner’s signature'), say('Tenant’s signature')]);
   pdf.paragraph(
     say(
-      'UrbanNest is not a party to this agreement and gives no legal advice. For a long stay, have it checked and put it on stamped paper.'
+      'UrbanNest is not a party to this agreement and gives no legal advice. For a long rental or a lease, have it checked and put it on stamped paper.'
     ),
     { muted: true }
   );

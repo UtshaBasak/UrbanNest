@@ -257,7 +257,7 @@ export const deleteProperty = async (req, res) => {
   const { id } = req.params;
   if (await Booking.exists({ property: id, status: 'approved', endDate: { $gt: new Date() } })) {
     throw conflict(
-      'This listing has a current or upcoming stay. End or cancel it before removing the listing.'
+      'This listing has a current or upcoming booking. End or cancel it before removing the listing.'
     );
   }
   await Property.updateOne({ _id: id }, { $set: { isActive: false } });
