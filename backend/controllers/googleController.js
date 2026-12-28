@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { fetchGoogleProfile, googleAuthUrl, isGoogleOn } from '../config/google.js';
+import { turnstileSiteKey } from '../config/turnstile.js';
 import { signIn } from '../middleware/auth.js';
 import AccountToken from '../models/AccountToken.js';
 import User from '../models/User.js';
@@ -47,7 +48,7 @@ const backToSignIn = (res, outcome) => res.redirect(303, `/login#google=${outcom
 
 // GET /api/auth/options (public): the ways to sign in on this site
 export const getSignInOptions = (req, res) => {
-  res.json({ data: { google: isGoogleOn() } });
+  res.json({ data: { google: isGoogleOn(), turnstile: turnstileSiteKey() } });
 };
 
 // GET /api/auth/google (public): off to Google

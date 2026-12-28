@@ -8,6 +8,7 @@ import { PasswordField } from '../../components/PasswordField';
 import { Alert, Spinner } from '../../components/ui';
 import { Field } from '../../components/ui/Field';
 import { useAuth } from '../../context/AuthContext';
+import { useBotCheck } from '../../hooks/useBotCheck';
 import { returnPath } from '../../utils/googleReturn';
 import { rich, t } from '../../i18n';
 
@@ -29,7 +30,8 @@ const Login = () => {
   const { state, hash } = useLocation();
   const google = /^#google=([a-z-]+)$/.exec(hash)?.[1];
   const [form, setForm] = useState({ email: '', password: '' });
-  const signIn = useMutation({ mutationFn: login });
+  const check = useBotCheck();
+  const signIn = useMutation({ mutationFn: login, onError: check.again });
   const set = (name) => (event) => setForm({ ...form, [name]: event.target.value });
 
   useEffect(() => {
@@ -63,7 +65,7 @@ const Login = () => {
         className="space-y-5"
         onSubmit={(event) => {
           event.preventDefault();
-          signIn.mutate(form);
+          signIn.mutate({ ...form, turnstileToken: check.token });
         }}
       >
         <Field
@@ -86,7 +88,12 @@ const Login = () => {
             {t('Forgot your password?')}
           </Link>
         </p>
-        <button type="submit" className="btn btn-primary w-full" disabled={signIn.isPending}>
+        {check.widget}
+        <button
+          type="submit"
+          className="btn btn-primary w-full"
+          disabled={signIn.isPending || check.waiting}
+        >
           {signIn.isPending ? t('Signing in…') : t('Sign in')}
         </button>
       </form>

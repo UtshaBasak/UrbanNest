@@ -9,6 +9,8 @@ The site was rebuilt, and is live at <https://urbannest-bd.onrender.com>.
 
 ### Added
 
+- A bot check by Cloudflare Turnstile when signing in, joining or asking for a new password, for sites
+  that set it up
 - Joining and signing in with Google, for sites that set it up. An account without a password can choose
   one in Settings.
 - An admin panel for the whole site: bookings, viewings, hidden listings, editing members, announcements,

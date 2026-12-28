@@ -80,6 +80,12 @@ const Privacy = () => (
           'Only if you choose it: Google learns that you use UrbanNest, and tells us your name, your address and a number that stands for your Google account. We keep these with your account, and get no access to your mail, contacts or files.'
         )}
       </p>
+      <h2>{t('The security check')}</h2>
+      <p>
+        {t(
+          'The forms to sign in, join and replace a password may use Cloudflare Turnstile to tell people from bots. It looks at your browser and your network address, not at what you type, and tells us only whether you passed.'
+        )}
+      </p>
       <h2>{t('Maps')}</h2>
       <p>
         {t(

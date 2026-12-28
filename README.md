@@ -43,6 +43,7 @@
 [![JSON Web Tokens](https://img.shields.io/badge/sign--in-JWT-000000?logo=jsonwebtokens&logoColor=white)](https://github.com/auth0/node-jsonwebtoken)
 [![Leaflet](https://img.shields.io/badge/maps-Leaflet-199900?logo=leaflet&logoColor=white)](https://leafletjs.com)
 [![OpenStreetMap](https://img.shields.io/badge/map%20data-OpenStreetMap-7EBC6F?logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org/copyright)
+[![Turnstile](https://img.shields.io/badge/bot%20check-Turnstile-F38020?logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/turnstile/)
 [![PDFKit](https://img.shields.io/badge/PDF-PDFKit-B91C1C)](https://pdfkit.org)
 [![Nodemailer](https://img.shields.io/badge/email-Nodemailer-0F9DCE?logo=nodemailer&logoColor=white)](https://nodemailer.com)
 [![Languages](https://img.shields.io/badge/languages-English%20%7C%20%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-006A4E)](docs/ARCHITECTURE.md#languages)
@@ -176,6 +177,7 @@ which takes a few minutes.
 - Notifications about bookings, reviews and leave requests, and the same by email for those who want
   it
 - Joining and signing in with Google, or with an email address and a password
+- A bot check by Cloudflare Turnstile on the forms anyone can send, for sites that set it up
 - A link by email to confirm an address, or to replace a forgotten password
 - Light and dark, following the device or chosen by hand
 - Pages that work on a phone, with a keyboard and with a screen reader
@@ -233,6 +235,7 @@ Settings go in `backend/.env`. [`backend/.env.example`](backend/.env.example) ex
 | `SMTP_USER` with the three `GMAIL_` values, or with `SMTP_PASS` | for email | | The Gmail account that sends email. Without it the site sends none. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for Google sign-in | | An OAuth client. Without it the button is not shown. |
 | `GOOGLE_REDIRECT_URI` | | the site's address and `/api/auth/google/callback` | Where Google sends people back to |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | for the bot check | | Cloudflare Turnstile keys. Without them the forms have no check. |
 | `ADMIN_EMAILS` | for the admin panel | | Addresses of the administrators, separated by commas |
 | `PORT` | | `5000` | Port of the API |
 | `NODE_ENV` | | `development` | `production` turns on HTTPS-only cookies and origin checks |

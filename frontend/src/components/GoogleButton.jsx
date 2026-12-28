@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { API_BASE_URL, http } from '../api/client';
+import { API_BASE_URL } from '../api/client';
+import { useSignInOptions } from '../hooks/useSignInOptions';
 import { rememberReturn } from '../utils/googleReturn';
 import { t } from '../i18n';
 
@@ -27,12 +27,8 @@ const GoogleLogo = () => (
 
 /** "Continue with Google", on sites that have it set up. `from` is the page to go to afterwards. */
 export const GoogleButton = ({ from }) => {
-  const { data } = useQuery({
-    queryKey: ['sign-in-options'],
-    queryFn: () => http.get('/auth/options'),
-    staleTime: Infinity,
-  });
-  if (!data?.google) return null;
+  const { google } = useSignInOptions();
+  if (!google) return null;
   return (
     <div className="mb-6">
       {/* A real link: the browser leaves for Google and comes back */}

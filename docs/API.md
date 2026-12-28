@@ -15,11 +15,14 @@ and "its author" include administrators unless noted.
 
 ## Accounts
 
+Where the bot check is on, `register`, `login` and `forgot-password` also need `turnstileToken`, the
+token Cloudflare's widget gave. Each works once.
+
 | Endpoint | Who | What it does |
 | --- | --- | --- |
 | `POST /auth/register` | everyone | Creates an account: `name`, `email`, `password`, `phone`, `role`, `profileImage` |
 | `POST /auth/login` | everyone | Signs in with `email` and `password` |
-| `GET /auth/options` | everyone | Whether this site offers Google sign-in |
+| `GET /auth/options` | everyone | What this site has set up: `google`, and the public key of the bot check as `turnstile` or `null` |
 | `GET /auth/google` | everyone | Opened in the browser: goes to Google |
 | `GET /auth/google/callback` | everyone | Where Google sends the browser back to; ends on a page of the site |
 | `GET /auth/google/new` | someone Google just confirmed | The `name` and `email` Google gave |

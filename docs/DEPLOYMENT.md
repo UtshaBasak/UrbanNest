@@ -55,19 +55,35 @@ A project that already sends this way from the same account can share its four v
 A redirect address must match to the last character. If Google shows `redirect_uri_mismatch`, compare
 it with the list. When you set `SITE_URL`, add that address too.
 
-## 5. The service
+## 5. Bot check (optional)
+
+[Turnstile](https://www.cloudflare.com/application-services/products/turnstile/) is free and needs no
+website at Cloudflare. It needs the address of the site, so add it after the first deployment.
+
+1. In the [Cloudflare dashboard](https://dash.cloudflare.com/?to=/:account/turnstile), open **Turnstile**
+   and choose **Add widget**.
+2. Add the hostname, such as `<name>.onrender.com`, choose the mode **Managed**, and leave pre-clearance
+   off.
+3. In Render, open the service, then **Environment**, and add the site key as `TURNSTILE_SITE_KEY` and the
+   secret key as `TURNSTILE_SECRET_KEY`.
+4. Open the sign-in page in a private window. The check should pass and the button come on.
+
+If the check blocks people, remove both values. The forms then work without it. Leave them out on your
+own computer, or add `localhost` to the widget.
+
+## 6. The service
 
 1. In Render, choose **New > Blueprint** and pick this repository.
 2. Paste the connection string when it asks for `MONGO_URI`, the three Cloudinary
-   values, the four email values and the two Google values. Leave the email or Google values empty to
-   go without. Render makes `JWT_SECRET` itself.
+   values, the four email values, the two Google values and the two Turnstile values. Leave any of the
+   last eight empty to go without. Render makes `JWT_SECRET` itself.
 3. Choose **Apply** and wait for the first build. The name of the service in `render.yaml` becomes its
    address, `<name>.onrender.com`. Render adds a few letters when the name is taken.
 4. Open `https://<name>.onrender.com/health`. It should say `"status":"ok"`.
 
 A later push to `main` deploys by itself.
 
-## 6. The administrator
+## 7. The administrator
 
 1. Put your address in `ADMIN_EMAILS` when Render asks for it. Several are separated by commas.
 2. Join on the site with that address, or sign in if you have an account.

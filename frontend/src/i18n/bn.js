@@ -1121,4 +1121,9 @@ export default {
   'Signing in with Google': 'Google দিয়ে সাইন ইন',
   'Only if you choose it: Google learns that you use UrbanNest, and tells us your name, your address and a number that stands for your Google account. We keep these with your account, and get no access to your mail, contacts or files.':
     'শুধু আপনি চাইলে: Google জানতে পারে যে আপনি UrbanNest ব্যবহার করেন, আর আমাদের জানায় আপনার নাম, ইমেইল ঠিকানা ও আপনার Google অ্যাকাউন্টের একটি নম্বর। আমরা এগুলো আপনার অ্যাকাউন্টের সঙ্গে রাখি; আপনার মেইল, পরিচিতদের তালিকা বা ফাইল আমরা দেখতে পাই না।',
+  'The security check could not load. Check your connection, or allow challenges.cloudflare.com in your ad blocker, then reload the page.':
+    'নিরাপত্তা যাচাই চালু হয়নি। ইন্টারনেট সংযোগ দেখুন, অথবা অ্যাড ব্লকারে challenges.cloudflare.com চালু রাখুন, তারপর পাতাটি আবার লোড করুন।',
+  'The security check': 'নিরাপত্তা যাচাই',
+  'The forms to sign in, join and replace a password may use Cloudflare Turnstile to tell people from bots. It looks at your browser and your network address, not at what you type, and tells us only whether you passed.':
+    'সাইন ইন, যোগ দেওয়া ও পাসওয়ার্ড বদলানোর ফর্মে মানুষ আর বট আলাদা করতে Cloudflare Turnstile ব্যবহার হতে পারে। এটি আপনার ব্রাউজার ও নেটওয়ার্ক ঠিকানা দেখে, আপনি কী লিখছেন তা নয়, আর আমাদের শুধু জানায় আপনি উত্তীর্ণ হয়েছেন কি না।',
 };
