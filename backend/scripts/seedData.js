@@ -6,6 +6,7 @@ import Property from '../models/Property.js';
 import Review from '../models/Review.js';
 import User from '../models/User.js';
 import UserRating from '../models/UserRating.js';
+import VerificationRequest from '../models/VerificationRequest.js';
 import { settleBookings } from '../utils/bookingLifecycle.js';
 import { writeNotice } from '../utils/notices.js';
 
@@ -454,6 +455,11 @@ export const seedDatabase = async ({ passphrase, now = new Date() }) => {
       link: '/dashboard?tab=bookings',
     },
   ]);
+  await User.updateOne({ _id: people.imran._id }, { verifiedAt: day(-40) });
+  await VerificationRequest.create({
+    owner: people.farhana._id,
+    note: 'All five homes are mine. You can call me on weekdays after four, or visit the Dhanmondi one.',
+  });
   await settleBookings(now);
 
   return {

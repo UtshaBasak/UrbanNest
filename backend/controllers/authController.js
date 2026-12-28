@@ -29,6 +29,7 @@ const toAccount = (doc) => {
   return {
     id: _id,
     ...{ name, email, phone, role, language, profileImage, createdAt },
+    verified: Boolean(user.verified),
     emailConfirmed: Boolean(user.emailConfirmedAt),
     mutedEmails: user.mutedEmails || [],
     // Whether this site can send email at all

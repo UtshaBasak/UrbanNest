@@ -39,6 +39,27 @@ const NOTICES = {
   ],
   review_received: ['New review', '{name} gave {home} {rating} out of 5.', 'reviews'],
   rating_received: ['New rating', '{name} rated you {rating} out of 5.', 'reviews'],
+  // About the account itself: always emailed
+  verification_requested: [
+    'An owner asks to be checked',
+    '{name} would like the verified badge.',
+    'account',
+  ],
+  verification_approved: [
+    'You are verified',
+    'Your profile and listings now show the verified badge.',
+    'account',
+  ],
+  verification_declined: [
+    'Not verified yet',
+    'We could not verify you this time. You can ask again.',
+    'account',
+  ],
+  verification_declined_note: [
+    'Not verified yet',
+    'We could not verify you this time: {note}',
+    'account',
+  ],
 };
 
 export const EMAIL_GROUPS = ['bookings', 'reviews'];

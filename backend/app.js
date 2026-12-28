@@ -24,6 +24,7 @@ import ratingRoutes from './routes/ratingRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import { discoveryRouter, statsRouter } from './routes/siteRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import verificationRoutes from './routes/verificationRoutes.js';
 import { HttpError, toHttpError } from './utils/httpError.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -197,6 +198,7 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/ratings', ratingRoutes);
   app.use('/api/leave-requests', leaveRequestRoutes);
+  app.use('/api/verification', verificationRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/stats', statsRouter);
   app.use(['/robots.txt', '/sitemap.xml', '/.well-known'], limiter(600));
