@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AuthLayout } from '../../components/AuthLayout';
+import { CodeForm } from '../../components/CodeForm';
 import { GoogleButton } from '../../components/GoogleButton';
 import { PasswordField } from '../../components/PasswordField';
 import { Alert, Spinner } from '../../components/ui';
@@ -17,6 +18,7 @@ const GOOGLE_PROBLEMS = {
   off: t('Signing in with Google is not available right now.'),
   expired: t('This took too long. Please continue with Google again.'),
   cancelled: t('You did not finish at Google. Nothing has changed.'),
+  'no-code': t('We could not send the code. Please try again in a moment.'),
   failed: t('Google did not answer as expected. Please try again.'),
   unverified: t('Google has not confirmed this address. Confirm it there first.'),
   inactive: t('This account has been switched off. Write to us if you think that is wrong.'),
@@ -31,7 +33,12 @@ const Login = () => {
   const google = /^#google=([a-z-]+)$/.exec(hash)?.[1];
   const [form, setForm] = useState({ email: '', password: '' });
   const check = useBotCheck();
-  const signIn = useMutation({ mutationFn: login, onError: check.again });
+  const [codeStep, setCodeStep] = useState(google === 'code');
+  const signIn = useMutation({
+    onSuccess: setCodeStep,
+    mutationFn: login,
+    onError: check.again,
+  });
   const set = (name) => (event) => setForm({ ...form, [name]: event.target.value });
 
   useEffect(() => {
@@ -49,6 +56,22 @@ const Login = () => {
   const wanted = google ? returnPath() : state?.from;
   if (user) return <Navigate to={wanted || '/dashboard'} replace />;
   if (google && loading) return <Spinner />;
+  if (codeStep) {
+    return (
+      <AuthLayout
+        title={t('Look in your inbox')}
+        intro={t('We sent you a code with six digits. It works for ten minutes.')}
+      >
+        <CodeForm
+          onBack={() => {
+            setCodeStep(false);
+            signIn.reset();
+            check.again();
+          }}
+        />
+      </AuthLayout>
+    );
+  }
   const problem = signIn.error?.message || GOOGLE_PROBLEMS[google];
   return (
     <AuthLayout
