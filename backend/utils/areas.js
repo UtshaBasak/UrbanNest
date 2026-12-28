@@ -111,11 +111,18 @@ const CITIES = ['Dhaka', 'Chattogram', 'Sylhet', 'Khulna', 'Rajshahi'];
 export const knownName = (text) =>
   AREAS.find((names) => names.some((name) => tidy(name) === tidy(text).trim()))?.[0] || null;
 
-/** One name for the place in an address, however it is spelled, or else its first part. */
-export const areaName = (address) => {
-  const text = String(address || '');
-  const known = (tidy(text).match(ALL_NAMES) || [])
+/** The places named in a text, a quarter before its city. */
+export const knownPlaces = (text) => {
+  const names = (tidy(String(text || '')).match(ALL_NAMES) || [])
     .map((name) => FIRST_NAME.get(name))
     .filter(Boolean);
-  return known.find((name) => !CITIES.includes(name)) || known[0] || text.split(',')[0].trim();
+  const isCity = (name) => CITIES.includes(name);
+  return [...names.filter((name) => !isCity(name)), ...names.filter(isCity)];
 };
+
+/** One name for the place in an address, however it is spelled, or else its first part. */
+export const areaName = (address) =>
+  knownPlaces(address)[0] ||
+  String(address || '')
+    .split(',')[0]
+    .trim();

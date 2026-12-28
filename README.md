@@ -46,6 +46,7 @@
 [![OpenStreetMap](https://img.shields.io/badge/map%20data-OpenStreetMap-7EBC6F?logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org/copyright)
 [![Turnstile](https://img.shields.io/badge/bot%20check-Turnstile-F38020?logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/turnstile/)
 [![Socket.IO](https://img.shields.io/badge/live-Socket.IO-010101?logo=socketdotio&logoColor=white)](https://socket.io)
+[![Gemini](https://img.shields.io/badge/assistant-Gemini-8E75B2?logo=googlegemini&logoColor=white)](https://ai.google.dev)
 [![PDFKit](https://img.shields.io/badge/PDF-PDFKit-B91C1C)](https://pdfkit.org)
 [![Nodemailer](https://img.shields.io/badge/email-Nodemailer-0F9DCE?logo=nodemailer&logoColor=white)](https://nodemailer.com)
 [![Languages](https://img.shields.io/badge/languages-English%20%7C%20%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-006A4E)](docs/ARCHITECTURE.md#languages)
@@ -192,6 +193,7 @@ which takes a few minutes.
 - Safe accounts: a pause after five wrong passwords, a check for leaked ones, news of a sign-in from a
   new browser, signing out other devices, and a code by email for those who want a second step
 - A file with everything you put on the site, from Settings
+- An assistant that finds places and explains the site in English and Bangla, for sites that set it up
 - Suggestions under the search box: your last searches and what others look for. Search by voice in
   browsers that can.
 - Inviting friends by email, once per address
@@ -252,9 +254,9 @@ Settings go in `backend/.env`. [`backend/.env.example`](backend/.env.example) ex
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for Google sign-in | | An OAuth client. Without it the button is not shown. |
 | `GOOGLE_REDIRECT_URI` | | the site's address and `/api/auth/google/callback` | Where Google sends people back to |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | for the bot check | | Cloudflare Turnstile keys. Without them the forms have no check. |
-| `GEMINI_API_KEY` | | | A free key from Google AI Studio. Gemini then also looks at new listings and reviews. |
+| `GEMINI_API_KEY` | | | A free key from Google AI Studio. Turns on the assistant, and Gemini also looks at new listings and reviews. |
 | `GEMINI_MODEL`, `GEMINI_RPD`, `GEMINI_RPM` | | `gemini-3.5-flash-lite`, `400`, `10` | The model, and the most questions a day and a minute |
-| `MODERATION`, `MODERATION_AI` | | on | `off` stops every automatic check, or only the one by Gemini |
+| `ASSISTANT`, `MODERATION`, `MODERATION_AI` | | on | `off` hides the assistant, stops every automatic check, or only the one by Gemini |
 | `ADMIN_EMAILS` | for the admin panel | | Addresses of the administrators, separated by commas |
 | `PASSWORD_BREACH_CHECK` | | `on` | `off` stops looking up new passwords in known leaks |
 | `PORT` | | `5000` | Port of the API |

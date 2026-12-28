@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Toaster } from 'sonner';
+import { Assistant } from './components/assistant/Assistant';
 import { BackToTop } from './components/BackToTop';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
@@ -148,6 +149,7 @@ const App = () => {
         </ErrorBoundary>
       </main>
       <BackToTop />
+      <Assistant />
       <Footer />
       <Toaster theme={theme} richColors closeButton position="top-center" />
     </div>

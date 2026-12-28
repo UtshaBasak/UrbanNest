@@ -8,6 +8,7 @@ import { HttpError, badRequest, conflict } from '../utils/httpError.js';
 import { welcome } from '../utils/invites.js';
 import { leaveNote, readNote, removeNote } from '../utils/notes.js';
 import { completeSignIn, passFirstStep } from '../utils/signInSafety.js';
+import { isAssistantOn } from './assistantController.js';
 import { loadAccount } from './authController.js';
 
 // Two notes the browser carries (utils/notes.js): one for the trip to Google, one for a new member
@@ -21,7 +22,9 @@ const backToSignIn = (res, outcome) => res.redirect(303, `/login#google=${outcom
 
 // GET /api/auth/options (public): the ways to sign in on this site
 export const getSignInOptions = (req, res) => {
-  res.json({ data: { google: isGoogleOn(), turnstile: turnstileSiteKey() } });
+  res.json({
+    data: { google: isGoogleOn(), turnstile: turnstileSiteKey(), assistant: isAssistantOn() },
+  });
 };
 
 // GET /api/auth/google (public): off to Google

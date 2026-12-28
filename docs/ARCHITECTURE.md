@@ -153,6 +153,21 @@ policy allow Cloudflare's script and frame.
   It is a file because the content policy blocks inline scripts.
 - Every page except the home page is loaded when it is opened.
 
+## Assistant
+
+With `GEMINI_API_KEY`, a button in the corner opens a chat
+([`assistantController.js`](../backend/controllers/assistantController.js)).
+
+- Google's Gemini can use two tools: the search of the site, and the help texts in
+  [`assistantHelp.js`](../backend/utils/assistantHelp.js). It is told to say nothing else, and to refuse
+  other subjects. A change to how the site works belongs in those texts too.
+- It gets no name, phone number or email address, and never sees descriptions, messages or bookings.
+- The cards below an answer come from the server's own search, not from what the model wrote. Its text is
+  shown as plain text.
+- Thirty questions a day for each person, and a limit for the site. When Gemini does not answer, a plain
+  search does.
+- Conversations are not stored.
+
 ## Automatic checks
 
 After a listing or a review is saved, [`utils/moderation.js`](../backend/utils/moderation.js) looks for
