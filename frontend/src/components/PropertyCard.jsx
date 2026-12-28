@@ -3,7 +3,7 @@ import { Bath, BedDouble, MapPin, Ruler } from 'lucide-react';
 import { formatNumber, formatTaka } from '../utils/format';
 import { FavouriteButton } from './FavouriteButton';
 import { RatingLine } from './ui/Stars';
-import { Photo, StatusBadge } from './ui';
+import { Photo, StatusBadge, VerifiedBadge } from './ui';
 import { t } from '../i18n';
 
 export const PropertyFacts = ({ property, className = '' }) => {
@@ -66,6 +66,9 @@ export const PropertyCard = ({ property }) => (
       <p className="flex items-center gap-1.5 text-sm text-ink-muted">
         <MapPin className="size-4 shrink-0" aria-hidden="true" />
         <span className="truncate">{property.location}</span>
+        <span className="ml-auto">
+          <VerifiedBadge person={property.owner} short />
+        </span>
       </p>
       <PropertyFacts property={property} className="mt-auto border-t pt-3" />
     </div>

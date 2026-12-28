@@ -44,6 +44,8 @@ const userSchema = new mongoose.Schema(
     emailConfirmedAt: { type: Date, default: null },
     // Groups of notices (utils/notices.js) this person does not want by email
     mutedEmails: [{ type: String, enum: EMAIL_GROUPS }],
+    // Set by an administrator who checked an owner. A new name, phone or role takes it away.
+    verifiedAt: { type: Date, default: null },
     profileImage: {
       type: String,
       default: '',

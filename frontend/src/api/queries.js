@@ -203,6 +203,22 @@ export const useMarkNotification = () =>
 export const useDeleteNotification = () =>
   useChange((id) => http.delete(`/notifications/${id}`), { refresh: ['notifications'] });
 
+// --- Verified owners ---
+export const useMyVerification = () => {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['verification'],
+    queryFn: () => http.get('/verification/my'),
+    enabled: user?.role === 'owner',
+  });
+};
+export const useRequestVerification = () =>
+  useChange((note) => http.post('/verification', { note }), {
+    refresh: ['verification'],
+    success: t('Request sent. We will be in touch.'),
+    ...quiet,
+  });
+
 // --- Administration ---
 export const useAdminStats = () =>
   useQuery({ queryKey: ['admin', 'stats'], queryFn: () => http.get('/admin/stats') });
@@ -212,3 +228,13 @@ export const useAdminDelete = () =>
   useChange((path) => http.delete(`/admin/${path}`), { ...adminChange, success: t('Deleted') });
 export const useSetAccountStatus = () =>
   useChange(({ id, isActive }) => http.put(`/users/${id}/status`, { isActive }), adminChange);
+export const useDecideVerification = () =>
+  useChange(({ id, ...decision }) => http.put(`/admin/verifications/${id}`, decision), {
+    ...adminChange,
+    success: t('Your decision was sent'),
+  });
+export const useRemoveVerification = () =>
+  useChange((id) => http.delete(`/admin/users/${id}/verification`), {
+    ...adminChange,
+    success: t('Badge removed'),
+  });

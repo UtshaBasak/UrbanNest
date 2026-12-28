@@ -4,7 +4,15 @@ import { Link } from 'react-router-dom';
 import { useUsers } from '../api/queries';
 import { FavouriteButton } from '../components/FavouriteButton';
 import { Seo } from '../components/Seo';
-import { Avatar, EmptyState, ErrorState, ListSkeleton, PageHeader, Pager } from '../components/ui';
+import {
+  Avatar,
+  EmptyState,
+  ErrorState,
+  ListSkeleton,
+  PageHeader,
+  Pager,
+  VerifiedBadge,
+} from '../components/ui';
 import { Field } from '../components/ui/Field';
 import { RatingLine } from '../components/ui/Stars';
 import { useDebounced } from '../hooks/useDebounced';
@@ -69,6 +77,7 @@ const People = ({ role }) => {
               >
                 {person.name}
               </Link>
+              <VerifiedBadge person={person} />
               <RatingLine
                 value={isOwner ? person.avgRatingOwner : person.avgRatingTenant}
                 count={isOwner ? person.ratingCountOwner : person.ratingCountTenant}

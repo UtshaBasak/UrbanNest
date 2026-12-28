@@ -9,6 +9,8 @@ The site was rebuilt and prepared for its first deployment.
 
 ### Added
 
+- Verified owners: an owner asks for a check, an administrator decides, and a badge shows on the profile
+  and the listings
 - Email through a Gmail account: confirming an address, replacing a forgotten password, and news about
   bookings and reviews, which each person can switch off
 - The whole site in Bangla, with a language button; notifications and errors follow the choice

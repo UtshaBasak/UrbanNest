@@ -58,6 +58,21 @@ export default {
     'লিংকটি আগেই ব্যবহার হয়েছে বা পুরোনো হয়ে গেছে। নতুন লিংক চেয়ে নিন।',
   'This site cannot send email right now': 'এই সাইট এখন ইমেইল পাঠাতে পারছে না',
 
+  // Verified owners
+  'You are already verified': 'আপনি আগে থেকেই যাচাইকৃত',
+  'Your request is already waiting': 'আপনার অনুরোধ আগে থেকেই অপেক্ষায় আছে',
+  'Tell us in 10 to 1000 characters how we can check':
+    'কীভাবে যাচাই করতে পারি তা ১০ থেকে ১০০০ অক্ষরে লিখুন',
+  'An owner asks to be checked': 'একজন মালিক যাচাই চেয়েছেন',
+  '{name} would like the verified badge.': '{name} যাচাইকৃত চিহ্ন চেয়েছেন।',
+  'You are verified': 'আপনি এখন যাচাইকৃত',
+  'Your profile and listings now show the verified badge.':
+    'আপনার প্রোফাইল ও বিজ্ঞাপনে এখন যাচাইকৃত চিহ্ন দেখা যাবে।',
+  'Not verified yet': 'এখনো যাচাই হয়নি',
+  'We could not verify you this time. You can ask again.':
+    'এবার আপনাকে যাচাই করা যায়নি। আবার অনুরোধ করতে পারেন।',
+  'We could not verify you this time: {note}': 'এবার আপনাকে যাচাই করা যায়নি: {note}',
+
   // Emails
   'Confirm your email address': 'আপনার ইমেইল ঠিকানা নিশ্চিত করুন',
   'Open the link below to confirm that this address is yours. It works for two days.':

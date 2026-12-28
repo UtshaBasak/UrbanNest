@@ -8,6 +8,7 @@ import Property from '../models/Property.js';
 import Review from '../models/Review.js';
 import User from '../models/User.js';
 import UserRating from '../models/UserRating.js';
+import VerificationRequest from '../models/VerificationRequest.js';
 import { issueToken } from '../utils/accountTokens.js';
 import { createPassphrase, seedDatabase } from '../scripts/seedData.js';
 import {
@@ -98,6 +99,7 @@ describe('deleting a person', () => {
     await UserRating.create({ rater: tenant._id, ratee: _id, context: 'owner', rating: 5 });
     await Notification.create({ user: _id, title: 'a', message: 'b' });
     await issueToken(_id, 'confirm');
+    await VerificationRequest.create({ owner: _id, note: 'Please call me' });
     await User.updateOne(
       { _id: tenant._id },
       {
@@ -110,9 +112,16 @@ describe('deleting a person', () => {
 
     expect((await admin.delete(`/api/admin/users/${_id}`)).status).toBe(200);
     const left = await Promise.all(
-      [Property, Booking, LeaveRequest, Review, UserRating, Notification, AccountToken].map(
-        (model) => model.countDocuments()
-      )
+      [
+        Property,
+        Booking,
+        LeaveRequest,
+        Review,
+        UserRating,
+        Notification,
+        AccountToken,
+        VerificationRequest,
+      ].map((model) => model.countDocuments())
     );
     expect(left).toEqual(left.map(() => 0));
     expect((await User.findById(tenant._id)).favourites).toHaveLength(0);

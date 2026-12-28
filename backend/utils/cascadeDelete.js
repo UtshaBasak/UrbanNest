@@ -5,6 +5,7 @@ import Booking from '../models/Booking.js';
 import Review from '../models/Review.js';
 import Notification from '../models/Notification.js';
 import UserRating from '../models/UserRating.js';
+import VerificationRequest from '../models/VerificationRequest.js';
 import LeaveRequest from '../models/LeaveRequest.js';
 import { removeUnusedImages } from './photoStorage.js';
 import { runInTransaction } from './transaction.js';
@@ -64,6 +65,7 @@ const deleteUserCascade = async (user, session) => {
   await Review.deleteMany({ tenant: userId }).session(session);
   await Notification.deleteMany({ user: userId }).session(session);
   await AccountToken.deleteMany({ user: userId }).session(session);
+  await VerificationRequest.deleteMany({ owner: userId }).session(session);
   await UserRating.deleteMany({ $or: [{ rater: userId }, { ratee: userId }] }).session(session);
 
   // Remove this user from other users' favourites

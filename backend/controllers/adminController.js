@@ -4,6 +4,7 @@ import Property from '../models/Property.js';
 import Review from '../models/Review.js';
 import User from '../models/User.js';
 import UserRating from '../models/UserRating.js';
+import VerificationRequest from '../models/VerificationRequest.js';
 import { deleteListing } from '../utils/cascadeDelete.js';
 import { notFound } from '../utils/httpError.js';
 import { ACCOUNT_SELECT, PROPERTY_SELECT, presentProperty, presentUser } from '../utils/images.js';
@@ -124,6 +125,7 @@ export const getAdminStats = async (req, res) => {
     totalBookings,
     pendingBookings,
     pendingLeaveRequests,
+    pendingVerifications,
     propertyReviews,
     userRatings,
     bookingsByStatus,
@@ -137,6 +139,7 @@ export const getAdminStats = async (req, res) => {
     Booking.countDocuments({ status: 'approved' }),
     Booking.countDocuments({ status: 'pending' }),
     LeaveRequest.countDocuments({ status: 'pending' }),
+    VerificationRequest.countDocuments({ status: 'pending' }),
     Review.countDocuments(),
     UserRating.countDocuments(),
     Booking.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
@@ -154,6 +157,7 @@ export const getAdminStats = async (req, res) => {
         totalBookings,
         pendingBookings,
         pendingLeaveRequests,
+        pendingVerifications,
         totalReviews: propertyReviews + userRatings,
       },
       bookingsByStatus: Object.fromEntries(

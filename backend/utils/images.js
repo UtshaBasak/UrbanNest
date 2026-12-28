@@ -63,12 +63,15 @@ export const PROPERTY_CARD_SELECT = {
   ...fields('title location price owner updatedAt'),
   images: listedImages({ $slice: [storedImages, 1] }),
 };
-export const PERSON_SELECT = { ...fields('name role updatedAt'), profileImage: avatarField };
+export const PERSON_SELECT = {
+  ...fields('name role verifiedAt updatedAt'),
+  profileImage: avatarField,
+};
 // Owners publish their contact details as part of a listing
 export const OWNER_CONTACT_SELECT = { ...PERSON_SELECT, ...fields('email phone') };
 export const ACCOUNT_SELECT = {
   ...fields(
-    'name email phone role language emailConfirmedAt mutedEmails isActive passwordChangedAt createdAt updatedAt'
+    'name email phone role verifiedAt language emailConfirmedAt mutedEmails isActive passwordChangedAt createdAt updatedAt'
   ),
   profileImage: avatarField,
 };
@@ -80,7 +83,8 @@ const isPopulated = (value) => Boolean(value?._id && value.name);
 export const presentUser = (doc) => {
   const user = toPlain(doc);
   if (!user) return user;
-  const { password: _password, passwordChangedAt: _changed, ...rest } = user;
+  const { password: _password, passwordChangedAt: _changed, verifiedAt, ...rest } = user;
+  if (rest.role === 'owner') rest.verified = Boolean(verifiedAt);
   if (typeof rest.profileImage === 'string' && rest.profileImage.startsWith(INLINE_PREFIX)) {
     rest.profileImage = `/api/users/${rest._id}/avatar?v=${version(rest)}`;
   }

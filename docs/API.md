@@ -97,6 +97,13 @@ and "its author" include administrators unless noted.
 | `PUT /notifications/read-all`, `/unread-all` | member | Marks all |
 | `DELETE /notifications/:id` | member | Removes one |
 
+## Verified owners
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /verification/my` | owner | Whether you are verified, and your latest request |
+| `POST /verification` | owner | `note`: how an administrator can check |
+
 ## Administration
 
 All of these are for administrators. The lists take `search`.
@@ -108,6 +115,9 @@ All of these are for administrators. The lists take `search`.
 | `GET /admin/properties` | Live listings |
 | `GET /admin/reviews` | Reviews and ratings together |
 | `PUT /users/:id/status` | `isActive`: turns an account off or on |
+| `GET /admin/verifications` | Requests to be checked; `status`, those waiting by default |
+| `PUT /admin/verifications/:id` | `decision` (`approve` or `reject`), `note` |
+| `DELETE /admin/users/:id/verification` | Takes the verified badge away |
 | `DELETE /admin/users/:id` | Deletes an account and its data |
 | `DELETE /admin/properties/:id` | Deletes a listing with its bookings and reviews |
 | `DELETE /admin/reviews/:id?type=` | Deletes a `property` review or a `user` rating |

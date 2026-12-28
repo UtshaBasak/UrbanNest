@@ -67,6 +67,12 @@ const saveProfile = async (target, body) => {
     }
     updates.role = role;
   }
+  // What was checked has to stay what it was
+  if (
+    ['name', 'phone', 'role'].some((field) => field in updates && updates[field] !== target[field])
+  ) {
+    updates.verifiedAt = null;
+  }
   if (updates.profileImage !== undefined) {
     [updates.profileImage] = await storeImages([updates.profileImage], target._id);
   }
@@ -89,7 +95,7 @@ export const updateCurrentUser = async (req, res) => {
 // PUT /api/users/:id (self, admin)
 export const updateUserProfile = async (req, res) => {
   if (!isSameUser(req.user, req.params.id) && req.user.role !== 'admin') throw forbidden();
-  const target = await User.findById(req.params.id).select('role').lean();
+  const target = await User.findById(req.params.id).select('name phone role').lean();
   if (!target) throw notFound('User');
   res.json({ message: 'Profile saved', data: { user: await saveProfile(target, req.body) } });
 };
