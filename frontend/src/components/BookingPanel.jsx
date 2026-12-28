@@ -7,6 +7,7 @@ import { estimateTotal, findClash, isBookable, toDateInput } from '../utils/book
 import { formatDate, formatPeriod, formatTaka, plural } from '../utils/format';
 import { Alert } from './ui';
 import { Field } from './ui/Field';
+import { t } from '../i18n';
 
 const EMPTY = { startDate: '', endDate: '', message: '' };
 
@@ -26,10 +27,12 @@ const BookingForm = ({ property }) => {
   if (book.isSuccess) {
     return (
       <div role="status">
-        <h3 className="text-lg">Your request is with the owner</h3>
-        <p className="mt-1.5 text-ink-muted">You will get a notification when they answer.</p>
+        <h3 className="text-lg">{t('Your request is with the owner')}</h3>
+        <p className="mt-1.5 text-ink-muted">
+          {t('You will get a notification when they answer.')}
+        </p>
         <Link to="/dashboard?tab=bookings" className="btn btn-primary mt-4 w-full">
-          See your bookings
+          {t('See your bookings')}
         </Link>
       </div>
     );
@@ -44,7 +47,7 @@ const BookingForm = ({ property }) => {
     >
       <div className="grid grid-cols-2 gap-3">
         <Field
-          label="Move in"
+          label={t('Move in')}
           type="date"
           required
           min={today}
@@ -52,7 +55,7 @@ const BookingForm = ({ property }) => {
           onChange={set('startDate')}
         />
         <Field
-          label="Move out"
+          label={t('Move out')}
           type="date"
           required
           min={startDate || today}
@@ -62,14 +65,18 @@ const BookingForm = ({ property }) => {
       </div>
       <Field
         as="textarea"
-        label="Message to the owner (optional)"
+        label={t('Message to the owner (optional)')}
         maxLength={500}
         value={form.message}
         onChange={set('message')}
-        placeholder="Who will live here, and when could you visit?"
+        placeholder={t('Who will live here, and when could you visit?')}
       />
-      {bothDates && !estimate && <Alert>Move-out has to be after move-in.</Alert>}
-      {clash && <Alert>Someone has {formatPeriod(clash)}. Please choose other dates.</Alert>}
+      {bothDates && !estimate && <Alert>{t('Move-out has to be after move-in.')}</Alert>}
+      {clash && (
+        <Alert>
+          {t('Someone has {clash}. Please choose other dates.', { clash: formatPeriod(clash) })}
+        </Alert>
+      )}
       {book.error && <Alert>{book.error.message}</Alert>}
       {estimate && !clash && (
         <p className="flex items-baseline justify-between border-t pt-4">
@@ -82,9 +89,9 @@ const BookingForm = ({ property }) => {
         className="btn btn-accent w-full"
         disabled={!estimate || Boolean(clash) || book.isPending}
       >
-        {book.isPending ? 'Sending…' : 'Ask to book'}
+        {book.isPending ? t('Sending…') : t('Ask to book')}
       </button>
-      <p className="text-center text-sm text-ink-muted">You pay nothing on this site.</p>
+      <p className="text-center text-sm text-ink-muted">{t('You pay nothing on this site.')}</p>
     </form>
   );
 };
@@ -96,36 +103,39 @@ export const BookingPanel = ({ property }) => {
   let body;
   if (!isBookable(property)) {
     body = (
-      <p className="text-ink-muted">The owner is not taking bookings for this place right now.</p>
+      <p className="text-ink-muted">
+        {t('The owner is not taking bookings for this place right now.')}
+      </p>
     );
   } else if (!user) {
     body = (
       <Link to="/login" state={{ from: location.pathname }} className="btn btn-accent w-full">
-        Sign in to book
+        {t('Sign in to book')}
       </Link>
     );
   } else if (user.role === 'tenant') {
     body = <BookingForm property={property} />;
   } else {
-    body = <p className="text-ink-muted">Booking is for tenant accounts.</p>;
+    body = <p className="text-ink-muted">{t('Booking is for tenant accounts.')}</p>;
   }
   return (
-    <section className="card p-6" aria-label="Book this home">
+    <section className="card p-6" aria-label={t('Book this home')}>
       <p className="mb-4 font-display text-3xl font-bold">
         {formatTaka(property.price)}
-        <span className="font-sans text-base font-medium text-ink-muted"> /month</span>
+        <span className="font-sans text-base font-medium text-ink-muted"> {t('/month')}</span>
       </p>
       {body}
       {taken.length > 0 && (
         <div className="mt-5 border-t pt-4 text-sm">
           <p className="mb-1.5 flex items-center gap-2 font-semibold">
-            <CalendarX2 className="size-4 text-ink-muted" aria-hidden="true" /> Already booked
+            <CalendarX2 className="size-4 text-ink-muted" aria-hidden="true" />{' '}
+            {t('Already booked')}
           </p>
           <ul className="space-y-1 text-ink-muted">
             {taken.map((period) => (
               <li key={period.startDate}>
                 {new Date(period.startDate) <= new Date()
-                  ? `Until ${formatDate(period.endDate)}`
+                  ? t('Until {date}', { date: formatDate(period.endDate) })
                   : formatPeriod(period)}
               </li>
             ))}

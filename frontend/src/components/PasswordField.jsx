@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Field } from './ui/Field';
+import { t } from '../i18n';
 
 export const PasswordField = (props) => {
   const [visible, setVisible] = useState(false);
@@ -12,7 +13,7 @@ export const PasswordField = (props) => {
         aria-pressed={visible}
         onClick={() => setVisible(!visible)}
       >
-        {visible ? 'Hide' : 'Show'}
+        {visible ? t('Hide') : t('Show')}
         <span className="sr-only"> {props.label.toLowerCase()}</span>
       </button>
     </div>

@@ -5,6 +5,7 @@ import { FavouriteButton } from '../../components/FavouriteButton';
 import { PropertyGrid } from '../../components/PropertyCard';
 import { Seo } from '../../components/Seo';
 import { Avatar, EmptyState, ErrorState, PageHeader, Spinner } from '../../components/ui';
+import { t } from '../../i18n';
 
 const Favourites = () => {
   const { data, isPending, error, refetch } = useFavourites();
@@ -14,27 +15,27 @@ const Favourites = () => {
   const owners = of('owner');
   return (
     <div className="wrap py-10">
-      <Seo title="Favourites" noIndex />
-      <PageHeader title="Favourites">Homes and owners you saved.</PageHeader>
+      <Seo title={t('Favourites')} noIndex />
+      <PageHeader title={t('Favourites')}>{t('Homes and owners you saved.')}</PageHeader>
       {isPending && <Spinner />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {data?.length === 0 && (
         <EmptyState
           icon={Heart}
-          title="Nothing saved yet"
+          title={t('Nothing saved yet')}
           action={
             <Link to="/properties" className="btn btn-primary">
-              Browse homes
+              {t('Browse homes')}
             </Link>
           }
         >
-          Tap the heart on a home or an owner to keep it here.
+          {t('Tap the heart on a home or an owner to keep it here.')}
         </EmptyState>
       )}
       {homes.length > 0 && <PropertyGrid properties={homes} />}
       {owners.length > 0 && (
         <section className="mt-12">
-          <h2 className="mb-5 text-2xl">Owners</h2>
+          <h2 className="mb-5 text-2xl">{t('Owners')}</h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {owners.map((owner) => (
               <li key={owner._id} className="card flex items-center gap-4 p-4">

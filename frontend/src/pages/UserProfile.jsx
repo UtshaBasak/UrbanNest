@@ -11,6 +11,9 @@ import { Avatar, Badge, ErrorState, Spinner } from '../components/ui';
 import { RatingLine } from '../components/ui/Stars';
 import { useAuth } from '../context/AuthContext';
 import { formatDate, plural } from '../utils/format';
+import { t } from '../i18n';
+
+const ROLE_NAMES = { owner: t('Owner'), tenant: t('Tenant'), admin: t('Administrator') };
 
 const UserProfile = () => {
   const { id } = useParams();
@@ -27,7 +30,7 @@ const UserProfile = () => {
   if (error) {
     return (
       <div className="wrap py-16">
-        <Seo title="Profile not found" noIndex />
+        <Seo title={t('Profile not found')} noIndex />
         <ErrorState heading="h1" error={error} onRetry={refetch} />
       </div>
     );
@@ -41,20 +44,22 @@ const UserProfile = () => {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-3xl">{person.name}</h1>
-            <Badge tone="info" className="capitalize">
-              {person.role}
-            </Badge>
+            <Badge tone="info">{ROLE_NAMES[person.role]}</Badge>
           </div>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-muted">
             {summary && (
-              <RatingLine value={summary.avg} count={summary.count} empty="No ratings yet" />
+              <RatingLine value={summary.avg} count={summary.count} empty={t('No ratings yet')} />
             )}
-            <span>Joined {formatDate(person.createdAt)}</span>
+            <span>{t('Joined {date}', { date: formatDate(person.createdAt) })}</span>
             {data.tenantActivity && (
               <span>{plural(data.tenantActivity.bookingsCount, 'stay')}</span>
             )}
             {data.tenantActivity && (
-              <span>{plural(data.tenantActivity.reviewsCount, 'review')} written</span>
+              <span>
+                {t('{reviews} written', {
+                  reviews: plural(data.tenantActivity.reviewsCount, 'review'),
+                })}
+              </span>
             )}
           </p>
           <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
@@ -76,12 +81,12 @@ const UserProfile = () => {
         <div className="flex items-center gap-3">
           {isMe && (
             <Link to="/profile-settings" className="btn btn-outline">
-              <Pencil className="size-4" aria-hidden="true" /> Edit
+              <Pencil className="size-4" aria-hidden="true" /> {t('Edit')}
             </Link>
           )}
           {canRate && (
             <button type="button" className="btn btn-primary" onClick={() => setRating(true)}>
-              <Star className="size-4" aria-hidden="true" /> Rate
+              <Star className="size-4" aria-hidden="true" /> {t('Rate')}
             </button>
           )}
           {person.role === 'owner' && !isMe && <FavouriteButton itemType="owner" itemId={id} />}
@@ -92,9 +97,9 @@ const UserProfile = () => {
       {data.properties.length > 0 && (
         <section className="mt-12">
           <div className="mb-6 flex items-end justify-between gap-3">
-            <h2 className="text-2xl">Listings</h2>
+            <h2 className="text-2xl">{t('Listings')}</h2>
             <Link to={`/owners/${id}/properties`} className="link inline-flex items-center gap-1.5">
-              See all <ArrowRight className="size-4" aria-hidden="true" />
+              {t('See all')} <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
           <PropertyGrid properties={data.properties.slice(0, 4)} />
@@ -102,7 +107,7 @@ const UserProfile = () => {
       )}
       {ratings?.ratings.length > 0 && (
         <section className="mt-12 max-w-3xl">
-          <h2 className="text-2xl">What people say</h2>
+          <h2 className="text-2xl">{t('What people say')}</h2>
           <ul className="divide-y">
             {ratings.ratings.map((item) => (
               <ReviewItem key={item._id} {...item} person={item.rater} />
@@ -110,7 +115,7 @@ const UserProfile = () => {
           </ul>
           {ratings.pagination.total > 3 && (
             <Link to={`/users/${id}/ratings`} className="btn btn-outline btn-sm mt-2">
-              Read all {ratings.pagination.total}
+              {t('Read all {total}', { total: ratings.pagination.total })}
             </Link>
           )}
         </section>

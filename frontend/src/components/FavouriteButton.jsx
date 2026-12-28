@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Heart } from 'lucide-react';
 import { useFavourites, useToggleFavourite } from '../api/queries';
 import { useAuth } from '../context/AuthContext';
+import { t } from '../i18n';
 
 /** Saves a home or an owner. Tenants use it; visitors are asked to sign in; others never see it. */
 export const FavouriteButton = ({ itemType, itemId, className = '' }) => {
@@ -18,7 +19,7 @@ export const FavouriteButton = ({ itemType, itemId, className = '' }) => {
     <button
       type="button"
       aria-pressed={saved}
-      aria-label={saved ? 'Remove from favourites' : 'Save to favourites'}
+      aria-label={saved ? t('Remove from favourites') : t('Save to favourites')}
       disabled={toggle.isPending}
       onClick={() =>
         user ? toggle.mutate({ itemType, itemId, saved: listed }) : navigate('/login')

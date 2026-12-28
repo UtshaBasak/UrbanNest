@@ -4,12 +4,13 @@ import { formatNumber, formatTaka } from '../utils/format';
 import { FavouriteButton } from './FavouriteButton';
 import { RatingLine } from './ui/Stars';
 import { Photo, StatusBadge } from './ui';
+import { t } from '../i18n';
 
 export const PropertyFacts = ({ property, className = '' }) => {
   const facts = [
-    [BedDouble, property.bedrooms, 'bed', 'bedrooms'],
-    [Bath, property.bathrooms, 'bath', 'bathrooms'],
-    [Ruler, property.size, 'sq ft', 'square feet'],
+    [BedDouble, property.bedrooms, t('bed'), t('bedrooms')],
+    [Bath, property.bathrooms, t('bath'), t('bathrooms')],
+    [Ruler, property.size, t('sq ft'), t('square feet')],
   ].filter(([, value]) => value > 0);
   return (
     <ul className={`flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-soft ${className}`}>
@@ -49,9 +50,9 @@ export const PropertyCard = ({ property }) => (
       <div className="flex items-baseline justify-between gap-3">
         <p className="font-display text-xl font-bold">
           {formatTaka(property.price)}
-          <span className="font-sans text-sm font-medium text-ink-muted"> /month</span>
+          <span className="font-sans text-sm font-medium text-ink-muted"> {t('/month')}</span>
         </p>
-        <RatingLine value={property.averageRating} count={property.totalReviews} empty="New" />
+        <RatingLine value={property.averageRating} count={property.totalReviews} empty={t('New')} />
       </div>
       <h3 className="line-clamp-2 font-sans text-base leading-snug font-semibold tracking-normal">
         {/* The link covers the whole card, and the heart sits above it */}

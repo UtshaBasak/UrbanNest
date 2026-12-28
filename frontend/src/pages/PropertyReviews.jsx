@@ -6,12 +6,13 @@ import { ReviewItem } from '../components/ReviewItem';
 import { Seo } from '../components/Seo';
 import { EmptyState, ErrorState, ListSkeleton, PageHeader, Pager } from '../components/ui';
 import { Stars } from '../components/ui/Stars';
-import { plural } from '../utils/format';
+import { formatNumber, formatRating, plural } from '../utils/format';
+import { t } from '../i18n';
 
 const RatingSpread = ({ stats }) => (
   <div className="card grid items-center gap-6 p-6 sm:grid-cols-[auto_1fr]">
     <div className="text-center sm:pr-6">
-      <p className="font-display text-5xl font-bold">{stats.averageRating.toFixed(1)}</p>
+      <p className="font-display text-5xl font-bold">{formatRating(stats.averageRating)}</p>
       <Stars value={stats.averageRating} className="size-5" />
       <p className="mt-1 text-sm text-ink-muted">{plural(stats.totalReviews, 'review')}</p>
     </div>
@@ -25,7 +26,7 @@ const RatingSpread = ({ stats }) => (
               style={{ width: `${(stats.spread[stars] / stats.totalReviews) * 100}%` }}
             />
           </span>
-          <span className="w-6 text-right tabular-nums">{stats.spread[stars]}</span>
+          <span className="w-6 text-right tabular-nums">{formatNumber(stats.spread[stars])}</span>
         </li>
       ))}
     </ul>
@@ -39,8 +40,8 @@ const PropertyReviews = () => {
   const { data, isPending, error, refetch } = usePropertyReviews(id, { page, limit: 10 });
   return (
     <div className="wrap max-w-4xl py-10">
-      <Seo title={property ? `Reviews of ${property.title}` : 'Reviews'} />
-      <PageHeader title="Reviews">
+      <Seo title={property ? t('Reviews of {title}', { title: property.title }) : t('Reviews')} />
+      <PageHeader title={t('Reviews')}>
         {property && (
           <Link className="link" to={`/properties/${id}`}>
             {property.title}
@@ -50,8 +51,8 @@ const PropertyReviews = () => {
       {isPending && <ListSkeleton />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {data?.stats.totalReviews === 0 && (
-        <EmptyState icon={MessageSquareText} title="No reviews yet">
-          Tenants can write one once their stay has started.
+        <EmptyState icon={MessageSquareText} title={t('No reviews yet')}>
+          {t('Tenants can write one once their stay has started.')}
         </EmptyState>
       )}
       {data?.stats.totalReviews > 0 && (

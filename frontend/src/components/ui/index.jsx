@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, CircleAlert, ImageOff, LoaderCircle } from 'lucide-react';
 import { imageSrc } from '../../utils/image';
+import { localNumber, t } from '../../i18n';
 
-export const Spinner = ({ label = 'Loading' }) => (
+export const Spinner = ({ label = t('Loading') }) => (
   <div className="flex min-h-[40vh] items-center justify-center" role="status">
     <LoaderCircle className="size-8 animate-spin text-brand" aria-hidden="true" />
     <span className="sr-only">{label}</span>
@@ -47,18 +48,18 @@ export const ErrorState = ({ error, onRetry, heading }) => (
   <EmptyState
     heading={heading}
     icon={CircleAlert}
-    title={error?.status === 404 ? 'We could not find that' : 'This did not load'}
+    title={error?.status === 404 ? t('We could not find that') : t('This did not load')}
     action={
       onRetry &&
       error?.status !== 404 && (
         <button type="button" className="btn btn-primary" onClick={onRetry}>
-          Try again
+          {t('Try again')}
         </button>
       )
     }
   >
     {error?.status === 404
-      ? 'It may have been removed, or the address may be wrong.'
+      ? t('It may have been removed, or the address may be wrong.')
       : error?.message}
   </EmptyState>
 );
@@ -80,7 +81,7 @@ const initials = (name) =>
 
 export const Avatar = ({ person, className = 'size-10 text-sm' }) => {
   const [broken, setBroken] = useState(null);
-  const name = person?.name || 'Former member';
+  const name = person?.name || t('Former member');
   const src = person?.profileImage;
   if (src && broken !== src) {
     return (
@@ -109,7 +110,7 @@ export const Photo = ({ src, alt = '', className = '', ...props }) => {
     return (
       <span
         role="img"
-        aria-label={alt || 'No photo'}
+        aria-label={alt || t('No photo')}
         className={`${className} flex items-center justify-center bg-surface-alt text-ink-muted`}
       >
         <ImageOff className="size-7" aria-hidden="true" />
@@ -147,12 +148,12 @@ const STATUS_TONES = {
   completed: 'info',
 };
 const STATUS_WORDS = {
-  pending: 'Waiting',
-  approved: 'Approved',
-  rejected: 'Declined',
-  cancelled: 'Cancelled',
-  completed: 'Completed',
-  'Pre-booking Available': 'Pre-booking',
+  pending: t('Waiting'),
+  approved: t('Approved'),
+  rejected: t('Declined'),
+  cancelled: t('Cancelled'),
+  completed: t('Completed'),
+  'Pre-booking Available': t('Pre-booking'),
 };
 
 export const Badge = ({ tone = 'plain', children, className = '' }) => (
@@ -161,7 +162,7 @@ export const Badge = ({ tone = 'plain', children, className = '' }) => (
 export const StatusBadge = ({ status, className = '' }) =>
   status ? (
     <Badge tone={STATUS_TONES[status]} className={className}>
-      {STATUS_WORDS[status] || status}
+      {STATUS_WORDS[status] || t(status)}
     </Badge>
   ) : null;
 
@@ -169,25 +170,23 @@ export const Pager = ({ pagination, onChange }) => {
   if (!pagination || pagination.pages <= 1) return null;
   const { page, pages } = pagination;
   return (
-    <nav className="mt-10 flex items-center justify-center gap-4" aria-label="Pages">
+    <nav className="mt-10 flex items-center justify-center gap-4" aria-label={t('Pages')}>
       <button
         type="button"
         className="btn btn-outline btn-sm"
         disabled={page <= 1}
         onClick={() => onChange(page - 1)}
       >
-        <ChevronLeft className="size-4" aria-hidden="true" /> Previous
+        <ChevronLeft className="size-4" aria-hidden="true" /> {t('Previous')}
       </button>
-      <span className="text-sm text-ink-muted">
-        Page {page} of {pages}
-      </span>
+      <span className="text-sm text-ink-muted">{t('Page {page} of {pages}', { page, pages })}</span>
       <button
         type="button"
         className="btn btn-outline btn-sm"
         disabled={page >= pages}
         onClick={() => onChange(page + 1)}
       >
-        Next <ChevronRight className="size-4" aria-hidden="true" />
+        {t('Next')} <ChevronRight className="size-4" aria-hidden="true" />
       </button>
     </nav>
   );
@@ -210,7 +209,7 @@ export const Tabs = ({ tabs, active, onChange, label }) => (
           }`}
         >
           {name}
-          {count > 0 && <Badge>{count}</Badge>}
+          {count > 0 && <Badge>{localNumber(count)}</Badge>}
         </button>
       ))}
     </div>
@@ -224,14 +223,16 @@ export const StatTile = ({ icon: Icon, label, value, note }) => (
     </span>
     <div>
       <p className="text-sm text-ink-muted">{label}</p>
-      <p className="font-display text-2xl font-bold">{value ?? '–'}</p>
+      <p className="font-display text-2xl font-bold">
+        {typeof value === 'number' ? localNumber(value) : (value ?? '–')}
+      </p>
       {note && <p className="text-sm text-ink-muted">{note}</p>}
     </div>
   </div>
 );
 
 export const ListSkeleton = ({ rows = 3 }) => (
-  <div className="space-y-4" role="status" aria-label="Loading">
+  <div className="space-y-4" role="status" aria-label={t('Loading')}>
     {Array.from({ length: rows }, (_, index) => (
       <div key={index} className="skeleton h-28" />
     ))}

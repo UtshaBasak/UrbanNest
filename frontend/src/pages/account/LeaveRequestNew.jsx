@@ -6,6 +6,7 @@ import { Seo } from '../../components/Seo';
 import { Alert, EmptyState, ErrorState, PageHeader, Spinner } from '../../components/ui';
 import { Field, SelectField } from '../../components/ui/Field';
 import { formatPeriod } from '../../utils/format';
+import { t } from '../../i18n';
 
 const LeaveRequestNew = () => {
   const navigate = useNavigate();
@@ -24,23 +25,23 @@ const LeaveRequestNew = () => {
 
   return (
     <div className="wrap max-w-2xl py-10">
-      <Seo title="Ask to leave early" noIndex />
-      <PageHeader title="Ask to leave early">
-        The owner decides when your stay can end, and you get a notification.
+      <Seo title={t('Ask to leave early')} noIndex />
+      <PageHeader title={t('Ask to leave early')}>
+        {t('The owner decides when your stay can end, and you get a notification.')}
       </PageHeader>
       {isPending && <Spinner />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {data && !bookings.length && (
         <EmptyState
           icon={CalendarX2}
-          title="No stay to end"
+          title={t('No stay to end')}
           action={
             <Link to="/dashboard?tab=bookings" className="btn btn-primary">
-              See your bookings
+              {t('See your bookings')}
             </Link>
           }
         >
-          Only an approved booking can be ended early.
+          {t('Only an approved booking can be ended early.')}
         </EmptyState>
       )}
       {bookings.length > 0 && (
@@ -55,32 +56,32 @@ const LeaveRequestNew = () => {
           }}
         >
           {unavailable && (
-            <Alert>That booking is not approved any more. Choose another one below.</Alert>
+            <Alert>{t('That booking is not approved any more. Choose another one below.')}</Alert>
           )}
           <SelectField
-            label="Booking"
+            label={t('Booking')}
             required
             value={bookingId}
             onChange={(event) => setChosen(event.target.value)}
             options={[
-              ...(unavailable ? [{ value: '', label: 'Choose a booking' }] : []),
+              ...(unavailable ? [{ value: '', label: t('Choose a booking') }] : []),
               ...bookings.map((booking) => ({
                 value: booking._id,
-                label: `${booking.property?.title || 'Booking'} (${formatPeriod(booking)})`,
+                label: `${booking.property?.title || t('Booking')} (${formatPeriod(booking)})`,
               })),
             ]}
           />
           <Field
             as="textarea"
-            label="Message to the owner (optional)"
+            label={t('Message to the owner (optional)')}
             maxLength={1000}
             value={message}
             onChange={(event) => setMessage(event.target.value)}
-            placeholder="Why do you need to leave, and when would suit you?"
+            placeholder={t('Why do you need to leave, and when would suit you?')}
           />
           {send.error && <Alert>{send.error.message}</Alert>}
           <button type="submit" className="btn btn-primary" disabled={!bookingId || send.isPending}>
-            {send.isPending ? 'Sending…' : 'Send request'}
+            {send.isPending ? t('Sending…') : t('Send request')}
           </button>
         </form>
       )}

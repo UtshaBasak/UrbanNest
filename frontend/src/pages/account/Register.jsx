@@ -9,10 +9,11 @@ import { Alert } from '../../components/ui';
 import { Field } from '../../components/ui/Field';
 import { useAuth } from '../../context/AuthContext';
 import { PASSWORD_HINT, passwordProblem } from '../../utils/password';
+import { rich, t } from '../../i18n';
 
 const ROLES = [
-  ['tenant', KeyRound, 'I want to rent', 'Book homes and review them'],
-  ['owner', House, 'I have a place to let', 'List homes and choose tenants'],
+  ['tenant', KeyRound, t('I want to rent'), t('Book homes and review them')],
+  ['owner', House, t('I have a place to let'), t('List homes and choose tenants')],
 ];
 
 const Register = () => {
@@ -35,7 +36,7 @@ const Register = () => {
 
   if (user) return <Navigate to={state?.from || '/'} replace />;
   return (
-    <AuthLayout title="Join UrbanNest" intro="It is free for tenants and owners.">
+    <AuthLayout title={t('Join UrbanNest')} intro={t('It is free for tenants and owners.')}>
       <form
         className="space-y-5"
         onSubmit={(event) => {
@@ -47,7 +48,7 @@ const Register = () => {
         {join.error && <Alert>{join.error.message}</Alert>}
         <fieldset className="grid gap-3 sm:grid-cols-2">
           <legend className="mb-1.5 text-sm font-semibold text-ink-soft">
-            What brings you here?
+            {t('What brings you here?')}
           </legend>
           {ROLES.map(([value, Icon, title, note]) => (
             <label
@@ -69,7 +70,7 @@ const Register = () => {
           ))}
         </fieldset>
         <Field
-          label="Full name"
+          label={t('Full name')}
           autoComplete="name"
           required
           minLength={2}
@@ -79,7 +80,7 @@ const Register = () => {
           onChange={set('name')}
         />
         <Field
-          label="Email"
+          label={t('Email')}
           type="email"
           autoComplete="email"
           required
@@ -88,22 +89,22 @@ const Register = () => {
           onChange={set('email')}
         />
         <Field
-          label="Phone"
+          label={t('Phone')}
           type="tel"
           autoComplete="tel"
           required
-          placeholder="+880 1XXX XXXXXX"
+          placeholder={t('+880 1XXX XXXXXX')}
           value={form.phone}
           error={fields.phone}
           hint={
             form.role === 'owner'
-              ? 'Shown on your listings so tenants can call you'
-              : 'Private, except to an owner after you finish a stay with them'
+              ? t('Shown on your listings so tenants can call you')
+              : t('Private, except to an owner after you finish a stay with them')
           }
           onChange={set('phone')}
         />
         <PasswordField
-          label="Password"
+          label={t('Password')}
           autoComplete="new-password"
           required
           value={form.password}
@@ -117,25 +118,34 @@ const Register = () => {
           onChange={(profileImage) => setForm({ ...form, profileImage })}
         />
         <button type="submit" className="btn btn-primary w-full" disabled={join.isPending}>
-          {join.isPending ? 'Creating your account…' : 'Create account'}
+          {join.isPending ? t('Creating your account…') : t('Create account')}
         </button>
         <p className="text-sm text-ink-muted">
-          By joining you agree to the{' '}
-          <Link className="link" to="/terms">
-            terms
-          </Link>{' '}
-          and the{' '}
-          <Link className="link" to="/privacy">
-            privacy policy
-          </Link>
-          .
+          {rich(
+            'By joining you agree to the <terms>terms</terms> and the <privacy>privacy policy</privacy>.',
+            {
+              terms: (text) => (
+                <Link className="link" to="/terms">
+                  {text}
+                </Link>
+              ),
+              privacy: (text) => (
+                <Link className="link" to="/privacy">
+                  {text}
+                </Link>
+              ),
+            }
+          )}
         </p>
       </form>
       <p className="mt-6 text-ink-muted">
-        Already a member?{' '}
-        <Link className="link" to="/login" state={state}>
-          Sign in
-        </Link>
+        {rich('Already a member? <a>Sign in</a>', {
+          a: (text) => (
+            <Link className="link" to="/login" state={state}>
+              {text}
+            </Link>
+          ),
+        })}
       </p>
     </AuthLayout>
   );

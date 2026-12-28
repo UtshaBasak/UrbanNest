@@ -34,15 +34,16 @@ import {
 import { useConfirm } from '../../components/ui/ConfirmProvider';
 import { useAuth } from '../../context/AuthContext';
 import { formatTaka } from '../../utils/format';
+import { t } from '../../i18n';
 
 const PAGE_SIZE = 10;
 const STATUSES = [
-  ['', 'All'],
-  ['pending', 'Waiting'],
-  ['approved', 'Approved'],
-  ['completed', 'Completed'],
-  ['cancelled', 'Cancelled'],
-  ['rejected', 'Declined'],
+  ['', t('All')],
+  ['pending', t('Waiting')],
+  ['approved', t('Approved')],
+  ['completed', t('Completed')],
+  ['cancelled', t('Cancelled')],
+  ['rejected', t('Declined')],
 ];
 
 const Listings = ({ ownerId }) => {
@@ -55,9 +56,9 @@ const Listings = ({ ownerId }) => {
   const remove = useDeleteProperty();
   const onRemove = async (property) => {
     const agreed = await confirm({
-      title: `Remove “${property.title}”?`,
-      message: 'It disappears from the site, and requests still waiting are declined.',
-      action: 'Remove listing',
+      title: t('Remove “{title}”?', { title: property.title }),
+      message: t('It disappears from the site, and requests still waiting are declined.'),
+      action: t('Remove listing'),
     });
     if (agreed) remove.mutate(property._id);
   };
@@ -67,14 +68,14 @@ const Listings = ({ ownerId }) => {
     return (
       <EmptyState
         icon={House}
-        title="No listings yet"
+        title={t('No listings yet')}
         action={
           <Link to="/properties/new" className="btn btn-primary">
-            Add your first listing
+            {t('Add your first listing')}
           </Link>
         }
       >
-        A few photos, a title and a rent are enough to start.
+        {t('A few photos, a title and a rent are enough to start.')}
       </EmptyState>
     );
   }
@@ -92,18 +93,21 @@ const Listings = ({ ownerId }) => {
                 </Link>
               </h3>
               <p className="truncate text-sm text-ink-muted">
-                {formatTaka(property.price)} a month · {property.location}
+                {t('{price} a month · {location}', {
+                  price: formatTaka(property.price),
+                  location: property.location,
+                })}
               </p>
             </div>
             <div className="flex gap-2.5">
               <Link to={`/properties/${property._id}/edit`} className="btn btn-outline btn-sm">
-                <Pencil className="size-4" aria-hidden="true" /> Edit
+                <Pencil className="size-4" aria-hidden="true" /> {t('Edit')}
               </Link>
               <button
                 type="button"
                 className="btn btn-danger btn-sm"
                 disabled={remove.isPending}
-                aria-label={`Remove ${property.title}`}
+                aria-label={t('Remove {title}', { title: property.title })}
                 onClick={() => onRemove(property)}
               >
                 <Trash2 className="size-4" aria-hidden="true" />
@@ -125,7 +129,11 @@ const Bookings = ({ role }) => {
   const reviewed = new Set((mine?.reviews || []).map((review) => review.property?._id));
   return (
     <>
-      <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Show bookings that are">
+      <div
+        className="mb-5 flex flex-wrap gap-2"
+        role="group"
+        aria-label={t('Show bookings that are')}
+      >
         {STATUSES.map(([value, name]) => (
           <button
             key={name}
@@ -146,19 +154,19 @@ const Bookings = ({ role }) => {
       {data?.bookings.length === 0 && (
         <EmptyState
           icon={CalendarDays}
-          title={status ? 'Nothing here' : 'No bookings yet'}
+          title={status ? t('Nothing here') : t('No bookings yet')}
           action={
             role === 'tenant' &&
             !status && (
               <Link to="/properties" className="btn btn-primary">
-                Find a home
+                {t('Find a home')}
               </Link>
             )
           }
         >
           {role === 'owner'
-            ? 'Requests from tenants appear here.'
-            : 'Your requests and stays appear here.'}
+            ? t('Requests from tenants appear here.')
+            : t('Your requests and stays appear here.')}
         </EmptyState>
       )}
       <ul className="space-y-4">
@@ -184,9 +192,9 @@ const Reviews = ({ role, user }) => {
   const onRemove = async (id) => {
     if (
       await confirm({
-        title: 'Remove your review?',
-        message: 'You can write a new one later.',
-        action: 'Remove review',
+        title: t('Remove your review?'),
+        message: t('You can write a new one later.'),
+        action: t('Remove review'),
       })
     ) {
       remove.mutate(id);
@@ -196,10 +204,10 @@ const Reviews = ({ role, user }) => {
   if (error) return <ErrorState error={error} onRetry={refetch} />;
   if (!data.reviews.length) {
     return (
-      <EmptyState icon={Star} title="No reviews yet">
+      <EmptyState icon={Star} title={t('No reviews yet')}>
         {role === 'owner'
-          ? 'Reviews of your listings appear here.'
-          : 'You can review a home once your stay has started.'}
+          ? t('Reviews of your listings appear here.')
+          : t('You can review a home once your stay has started.')}
       </EmptyState>
     );
   }
@@ -220,7 +228,7 @@ const Reviews = ({ role, user }) => {
                   className="font-semibold text-bad hover:underline"
                   onClick={() => onRemove(review._id)}
                 >
-                  Remove
+                  {t('Remove')}
                 </button>
               )}
             </div>
@@ -243,51 +251,51 @@ const Dashboard = () => {
   const total = (query) => query.data?.pagination.total;
 
   const tabs = [
-    ...(isOwner ? [{ id: 'properties', name: 'Listings' }] : []),
-    { id: 'bookings', name: 'Bookings', count: isOwner ? total(waiting) : 0 },
-    { id: 'reviews', name: 'Reviews' },
+    ...(isOwner ? [{ id: 'properties', name: t('Listings') }] : []),
+    { id: 'bookings', name: t('Bookings'), count: isOwner ? total(waiting) : 0 },
+    { id: 'reviews', name: t('Reviews') },
   ];
   const wanted = params.get('tab');
   const tab = tabs.some(({ id }) => id === wanted) ? wanted : tabs[0].id;
 
   return (
     <div className="wrap max-w-6xl py-10">
-      <Seo title="Dashboard" noIndex />
+      <Seo title={t('Dashboard')} noIndex />
       <PageHeader
-        title={`Hello, ${user.name.split(' ')[0]}`}
+        title={t('Hello, {name}', { name: user.name.split(' ')[0] })}
         actions={
           <>
             <Link to="/leave-requests" className="btn btn-outline">
-              Leave requests
+              {t('Leave requests')}
             </Link>
             {isOwner ? (
               <Link to="/properties/new" className="btn btn-primary">
-                <Plus className="size-4" aria-hidden="true" /> Add a listing
+                <Plus className="size-4" aria-hidden="true" /> {t('Add a listing')}
               </Link>
             ) : (
               <Link to="/properties" className="btn btn-primary">
-                Find a home
+                {t('Find a home')}
               </Link>
             )}
           </>
         }
       />
       <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {isOwner && <StatTile icon={House} label="Listings" value={total(listings)} />}
+        {isOwner && <StatTile icon={House} label={t('Listings')} value={total(listings)} />}
         <StatTile
           icon={Hourglass}
-          label={isOwner ? 'Waiting for you' : 'Waiting for an answer'}
+          label={isOwner ? t('Waiting for you') : t('Waiting for an answer')}
           value={total(waiting)}
         />
-        <StatTile icon={CalendarCheck2} label="Approved stays" value={total(approved)} />
+        <StatTile icon={CalendarCheck2} label={t('Approved stays')} value={total(approved)} />
         <StatTile
           icon={Star}
-          label={isOwner ? 'Reviews received' : 'Reviews written'}
+          label={isOwner ? t('Reviews received') : t('Reviews written')}
           value={total(reviews)}
         />
       </div>
       <Tabs
-        label="Dashboard sections"
+        label={t('Dashboard sections')}
         tabs={tabs}
         active={tab}
         onChange={(id) => setParams({ tab: id })}

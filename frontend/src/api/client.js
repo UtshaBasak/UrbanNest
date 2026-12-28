@@ -1,3 +1,4 @@
+import { getLanguage, t } from '../i18n';
 // The API answers on the site's own address. VITE_API_URL points somewhere else when needed.
 export const API_BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
@@ -28,7 +29,7 @@ export class ApiError extends Error {
 }
 
 const send = async (method, path, data, refreshToken = false) => {
-  const headers = {};
+  const headers = { 'Accept-Language': getLanguage() };
   if (data !== undefined) headers['Content-Type'] = 'application/json';
   if (method !== 'GET') headers['X-CSRF-Token'] = await getCsrfToken(refreshToken);
   return fetch(`${API_BASE_URL}${path}`, {
@@ -51,11 +52,11 @@ const request = async (method, path, data) => {
       body = await response.json().catch(() => ({}));
     }
   } catch {
-    throw new ApiError('Could not reach UrbanNest. Check your connection and try again.', 0);
+    throw new ApiError(t('Could not reach UrbanNest. Check your connection and try again.'), 0);
   }
   if (!response.ok) {
     throw new ApiError(
-      body.message || 'Something went wrong. Please try again.',
+      body.message || t('Something went wrong. Please try again.'),
       response.status,
       body.errors
     );

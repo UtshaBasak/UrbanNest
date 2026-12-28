@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Images, X } from 'lucide-react';
 import { imageSrc } from '../utils/image';
 import { Photo } from './ui';
+import { t } from '../i18n';
 
 const Viewer = ({ images, title, start, onClose }) => {
   const [index, setIndex] = useState(start);
@@ -12,7 +13,7 @@ const Viewer = ({ images, title, start, onClose }) => {
   return (
     <dialog
       ref={ref}
-      aria-label={`Photos of ${title}`}
+      aria-label={t('Photos of {title}', { title })}
       onClose={onClose}
       onKeyDown={(event) => {
         if (event.key === 'ArrowRight') move(1);
@@ -22,13 +23,11 @@ const Viewer = ({ images, title, start, onClose }) => {
     >
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between p-4">
-          <p aria-live="polite">
-            {index + 1} of {images.length}
-          </p>
+          <p aria-live="polite">{t('{n} of {total}', { n: index + 1, total: images.length })}</p>
           <button
             type="button"
             className="icon-btn text-white"
-            aria-label="Close photos"
+            aria-label={t('Close photos')}
             onClick={() => ref.current.close()}
           >
             <X className="size-6" />
@@ -37,7 +36,7 @@ const Viewer = ({ images, title, start, onClose }) => {
         <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-6">
           <img
             src={imageSrc(images[index], 1600)}
-            alt={`${title}, photo ${index + 1}`}
+            alt={t('{title}, photo {n}', { title, n: index + 1 })}
             className="max-h-full max-w-full object-contain"
           />
           {images.length > 1 && (
@@ -45,7 +44,7 @@ const Viewer = ({ images, title, start, onClose }) => {
               <button
                 type="button"
                 className="icon-btn absolute left-3 bg-black/60 text-white"
-                aria-label="Previous photo"
+                aria-label={t('Previous photo')}
                 onClick={() => move(-1)}
               >
                 <ChevronLeft className="size-6" />
@@ -53,7 +52,7 @@ const Viewer = ({ images, title, start, onClose }) => {
               <button
                 type="button"
                 className="icon-btn absolute right-3 bg-black/60 text-white"
-                aria-label="Next photo"
+                aria-label={t('Next photo')}
                 onClick={() => move(1)}
               >
                 <ChevronRight className="size-6" />
@@ -78,7 +77,7 @@ export const Gallery = ({ images, title }) => {
           <button
             key={src}
             type="button"
-            aria-label={`Open photo ${index + 1}`}
+            aria-label={t('Open photo {n}', { n: index + 1 })}
             onClick={() => setOpenAt(index)}
             className={`overflow-hidden ${index === 0 ? 'aspect-[4/3] md:aspect-auto' : 'hidden md:block'} ${index === 0 && shown.length === 5 ? 'md:col-span-2 md:row-span-2' : ''}`}
           >
@@ -98,7 +97,7 @@ export const Gallery = ({ images, title }) => {
           className="btn btn-outline btn-sm absolute right-4 bottom-4 shadow-card"
           onClick={() => setOpenAt(0)}
         >
-          <Images className="size-4" aria-hidden="true" /> {images.length} photos
+          <Images className="size-4" aria-hidden="true" /> {t('{n} photos', { n: images.length })}
         </button>
       )}
       {openAt !== null && (

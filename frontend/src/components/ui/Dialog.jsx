@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
+import { t } from '../../i18n';
 
 /** A native modal dialog: the browser keeps focus inside, and Escape closes it. */
 export const Dialog = ({ open, onClose, title, children }) => {
@@ -31,7 +32,7 @@ export const Dialog = ({ open, onClose, title, children }) => {
               type="button"
               className="icon-btn -mt-2 -mr-2"
               onClick={onClose}
-              aria-label="Close"
+              aria-label={t('Close')}
             >
               <X className="size-5" />
             </button>

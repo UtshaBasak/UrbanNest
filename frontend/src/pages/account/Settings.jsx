@@ -10,10 +10,11 @@ import { useConfirm } from '../../components/ui/ConfirmProvider';
 import { Field, SelectField } from '../../components/ui/Field';
 import { useAuth } from '../../context/AuthContext';
 import { PASSWORD_HINT, passwordProblem } from '../../utils/password';
+import { t } from '../../i18n';
 
 const ROLES = [
-  { value: 'tenant', label: 'Tenant: I rent' },
-  { value: 'owner', label: 'Owner: I let' },
+  { value: 'tenant', label: t('Tenant: I rent') },
+  { value: 'owner', label: t('Owner: I let') },
 ];
 
 const ProfileForm = () => {
@@ -30,7 +31,7 @@ const ProfileForm = () => {
   );
   const save = useMutation({
     mutationFn: saveProfile,
-    onSuccess: () => toast.success('Profile saved'),
+    onSuccess: () => toast.success(t('Profile saved')),
   });
   const fields = save.error?.fields || {};
   const set = (name) => (event) => setForm({ ...form, [name]: event.target.value });
@@ -42,14 +43,14 @@ const ProfileForm = () => {
         save.mutate(changes);
       }}
     >
-      <h2 className="text-xl">Your profile</h2>
+      <h2 className="text-xl">{t('Your profile')}</h2>
       <AvatarPicker
         name={form.name}
         value={form.profileImage}
         onChange={(profileImage) => setForm({ ...form, profileImage })}
       />
       <Field
-        label="Full name"
+        label={t('Full name')}
         autoComplete="name"
         required
         minLength={2}
@@ -59,7 +60,7 @@ const ProfileForm = () => {
         onChange={set('name')}
       />
       <Field
-        label="Phone"
+        label={t('Phone')}
         type="tel"
         autoComplete="tel"
         required
@@ -68,19 +69,19 @@ const ProfileForm = () => {
         onChange={set('phone')}
       />
       <Field
-        label="Email"
+        label={t('Email')}
         type="email"
         value={user.email}
         disabled
-        hint="Your email is how you sign in, and cannot be changed here."
+        hint={t('Your email is how you sign in, and cannot be changed here.')}
       />
       {user.role !== 'admin' && (
         <SelectField
-          label="I am here as"
+          label={t('I am here as')}
           options={ROLES}
           value={form.role}
           onChange={set('role')}
-          hint="Owners need to remove their listings before they switch to tenant."
+          hint={t('Owners need to remove their listings before they switch to tenant.')}
         />
       )}
       {save.error && <Alert>{save.error.message}</Alert>}
@@ -89,7 +90,7 @@ const ProfileForm = () => {
         className="btn btn-primary"
         disabled={!Object.keys(changes).length || save.isPending}
       >
-        {save.isPending ? 'Saving…' : 'Save profile'}
+        {save.isPending ? t('Saving…') : t('Save profile')}
       </button>
     </form>
   );
@@ -103,7 +104,7 @@ const PasswordForm = () => {
   const change = useMutation({
     mutationFn: changePassword,
     onSuccess: () => {
-      toast.success('Password changed. Other devices are signed out.');
+      toast.success(t('Password changed. Other devices are signed out.'));
       setForm(BLANK);
       setChecked(false);
     },
@@ -118,16 +119,16 @@ const PasswordForm = () => {
         if (!passwordProblem(form.newPassword)) change.mutate(form);
       }}
     >
-      <h2 className="text-xl">Password</h2>
+      <h2 className="text-xl">{t('Password')}</h2>
       <PasswordField
-        label="Current password"
+        label={t('Current password')}
         autoComplete="current-password"
         required
         value={form.currentPassword}
         onChange={set('currentPassword')}
       />
       <PasswordField
-        label="New password"
+        label={t('New password')}
         autoComplete="new-password"
         required
         value={form.newPassword}
@@ -137,7 +138,7 @@ const PasswordForm = () => {
       />
       {change.error && <Alert>{change.error.message}</Alert>}
       <button type="submit" className="btn btn-primary" disabled={change.isPending}>
-        {change.isPending ? 'Changing…' : 'Change password'}
+        {change.isPending ? t('Changing…') : t('Change password')}
       </button>
     </form>
   );
@@ -154,17 +155,17 @@ const DeleteAccount = () => {
   });
   const onClick = async () => {
     const agreed = await confirm({
-      title: 'Delete your account?',
-      message: 'Your listings, bookings, reviews and ratings go with it. This cannot be undone.',
-      action: 'Delete my account',
+      title: t('Delete your account?'),
+      message: t('Your listings, bookings, reviews and ratings go with it. This cannot be undone.'),
+      action: t('Delete my account'),
     });
     if (agreed) remove.mutate();
   };
   return (
     <section className="card p-6">
-      <h2 className="text-xl">Delete account</h2>
+      <h2 className="text-xl">{t('Delete account')}</h2>
       <p className="mt-2 mb-4 text-ink-muted">
-        Removes your account with everything attached to it, for good.
+        {t('Removes your account with everything attached to it, for good.')}
       </p>
       <button
         type="button"
@@ -172,7 +173,7 @@ const DeleteAccount = () => {
         onClick={onClick}
         disabled={remove.isPending}
       >
-        Delete my account
+        {t('Delete my account')}
       </button>
     </section>
   );
@@ -182,8 +183,8 @@ const Settings = () => {
   const { user } = useAuth();
   return (
     <div className="wrap max-w-3xl py-10">
-      <Seo title="Settings" noIndex />
-      <PageHeader title="Settings" />
+      <Seo title={t('Settings')} noIndex />
+      <PageHeader title={t('Settings')} />
       <div className="space-y-6">
         {/* A saved photo gets a new address, and the form starts again from it */}
         <ProfileForm key={user.profileImage} />

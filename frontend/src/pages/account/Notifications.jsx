@@ -5,6 +5,7 @@ import { useDeleteNotification, useMarkNotification, useNotifications } from '..
 import { Seo } from '../../components/Seo';
 import { EmptyState, ErrorState, ListSkeleton, PageHeader, Pager } from '../../components/ui';
 import { formatAgo } from '../../utils/format';
+import { t } from '../../i18n';
 
 const Notifications = () => {
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -18,9 +19,9 @@ const Notifications = () => {
   const remove = useDeleteNotification();
   return (
     <div className="wrap max-w-3xl py-10">
-      <Seo title="Notifications" noIndex />
+      <Seo title={t('Notifications')} noIndex />
       <PageHeader
-        title="Notifications"
+        title={t('Notifications')}
         actions={
           <>
             <button
@@ -32,7 +33,7 @@ const Notifications = () => {
                 setPage(1);
               }}
             >
-              {unreadOnly ? 'Show all' : 'Unread only'}
+              {unreadOnly ? t('Show all') : t('Unread only')}
             </button>
             {data?.unread > 0 && (
               <button
@@ -40,7 +41,7 @@ const Notifications = () => {
                 className="btn btn-primary btn-sm"
                 onClick={() => mark.mutate({ read: true })}
               >
-                <Check className="size-4" aria-hidden="true" /> Mark all as read
+                <Check className="size-4" aria-hidden="true" /> {t('Mark all as read')}
               </button>
             )}
           </>
@@ -49,8 +50,11 @@ const Notifications = () => {
       {isPending && <ListSkeleton />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {data?.notifications.length === 0 && (
-        <EmptyState icon={Bell} title={unreadOnly ? 'You are up to date' : 'No notifications yet'}>
-          News about your bookings, reviews and leave requests appears here.
+        <EmptyState
+          icon={Bell}
+          title={unreadOnly ? t('You are up to date') : t('No notifications yet')}
+        >
+          {t('News about your bookings, reviews and leave requests appears here.')}
         </EmptyState>
       )}
       <ul className="space-y-3">
@@ -72,7 +76,7 @@ const Notifications = () => {
                 ) : (
                   item.title
                 )}
-                {!item.read && <span className="sr-only"> (unread)</span>}
+                {!item.read && <span className="sr-only"> {t('(unread)')}</span>}
               </p>
               <p className="mt-0.5 break-words text-ink-soft">{item.message}</p>
               <time dateTime={item.createdAt} className="mt-1 block text-sm text-ink-muted">
@@ -83,7 +87,7 @@ const Notifications = () => {
               <button
                 type="button"
                 className="icon-btn"
-                aria-label={item.read ? 'Mark as unread' : 'Mark as read'}
+                aria-label={item.read ? t('Mark as unread') : t('Mark as read')}
                 onClick={() => mark.mutate({ id: item._id, read: !item.read })}
               >
                 {item.read ? <Mail className="size-4" /> : <Check className="size-4" />}
@@ -91,7 +95,7 @@ const Notifications = () => {
               <button
                 type="button"
                 className="icon-btn"
-                aria-label="Remove"
+                aria-label={t('Remove')}
                 onClick={() => remove.mutate(item._id)}
               >
                 <X className="size-4" />

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { t } from '../../i18n';
 
 /** A label, a control and its hint or error, tied together for screen readers. */
 export const Field = ({ label, hint, error, as: Control = 'input', className = '', ...props }) => {
@@ -29,7 +30,7 @@ export const SelectField = ({ options, ...props }) => (
   <Field as="select" {...props}>
     {options.map((option) => {
       const { value, label } =
-        typeof option === 'string' ? { value: option, label: option } : option;
+        typeof option === 'string' ? { value: option, label: t(option) } : option;
       return (
         <option key={value} value={value}>
           {label}

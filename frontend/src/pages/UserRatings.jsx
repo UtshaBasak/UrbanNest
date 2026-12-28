@@ -5,6 +5,7 @@ import { useUserProfile, useUserRatings } from '../api/queries';
 import { ReviewItem } from '../components/ReviewItem';
 import { Seo } from '../components/Seo';
 import { EmptyState, ErrorState, ListSkeleton, PageHeader, Pager } from '../components/ui';
+import { t } from '../i18n';
 
 const UserRatings = () => {
   const { id } = useParams();
@@ -14,8 +15,11 @@ const UserRatings = () => {
   const problem = profileError || error;
   return (
     <div className="wrap max-w-3xl py-10">
-      <Seo title={profile ? `Ratings of ${profile.user.name}` : 'Ratings'} noIndex />
-      <PageHeader title="Ratings">
+      <Seo
+        title={profile ? t('Ratings of {name}', { name: profile.user.name }) : t('Ratings')}
+        noIndex
+      />
+      <PageHeader title={t('Ratings')}>
         {profile && (
           <Link className="link" to={`/users/${id}`}>
             {profile.user.name}
@@ -25,8 +29,8 @@ const UserRatings = () => {
       {problem && <ErrorState error={problem} onRetry={refetch} />}
       {isPending && !problem && <ListSkeleton />}
       {!problem && data?.ratings.length === 0 && (
-        <EmptyState icon={Star} title="No ratings yet">
-          Ratings come from people who have had a booking together.
+        <EmptyState icon={Star} title={t('No ratings yet')}>
+          {t('Ratings come from people who have had a booking together.')}
         </EmptyState>
       )}
       <ul className="divide-y">

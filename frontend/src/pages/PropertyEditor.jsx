@@ -7,6 +7,7 @@ import { Alert, ErrorState, PageHeader, Photo, Spinner } from '../components/ui'
 import { Field, SelectField } from '../components/ui/Field';
 import { MAX_IMAGES, compressPhotos } from '../utils/image';
 import { AMENITIES, AVAILABILITY, PROPERTY_TYPES } from '../utils/options';
+import { t } from '../i18n';
 
 const BLANK = {
   title: '',
@@ -55,19 +56,25 @@ const PhotoPicker = ({ images, onChange, error }) => {
   };
   return (
     <fieldset>
-      <legend className="text-xl font-bold">Photos</legend>
+      <legend className="text-xl font-bold">{t('Photos')}</legend>
       <p className="mt-1 mb-4 text-sm text-ink-muted">
-        Up to {MAX_IMAGES}. The first one is the cover. They are made smaller on your device before
-        they are sent.
+        {t(
+          'Up to {MAX_IMAGES}. The first one is the cover. They are made smaller on your device before they are sent.',
+          { MAX_IMAGES }
+        )}
       </p>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {images.map((src, index) => (
           <li key={src} className="relative overflow-hidden rounded-xl border">
-            <Photo src={src} alt={`Photo ${index + 1}`} className="aspect-[4/3] w-full" />
+            <Photo
+              src={src}
+              alt={t('Photo {n}', { n: index + 1 })}
+              className="aspect-[4/3] w-full"
+            />
             <button
               type="button"
               className="absolute top-1.5 right-1.5 rounded-full bg-black/70 p-1.5 text-white"
-              aria-label={`Remove photo ${index + 1}`}
+              aria-label={t('Remove photo {n}', { n: index + 1 })}
               onClick={() => onChange(images.filter((_, i) => i !== index))}
             >
               <X className="size-4" />
@@ -77,7 +84,7 @@ const PhotoPicker = ({ images, onChange, error }) => {
                 <button
                   type="button"
                   className="rounded-full bg-black/70 p-1.5 text-white"
-                  aria-label={`Move photo ${index + 1} earlier`}
+                  aria-label={t('Move photo {n} earlier', { n: index + 1 })}
                   onClick={() => move(index, -1)}
                 >
                   <ArrowLeft className="size-4" />
@@ -87,7 +94,7 @@ const PhotoPicker = ({ images, onChange, error }) => {
                 <button
                   type="button"
                   className="rounded-full bg-black/70 p-1.5 text-white"
-                  aria-label={`Move photo ${index + 1} later`}
+                  aria-label={t('Move photo {n} later', { n: index + 1 })}
                   onClick={() => move(index, 1)}
                 >
                   <ArrowRight className="size-4" />
@@ -104,7 +111,9 @@ const PhotoPicker = ({ images, onChange, error }) => {
               ) : (
                 <ImagePlus className="size-7" aria-hidden="true" />
               )}
-              <span className="text-sm font-semibold">{busy ? 'Preparing…' : 'Add photos'}</span>
+              <span className="text-sm font-semibold">
+                {busy ? t('Preparing…') : t('Add photos')}
+              </span>
               <input
                 type="file"
                 accept="image/*"
@@ -160,45 +169,45 @@ const PropertyForm = ({ property }) => {
       }}
     >
       <fieldset className="grid gap-5 sm:grid-cols-2">
-        <legend className="mb-4 text-xl font-bold">The basics</legend>
+        <legend className="mb-4 text-xl font-bold">{t('The basics')}</legend>
         <Field
-          label="Title"
+          label={t('Title')}
           required
           minLength={3}
           maxLength={120}
           className="sm:col-span-2"
-          placeholder="Sunny two-bedroom near the park"
+          placeholder={t('Sunny two-bedroom near the park')}
           {...bind('title')}
         />
         <Field
           as="textarea"
-          label="Description"
+          label={t('Description')}
           required
           minLength={10}
           maxLength={5000}
           rows={6}
           className="sm:col-span-2"
-          hint="The light, the building, what is included, and what is nearby."
+          hint={t('The light, the building, what is included, and what is nearby.')}
           {...bind('description')}
         />
         <Field
-          label="Location"
+          label={t('Location')}
           required
           minLength={2}
           maxLength={200}
-          placeholder="Dhanmondi, Dhaka"
+          placeholder={t('Dhanmondi, Dhaka')}
           {...bind('location')}
         />
         <Field
-          label="Rent a month (৳)"
+          label={t('Rent a month (৳)')}
           required
           type="number"
           min="0"
           inputMode="numeric"
           {...bind('price')}
         />
-        <SelectField label="Type" options={PROPERTY_TYPES} {...bind('type')} />
-        <SelectField label="Status" options={AVAILABILITY} {...bind('availabilityStatus')} />
+        <SelectField label={t('Type')} options={PROPERTY_TYPES} {...bind('type')} />
+        <SelectField label={t('Status')} options={AVAILABILITY} {...bind('availabilityStatus')} />
       </fieldset>
       <PhotoPicker
         images={form.images}
@@ -206,9 +215,9 @@ const PropertyForm = ({ property }) => {
         onChange={(images) => setForm((current) => ({ ...current, images }))}
       />
       <fieldset className="grid grid-cols-2 gap-5 sm:grid-cols-3">
-        <legend className="mb-4 text-xl font-bold">Details</legend>
+        <legend className="mb-4 text-xl font-bold">{t('Details')}</legend>
         <Field
-          label="Bedrooms"
+          label={t('Bedrooms')}
           type="number"
           min="0"
           max="50"
@@ -217,7 +226,7 @@ const PropertyForm = ({ property }) => {
           {...bind('bedrooms')}
         />
         <Field
-          label="Bathrooms"
+          label={t('Bathrooms')}
           type="number"
           min="0"
           max="50"
@@ -225,18 +234,24 @@ const PropertyForm = ({ property }) => {
           inputMode="numeric"
           {...bind('bathrooms')}
         />
-        <Field label="Size (sq ft)" type="number" min="0" inputMode="numeric" {...bind('size')} />
         <Field
-          label="Latitude"
+          label={t('Size (sq ft)')}
+          type="number"
+          min="0"
+          inputMode="numeric"
+          {...bind('size')}
+        />
+        <Field
+          label={t('Latitude')}
           type="number"
           step="any"
           min="-90"
           max="90"
-          hint="Optional, for the map link"
+          hint={t('Optional, for the map link')}
           {...bind('latitude')}
         />
         <Field
-          label="Longitude"
+          label={t('Longitude')}
           type="number"
           step="any"
           min="-180"
@@ -245,7 +260,7 @@ const PropertyForm = ({ property }) => {
         />
       </fieldset>
       <fieldset>
-        <legend className="mb-4 text-xl font-bold">What it offers</legend>
+        <legend className="mb-4 text-xl font-bold">{t('What it offers')}</legend>
         <div className="flex flex-wrap gap-2.5">
           {amenities.map((name) => (
             <label
@@ -258,7 +273,7 @@ const PropertyForm = ({ property }) => {
                 checked={form.amenities.includes(name)}
                 onChange={() => toggleAmenity(name)}
               />
-              {name}
+              {t(name)}
             </label>
           ))}
         </div>
@@ -266,14 +281,14 @@ const PropertyForm = ({ property }) => {
       {save.error && <Alert>{save.error.message}</Alert>}
       <div className="flex flex-wrap justify-end gap-3">
         <button type="button" className="btn btn-outline" onClick={() => navigate(-1)}>
-          Cancel
+          {t('Cancel')}
         </button>
         <button
           type="submit"
           className="btn btn-primary"
           disabled={save.isPending || !form.images.length}
         >
-          {save.isPending ? 'Saving…' : property ? 'Save changes' : 'Publish listing'}
+          {save.isPending ? t('Saving…') : property ? t('Save changes') : t('Publish listing')}
         </button>
       </div>
     </form>
@@ -292,12 +307,12 @@ const PropertyEditor = () => {
     staleTime: 0,
     refetchOnWindowFocus: false,
   });
-  const title = id ? 'Edit your listing' : 'Add a listing';
+  const title = id ? t('Edit your listing') : t('Add a listing');
   return (
     <div className="wrap max-w-4xl py-10">
       <Seo title={title} noIndex />
       <PageHeader title={title}>
-        {!id && 'It is free, and goes live as soon as you publish it.'}
+        {!id && t('It is free, and goes live as soon as you publish it.')}
       </PageHeader>
       {error && <ErrorState error={error} onRetry={refetch} />}
       {id && !isFetchedAfterMount && <Spinner />}

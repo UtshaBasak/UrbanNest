@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/figtree';
 @import '@fontsource-variable/bricolage-grotesque';
+/* Bangla letters, in either language: names and titles can hold them. Fetched only when needed. */
+@import '@fontsource-variable/anek-bangla';
 
 /* The Taka sign, which the two typefaces above lack. One glyph cut from Noto Sans Bengali
    (SIL Open Font License, fonts/OFL-noto-sans-bengali.txt). */
@@ -17,10 +19,17 @@
 /* The look, in one place: the teal of the logo, brick for calls to action, marigold for ratings,
    and warm paper surfaces. Every name becomes a utility (bg-surface, text-ink-muted) and changes
    by itself in dark mode, so components never name a raw colour. */
+/* Joined letters need their own spacing, so Bangla is never set tighter */
+:lang(bn) {
+  --tracking-tight: 0;
+}
+
 @theme {
   --font-sans:
-    'Taka', 'Figtree Variable', system-ui, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif;
-  --font-display: 'Taka', 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
+    'Taka', 'Figtree Variable', 'Anek Bangla Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display:
+    'Taka', 'Bricolage Grotesque Variable', 'Anek Bangla Variable', 'Figtree Variable', system-ui,
+    sans-serif;
 
   --color-brand: #0b7285;
   --color-brand-strong: #095c6b;

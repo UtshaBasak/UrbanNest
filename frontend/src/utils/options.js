@@ -1,3 +1,6 @@
+import { t } from '../i18n';
+
+// Kept in English, which is what the API stores. t() translates them where they are shown.
 export const PROPERTY_TYPES = ['Apartment', 'House', 'Shop', 'Commercial Space', 'Land'];
 export const AVAILABILITY = [
   'Available',
@@ -21,10 +24,10 @@ export const AMENITIES = [
   'Pets allowed',
 ];
 export const LEAVE_CONDITIONS = {
-  immediate: 'Straight away',
-  end_of_month: 'At the end of this month',
-  end_of_next_month: 'At the end of next month',
-  end_of_current_booking: 'When the booking ends',
+  immediate: t('Straight away'),
+  end_of_month: t('At the end of this month'),
+  end_of_next_month: t('At the end of next month'),
+  end_of_current_booking: t('When the booking ends'),
 };
 export const CONTACT_EMAIL = 'support.utsha@gmail.com';
 export const REPOSITORY = 'https://github.com/UtshaBasak/UrbanNest';

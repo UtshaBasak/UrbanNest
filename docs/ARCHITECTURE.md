@@ -76,3 +76,19 @@ Changes also need the token from `/api/csrf-token` in the `X-CSRF-Token` header.
 - [`public/theme-init.js`](../frontend/public/theme-init.js) sets the theme before the first paint.
   It is a file because the content policy blocks inline scripts.
 - Every page except the home page is loaded when it is opened.
+
+## Languages
+
+The English text is the key. On the site, `t('Sign in')` looks it up in
+[`src/i18n/bn.js`](../frontend/src/i18n/bn.js), which is downloaded only for Bangla. The language is
+settled before the app is loaded, and the language button reloads the page, so `t()` works anywhere.
+`rich()` does the same for a sentence with links in it.
+
+The API has its own [`i18n/bn.js`](../backend/i18n/bn.js) for errors and notifications. The site sends
+its language with every request, and saves it with the account. A notification is stored as a type
+with names and dates ([`utils/notices.js`](../backend/utils/notices.js)), so it can be read in either
+language later.
+
+Types, statuses and amenities are stored in English and translated on the screen. A test in each
+package fails when a text has no translation. Spellings of areas are in
+[`utils/areas.js`](../backend/utils/areas.js).

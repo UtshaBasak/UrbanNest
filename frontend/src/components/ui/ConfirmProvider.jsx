@@ -1,5 +1,6 @@
 import { createContext, use, useCallback, useRef, useState } from 'react';
 import { Dialog } from './Dialog';
+import { t } from '../../i18n';
 
 const ConfirmContext = createContext(null);
 
@@ -27,10 +28,10 @@ export const ConfirmProvider = ({ children }) => {
         <p className="text-ink-soft">{question?.message}</p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <button type="button" className="btn btn-outline" onClick={() => answer(false)}>
-            Keep it
+            {t('Keep it')}
           </button>
           <button type="button" className="btn btn-danger" onClick={() => answer(true)}>
-            {question?.action || 'Delete'}
+            {question?.action || t('Delete')}
           </button>
         </div>
       </Dialog>

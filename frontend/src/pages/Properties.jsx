@@ -6,27 +6,28 @@ import { PropertyGrid } from '../components/PropertyCard';
 import { Seo } from '../components/Seo';
 import { EmptyState, ErrorState, PageHeader, Pager } from '../components/ui';
 import { Field, SelectField } from '../components/ui/Field';
-import { formatTaka, plural } from '../utils/format';
+import { formatNumber, formatTaka, plural } from '../utils/format';
 import { AVAILABILITY, PROPERTY_TYPES } from '../utils/options';
+import { t } from '../i18n';
 
 const PAGE_SIZE = 12;
 const SORTS = {
-  newest: { label: 'Newest first', sortBy: 'createdAt', sortOrder: 'desc' },
-  'price-asc': { label: 'Lowest rent', sortBy: 'price', sortOrder: 'asc' },
-  'price-desc': { label: 'Highest rent', sortBy: 'price', sortOrder: 'desc' },
-  size: { label: 'Largest', sortBy: 'size', sortOrder: 'desc' },
+  newest: { label: t('Newest first'), sortBy: 'createdAt', sortOrder: 'desc' },
+  'price-asc': { label: t('Lowest rent'), sortBy: 'price', sortOrder: 'asc' },
+  'price-desc': { label: t('Highest rent'), sortBy: 'price', sortOrder: 'desc' },
+  size: { label: t('Largest'), sortBy: 'size', sortOrder: 'desc' },
 };
 const FILTERS = {
   search: (value) => `“${value}”`,
-  type: (value) => value,
-  minPrice: (value) => `From ${formatTaka(value)}`,
-  maxPrice: (value) => `Up to ${formatTaka(value)}`,
-  minBedrooms: (value) => `${value}+ bedrooms`,
-  availabilityStatus: (value) => value,
+  type: (value) => t(value),
+  minPrice: (value) => t('From {value}', { value: formatTaka(value) }),
+  maxPrice: (value) => t('Up to {value}', { value: formatTaka(value) }),
+  minBedrooms: (value) => t('{n} or more bedrooms', { n: Number(value) }),
+  availabilityStatus: (value) => t(value),
 };
 const BEDROOMS = [
-  { value: '', label: 'Any number' },
-  ...['1', '2', '3', '4'].map((n) => ({ value: n, label: `${n} or more` })),
+  { value: '', label: t('Any number') },
+  ...['1', '2', '3', '4'].map((n) => ({ value: n, label: t('{n} or more', { n: Number(n) }) })),
 ];
 
 // Edits are kept here until they are applied; the address holds the filters in use
@@ -43,36 +44,36 @@ const FilterForm = ({ applied, onApply }) => {
         onApply(draft);
       }}
       className="card grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-1"
-      aria-label="Filters"
+      aria-label={t('Filters')}
     >
-      <Field label="Area, title or ID" {...bind('search')} />
+      <Field label={t('Area, title or ID')} {...bind('search')} />
       <SelectField
-        label="Type"
-        options={[{ value: '', label: 'Any type' }, ...PROPERTY_TYPES]}
+        label={t('Type')}
+        options={[{ value: '', label: t('Any type') }, ...PROPERTY_TYPES]}
         {...bind('type')}
       />
       <Field
-        label="Lowest rent (৳)"
+        label={t('Lowest rent (৳)')}
         type="number"
         min="0"
         inputMode="numeric"
         {...bind('minPrice')}
       />
       <Field
-        label="Highest rent (৳)"
+        label={t('Highest rent (৳)')}
         type="number"
         min="0"
         inputMode="numeric"
         {...bind('maxPrice')}
       />
-      <SelectField label="Bedrooms" options={BEDROOMS} {...bind('minBedrooms')} />
+      <SelectField label={t('Bedrooms')} options={BEDROOMS} {...bind('minBedrooms')} />
       <SelectField
-        label="Availability"
-        options={[{ value: '', label: 'Any' }, ...AVAILABILITY]}
+        label={t('Availability')}
+        options={[{ value: '', label: t('Any') }, ...AVAILABILITY]}
         {...bind('availabilityStatus')}
       />
       <button type="submit" className="btn btn-primary sm:col-span-2 lg:col-span-1">
-        Show homes
+        {t('Show homes')}
       </button>
     </form>
   );
@@ -107,11 +108,17 @@ const Properties = () => {
   return (
     <div className="wrap py-10">
       <Seo
-        title="Homes to rent"
-        description="Search flats, houses, shops and land to rent across Bangladesh by area, rent and size."
+        title={t('Homes to rent')}
+        description={t(
+          'Search flats, houses, shops and land to rent across Bangladesh by area, rent and size.'
+        )}
       />
-      <PageHeader title={applied.type ? `${applied.type} listings` : 'Homes to rent'}>
-        {total !== undefined && <p role="status">{plural(total, 'listing')} found</p>}
+      <PageHeader
+        title={applied.type ? t('{type} listings', { type: t(applied.type) }) : t('Homes to rent')}
+      >
+        {total !== undefined && (
+          <p role="status">{t('{listings} found', { listings: plural(total, 'listing') })}</p>
+        )}
       </PageHeader>
       <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
         <div>
@@ -121,8 +128,8 @@ const Properties = () => {
             aria-expanded={showFilters}
             onClick={() => setShowFilters(!showFilters)}
           >
-            <SlidersHorizontal className="size-4" aria-hidden="true" /> Filters
-            {active.length > 0 && ` (${active.length})`}
+            <SlidersHorizontal className="size-4" aria-hidden="true" /> {t('Filters')}
+            {active.length > 0 && ` (${formatNumber(active.length)})`}
           </button>
           <div className={`${showFilters ? '' : 'hidden'} lg:sticky lg:top-24 lg:block`}>
             <FilterForm
@@ -146,16 +153,16 @@ const Properties = () => {
               >
                 {FILTERS[name](value)}
                 <X className="size-4" aria-hidden="true" />
-                <span className="sr-only">Remove this filter</span>
+                <span className="sr-only">{t('Remove this filter')}</span>
               </button>
             ))}
             {active.length > 1 && (
               <button type="button" className="btn btn-quiet btn-sm" onClick={() => setParams({})}>
-                Clear all
+                {t('Clear all')}
               </button>
             )}
             <label className="ml-auto flex items-center gap-2 text-sm font-semibold text-ink-soft">
-              Sort
+              {t('Sort')}
               <select
                 className="field w-auto"
                 value={sort}
@@ -173,14 +180,14 @@ const Properties = () => {
           {!error && total === 0 && (
             <EmptyState
               icon={SearchX}
-              title="No homes match"
+              title={t('No homes match')}
               action={
                 <button type="button" className="btn btn-primary" onClick={() => setParams({})}>
-                  <LayoutGrid className="size-4" aria-hidden="true" /> See every home
+                  <LayoutGrid className="size-4" aria-hidden="true" /> {t('See every home')}
                 </button>
               }
             >
-              Try a wider area or a higher rent, or remove a filter.
+              {t('Try a wider area or a higher rent, or remove a filter.')}
             </EmptyState>
           )}
           {!error && total !== 0 && (

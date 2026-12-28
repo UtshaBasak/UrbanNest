@@ -7,13 +7,14 @@ import { Photo, StatusBadge } from './ui';
 import { useConfirm } from './ui/ConfirmProvider';
 import { Dialog } from './ui/Dialog';
 import { Field } from './ui/Field';
+import { t } from '../i18n';
 
 const FINISHED = ['rejected', 'cancelled', 'completed'];
 
 const DeclineDialog = ({ open, onClose, onDecline, busy }) => {
   const [reason, setReason] = useState('');
   return (
-    <Dialog open={open} onClose={onClose} title="Decline this request?">
+    <Dialog open={open} onClose={onClose} title={t('Decline this request?')}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -22,14 +23,14 @@ const DeclineDialog = ({ open, onClose, onDecline, busy }) => {
       >
         <Field
           as="textarea"
-          label="Reason (optional)"
+          label={t('Reason (optional)')}
           maxLength={500}
           value={reason}
           onChange={(event) => setReason(event.target.value)}
-          hint="The tenant will see this."
+          hint={t('The tenant will see this.')}
         />
         <button type="submit" className="btn btn-danger mt-5 w-full" disabled={busy}>
-          Decline request
+          {t('Decline request')}
         </button>
       </form>
     </Dialog>
@@ -56,9 +57,9 @@ const OwnerActions = ({ booking }) => {
         type="button"
         className="btn btn-primary btn-sm"
         disabled={decide.isPending}
-        onClick={() => send({ status: 'approved' }, 'Approved. The tenant has been told.')}
+        onClick={() => send({ status: 'approved' }, t('Approved. The tenant has been told.'))}
       >
-        Approve
+        {t('Approve')}
       </button>
       <button
         type="button"
@@ -66,14 +67,14 @@ const OwnerActions = ({ booking }) => {
         disabled={decide.isPending}
         onClick={() => setDeclining(true)}
       >
-        Decline
+        {t('Decline')}
       </button>
       <DeclineDialog
         open={declining}
         busy={decide.isPending}
         onClose={() => setDeclining(false)}
         onDecline={(rejectionReason) =>
-          send({ status: 'rejected', rejectionReason }, 'Declined. The tenant has been told.')
+          send({ status: 'rejected', rejectionReason }, t('Declined. The tenant has been told.'))
         }
       />
     </>
@@ -86,9 +87,9 @@ const TenantActions = ({ booking, canReview }) => {
   const started = new Date(booking.startDate) <= new Date();
   const onCancel = async () => {
     const agreed = await confirm({
-      title: 'Cancel this booking?',
-      message: 'The owner is told, and the dates open up for others.',
-      action: 'Cancel booking',
+      title: t('Cancel this booking?'),
+      message: t('The owner is told, and the dates open up for others.'),
+      action: t('Cancel booking'),
     });
     if (agreed) cancel.mutate(booking._id);
   };
@@ -99,7 +100,7 @@ const TenantActions = ({ booking, canReview }) => {
           to={`/properties/${booking.property._id}/reviews/new`}
           className="btn btn-primary btn-sm"
         >
-          Write a review
+          {t('Write a review')}
         </Link>
       )}
       {booking.status === 'approved' && (
@@ -107,7 +108,7 @@ const TenantActions = ({ booking, canReview }) => {
           to={`/leave-requests/new?bookingId=${booking._id}`}
           className="btn btn-outline btn-sm"
         >
-          Leave early
+          {t('Leave early')}
         </Link>
       )}
       {['pending', 'approved'].includes(booking.status) && (
@@ -117,7 +118,7 @@ const TenantActions = ({ booking, canReview }) => {
           disabled={cancel.isPending}
           onClick={onCancel}
         >
-          Cancel
+          {t('Cancel')}
         </button>
       )}
     </>
@@ -145,15 +146,15 @@ export const BookingRow = ({ booking, role, canReview }) => {
               {property.title}
             </Link>
           ) : (
-            'A listing that no longer exists'
+            t('A listing that no longer exists')
           )}
         </h3>
         <p className="mt-0.5 text-sm text-ink-muted">
-          {formatTaka(booking.totalAmount)} in total
+          {t('{totalAmount} in total', { totalAmount: formatTaka(booking.totalAmount) })}
           {other && (
             <>
               {' · '}
-              {role === 'owner' ? 'Tenant ' : 'Owner '}
+              {role === 'owner' ? t('Tenant') : t('Owner')}{' '}
               <Link className="link" to={`/users/${other._id}`}>
                 {other.name}
               </Link>
@@ -164,7 +165,9 @@ export const BookingRow = ({ booking, role, canReview }) => {
           <p className="mt-2 text-sm break-words text-ink-soft">“{booking.message}”</p>
         )}
         {booking.rejectionReason && (
-          <p className="mt-2 text-sm text-bad">Reason: {booking.rejectionReason}</p>
+          <p className="mt-2 text-sm text-bad">
+            {t('Reason: {rejectionReason}', { rejectionReason: booking.rejectionReason })}
+          </p>
         )}
         <div className="mt-4 flex flex-wrap gap-2.5">
           {role === 'owner' && <OwnerActions booking={booking} />}
@@ -178,7 +181,7 @@ export const BookingRow = ({ booking, role, canReview }) => {
               disabled={remove.isPending}
               onClick={() => remove.mutate(booking._id)}
             >
-              Remove from history
+              {t('Remove from history')}
             </button>
           )}
         </div>
