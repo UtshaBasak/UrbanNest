@@ -1,11 +1,13 @@
 # Changelog
 
 All notable changes are listed here, in the style of [Keep a Changelog](https://keepachangelog.com).
-Versions will follow [Semantic Versioning](https://semver.org).
+Versions follow [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
-The site was rebuilt, and is live at <https://urbannest-bd.onrender.com>.
+## [1.0.0] - 2026-12-29
+
+The first numbered release. The site was rebuilt, and is live at <https://urbannest-bd.onrender.com>.
 
 ### Added
 
@@ -93,4 +95,5 @@ The site was rebuilt, and is live at <https://urbannest-bd.onrender.com>.
 - Prices showed the wrong currency on the owner dashboard
 - The home page showed made-up numbers, and the footer contact details that were not ours
 
-[Unreleased]: https://github.com/UtshaBasak/UrbanNest/commits/main
+[Unreleased]: https://github.com/UtshaBasak/UrbanNest/compare/v1.0.0...main
+[1.0.0]: https://github.com/UtshaBasak/UrbanNest/releases/tag/v1.0.0

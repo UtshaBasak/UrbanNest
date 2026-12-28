@@ -26,6 +26,7 @@
 [![Lines of code](https://sonarcloud.io/api/project_badges/measure?project=UtshaBasak_UrbanNest&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=UtshaBasak_UrbanNest)
 
 <!-- Package -->
+[![Release](https://img.shields.io/github/v/release/UtshaBasak/UrbanNest?label=release&color=0b7285)](https://github.com/UtshaBasak/UrbanNest/releases)
 [![Node](https://img.shields.io/badge/node-22.13%2B%20%7C%2024%20LTS-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
 [![Container image](https://img.shields.io/badge/ghcr.io-urbannest-2496ED?logo=docker&logoColor=white)](https://github.com/UtshaBasak/UrbanNest/pkgs/container/urbannest)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](Dockerfile)
@@ -88,7 +89,7 @@ UrbanNest is a website for tenants and owners. Owners list a place and choose wh
 search, compare and ask to book, and both sides rate each other afterwards. It is built with React,
 Express and MongoDB in plain JavaScript, and you may use, change and share it under the MIT licence.
 
-> **Status: live, before its first numbered release.** The site runs at
+> **Status: v1.0.0, live.** The site runs at
 > <https://urbannest-bd.onrender.com>, on a free plan: after a quiet spell the first visit can take up
 > to a minute. See the [changelog](CHANGELOG.md) and the
 > [roadmap](https://github.com/UtshaBasak/UrbanNest/issues?q=is%3Aissue+label%3Aroadmap).
