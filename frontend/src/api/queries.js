@@ -43,6 +43,8 @@ export const useStats = () => useQuery({ queryKey: ['stats'], queryFn: () => htt
 // --- Listings ---
 export const useProperties = (params, options) =>
   useList(['properties', 'list'], '/properties', params, options);
+export const useMapProperties = (params, options) =>
+  useList(['properties', 'map'], '/properties/map', params, options);
 export const useFacets = () =>
   useQuery({ queryKey: ['properties', 'facets'], queryFn: () => http.get('/properties/facets') });
 export const useTopRated = () =>

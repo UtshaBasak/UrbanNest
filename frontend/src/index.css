@@ -212,3 +212,94 @@
     @apply list-disc space-y-1.5 pl-6;
   }
 }
+
+/* The map. Leaflet draws outside React, so its parts are styled by class here. Its own stylesheet
+   comes later, with the map, so these have to be more specific. */
+.leaflet-container.leaflet-container {
+  font: inherit;
+  background: var(--color-surface-alt);
+}
+[data-theme='dark'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(1.25) contrast(0.9) saturate(0.6);
+}
+.leaflet-container a.leaflet-control-zoom-in,
+.leaflet-container a.leaflet-control-zoom-out,
+.leaflet-container .leaflet-control-attribution {
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border-color: var(--color-line);
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-brand);
+}
+.leaflet-container .leaflet-popup-content-wrapper,
+.leaflet-container .leaflet-popup-tip {
+  color: var(--color-ink);
+  background: var(--color-surface);
+}
+.leaflet-container .leaflet-popup-content-wrapper {
+  overflow: hidden;
+  padding: 0;
+  border-radius: 1rem;
+}
+.leaflet-container .leaflet-popup-content {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.map-card {
+  display: grid;
+  gap: 0.15rem;
+  padding-bottom: 0.75rem;
+}
+.leaflet-container a.map-card {
+  color: var(--color-ink);
+}
+.map-card img {
+  width: 100%;
+  height: 7.5rem;
+  margin-bottom: 0.4rem;
+  object-fit: cover;
+}
+.map-card strong,
+.map-card span {
+  padding-inline: 0.85rem;
+}
+.map-price {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+.map-price span {
+  padding: 0.3rem 0.6rem;
+  border: 2px solid var(--color-surface);
+  border-radius: 999px;
+  background: var(--color-brand-fill);
+  box-shadow: var(--shadow-card);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.map-group span {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  background: #c2410c;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.map-pin::before {
+  position: absolute;
+  inset: 0 2px 4px;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: #c2410c;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
+  content: '';
+  transform: rotate(-45deg);
+}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { ArrowLeft, ArrowRight, ImagePlus, LoaderCircle, X } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useProperty, useSaveProperty } from '../api/queries';
@@ -36,6 +36,8 @@ const toPayload = (form) => {
   }
   return payload;
 };
+
+const PlacePicker = lazy(() => import('../components/map/PlacePicker'));
 
 const PhotoPicker = ({ images, onChange, error }) => {
   const [busy, setBusy] = useState(false);
@@ -241,23 +243,48 @@ const PropertyForm = ({ property }) => {
           inputMode="numeric"
           {...bind('size')}
         />
-        <Field
-          label={t('Latitude')}
-          type="number"
-          step="any"
-          min="-90"
-          max="90"
-          hint={t('Optional, for the map link')}
-          {...bind('latitude')}
-        />
-        <Field
-          label={t('Longitude')}
-          type="number"
-          step="any"
-          min="-180"
-          max="180"
-          {...bind('longitude')}
-        />
+      </fieldset>
+      <fieldset>
+        <legend className="text-xl font-bold">{t('On the map')}</legend>
+        <p className="mt-1 mb-4 text-sm text-ink-muted">
+          {t(
+            'Optional. Tap the map to place the pin, and drag it to move it. Everyone can see it, so choose the street corner if you prefer.'
+          )}
+        </p>
+        <Suspense fallback={<div className="skeleton h-80" />}>
+          <PlacePicker
+            latitude={form.latitude}
+            longitude={form.longitude}
+            onPick={(place) => setForm((current) => ({ ...current, ...place }))}
+          />
+        </Suspense>
+        <div className="mt-4 grid grid-cols-2 items-end gap-5 sm:grid-cols-3">
+          <Field
+            label={t('Latitude')}
+            type="number"
+            step="any"
+            min="-90"
+            max="90"
+            {...bind('latitude')}
+          />
+          <Field
+            label={t('Longitude')}
+            type="number"
+            step="any"
+            min="-180"
+            max="180"
+            {...bind('longitude')}
+          />
+          {(form.latitude !== '' || form.longitude !== '') && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => setForm({ ...form, latitude: '', longitude: '' })}
+            >
+              {t('Remove the pin')}
+            </button>
+          )}
+        </div>
       </fieldset>
       <fieldset>
         <legend className="mb-4 text-xl font-bold">{t('What it offers')}</legend>

@@ -27,3 +27,8 @@ afterEach(() => {
   localStorage.clear();
   vi.unstubAllGlobals();
 });
+Element.prototype.getAnimations ??= () => [];
+window.ResizeObserver ??= class {
+  observe() {}
+  disconnect() {}
+};
