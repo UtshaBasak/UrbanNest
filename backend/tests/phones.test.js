@@ -1,8 +1,24 @@
 import crypto from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import SiteMark from '../models/SiteMark.js';
 import User from '../models/User.js';
-import { checkPhoneKey, isSealed, openPhone, readKey, sealPhone } from '../utils/sealedPhone.js';
-import { PASSWORD, createProperty, createUser, signedIn, visitor } from './helpers/app.js';
+import { encryptStoredPhones } from '../utils/encryptPhones.js';
+import {
+  checkPhoneKey,
+  isSealed,
+  markPhoneKey,
+  openPhone,
+  readKey,
+  sealPhone,
+} from '../utils/sealedPhone.js';
+import {
+  PASSWORD,
+  createBooking,
+  createProperty,
+  createUser,
+  signedIn,
+  visitor,
+} from './helpers/app.js';
 
 const PHONE = '+8801712345678';
 const newKey = () => crypto.randomBytes(32).toString('base64');
@@ -18,8 +34,8 @@ beforeEach(() => {
 });
 afterEach(async () => {
   vi.unstubAllEnvs();
-  await User.deleteMany({});
-  await checkPhoneKey(User);
+  await Promise.all([User.deleteMany({}), SiteMark.deleteMany({})]);
+  await checkPhoneKey(User, SiteMark);
 });
 
 describe('a sealed phone number', () => {
@@ -117,11 +133,98 @@ describe('the site with sealed numbers', () => {
   it('does not seal with a key that does not fit the others', async () => {
     const other = await createUser('tenant', { phone: PHONE });
     vi.stubEnv('DATA_ENCRYPTION_KEY', newKey());
-    expect(await checkPhoneKey(User)).toBe(false);
+    expect(await checkPhoneKey(User, SiteMark)).toBe(false);
     const late = await createUser('tenant', { phone: '01898765432' });
     expect(await storedPhone(late)).toBe('01898765432');
     vi.stubEnv('DATA_ENCRYPTION_KEY', key);
-    expect(await checkPhoneKey(User)).toBe(true);
+    expect(await checkPhoneKey(User, SiteMark)).toBe(true);
     expect((await User.findById(other._id)).phone).toBe(PHONE);
+  });
+});
+
+describe('encrypting what is stored', () => {
+  const people = async () => {
+    const users = [await createUser('tenant'), await createUser('owner')];
+    for (const user of users) await setStored(user, PHONE);
+    await markPhoneKey(SiteMark);
+    return users;
+  };
+  const allStored = (users) => Promise.all(users.map(storedPhone));
+
+  it('needs the key that the live site started with', async () => {
+    const users = [await createUser('tenant')];
+    await setStored(users[0], PHONE);
+    await expect(encryptStoredPhones({ dryRun: true })).rejects.toThrow('Start the live site');
+    await markPhoneKey(SiteMark);
+    // One wrong letter, before any number was sealed
+    vi.stubEnv('DATA_ENCRYPTION_KEY', newKey());
+    await expect(encryptStoredPhones()).rejects.toThrow('not the DATA_ENCRYPTION_KEY');
+    // A second start with it does not make it the right one
+    await markPhoneKey(SiteMark);
+    vi.stubEnv('DATA_ENCRYPTION_KEY', key);
+    expect(await checkPhoneKey(User, SiteMark)).toBe(true);
+    expect(await allStored(users)).toEqual([PHONE]);
+  });
+
+  it('counts, changes, can be repeated and undone, and leaves the dates', async () => {
+    const users = await people();
+    const { updatedAt } = await User.findById(users[0]._id).lean();
+    expect(await encryptStoredPhones({ dryRun: true })).toMatchObject({ changed: 2, already: 0 });
+    expect(await allStored(users)).toEqual([PHONE, PHONE]);
+    expect(await encryptStoredPhones()).toMatchObject({ changed: 2 });
+    expect((await allStored(users)).every(isSealed)).toBe(true);
+    expect(await encryptStoredPhones()).toMatchObject({ changed: 0, already: 2 });
+    expect((await User.findById(users[0]._id).lean()).updatedAt).toEqual(updatedAt);
+    expect(await encryptStoredPhones({ undo: true })).toMatchObject({ changed: 2 });
+    expect(await allStored(users)).toEqual([PHONE, PHONE]);
+  });
+});
+
+describe('every page that shows people', () => {
+  it('sends no sealed text', async () => {
+    const admin = await signedIn('admin', { phone: PHONE });
+    const owner = await signedIn('owner', { phone: PHONE });
+    const tenant = await signedIn('tenant', { phone: PHONE });
+    const { _id: home } = await createProperty(owner.user);
+    const { _id: booking } = await createBooking(tenant.user, { _id: home });
+    await owner.post('/api/verification', { note: 'Please check me, I own two flats.' });
+    await tenant.post(`/api/messages/${booking}`, { text: 'Hello' });
+    await tenant.post('/api/users/me/favourites', {
+      itemType: 'owner',
+      itemId: String(owner.user._id),
+    });
+    const shared = ['/auth/me', '/auth/session', '/auth/me/export', '/bookings/my', '/users'];
+    const both = [...shared, '/messages', `/messages/${booking}`, '/leave-requests/my'].concat([
+      '/viewings/my',
+      `/agreements/${booking}`,
+      `/rent/${booking}`,
+      `/properties/${home}`,
+      '/properties',
+      `/users/${owner.user._id}`,
+      `/users/${tenant.user._id}`,
+    ]);
+    const pages = [
+      ...both.flatMap((page) => [
+        [owner, page],
+        [tenant, page],
+      ]),
+      [tenant, '/users/me/favourites'],
+      ...[
+        ...shared,
+        ...['owners', 'tenants', 'admins', 'properties', 'bookings', 'viewings', 'reviews'].map(
+          (name) => `/admin/${name}`
+        ),
+        ...['verifications', 'reports', 'content-reports', 'activity', 'insights'].map(
+          (name) => `/admin/${name}`
+        ),
+        `/users/${tenant.user._id}`,
+      ].map((page) => [admin, page]),
+    ];
+    const wrong = [];
+    for (const [browser, page] of pages) {
+      const { status, text } = await browser.get(`/api${page}`);
+      if (status !== 200 || text.includes('enc:1:')) wrong.push([browser.user.role, page, status]);
+    }
+    expect(wrong).toEqual([]);
   });
 });

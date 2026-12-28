@@ -17,7 +17,7 @@ export const readKey = () => {
   if (!text) return null;
   const key = Buffer.from(text, 'base64');
   if (key.length !== 32) {
-    throw new Error('DATA_ENCRYPTION_KEY must be 32 bytes in base64: openssl rand -base64 32');
+    throw new Error('DATA_ENCRYPTION_KEY must be 32 bytes in base64. See backend/.env.example.');
   }
   return key;
 };
@@ -51,21 +51,37 @@ export const openPhone = (value) => {
   }
 };
 
+export const PHONE_KEY_MARK = 'phone-key';
+const MARK_TEXT = '+0000000';
+
 /**
- * At start-up: does the key fit what is stored? With another key, new numbers would be sealed so that
- * the other servers of this database cannot read them. So they are stored as they are until the key
- * is right.
+ * Does the key fit what is stored? The mark of the live site says so even before the first number is
+ * sealed. With another key, new numbers would be sealed so that the other servers of this database
+ * cannot read them. So they are stored as they are until the key is right.
  */
-export const checkPhoneKey = async (User) => {
+export const checkPhoneKey = async (User, SiteMark) => {
   maySeal = true;
+  if (!readKey()) return true;
+  const mark = await SiteMark.findById(PHONE_KEY_MARK).lean();
   const stored = await User.collection.findOne(
     { phone: { $regex: `^${PREFIX}` } },
     { projection: { phone: 1 } }
   );
-  if (!stored || openPhone(stored.phone)) return true;
+  const sealed = [mark?.value, stored?.phone].filter(Boolean);
+  if (sealed.every((value) => openPhone(value))) return true;
   maySeal = false;
   logger.error(
-    'Phone numbers in the database were encrypted with another DATA_ENCRYPTION_KEY. They cannot be shown, and new ones are stored as they are, until the right key is set.'
+    'This is not the DATA_ENCRYPTION_KEY that this database is used with. Phone numbers cannot be shown, and new ones are stored as they are, until the right key is set.'
   );
   return false;
+};
+
+/** The live site leaves a mark, once, by which every other server can tell whether its key is right. */
+export const markPhoneKey = async (SiteMark) => {
+  if (!readKey() || !maySeal) return;
+  await SiteMark.updateOne(
+    { _id: PHONE_KEY_MARK },
+    { $setOnInsert: { value: sealPhone(MARK_TEXT) } },
+    { upsert: true }
+  );
 };

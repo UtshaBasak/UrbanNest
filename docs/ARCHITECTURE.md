@@ -37,6 +37,7 @@ built site from the same address.
 | `searchlogs` | Searches people sent, without who, for 90 days | key |
 | `invites` | Invitations, with the address as a keyed hash | address |
 | `usagecounters` | Uses of something with a daily limit | name and day |
+| `sitemarks` | What all servers on this database must agree on, such as the key | name |
 | `watches` | A tenant who waits for a listing to be free | listing and person |
 | `propertyviews` | One look at a listing, under a daily hash, for 90 days | key |
 | `reports` | A request to an administrator to read one conversation | one open per person |
@@ -124,6 +125,8 @@ them. The site shows them to the same people as before.
 - Without the key, or with another one, a number is empty, and never its encrypted form. A server that
   notices at its start that its key does not fit stores new numbers as they are, so that the others can
   read them.
+- The live site leaves an encrypted mark when it first starts with a key, and never replaces it. The
+  script for the stored numbers refuses any key that does not open it.
 - The search of the administrators opens the numbers and compares them itself.
 
 ## Google sign-in

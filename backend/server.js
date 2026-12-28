@@ -5,8 +5,9 @@ import connectDB from './config/db.js';
 import { isMailOn } from './config/mailer.js';
 import logger from './config/logger.js';
 import { createApp } from './app.js';
+import SiteMark from './models/SiteMark.js';
 import User from './models/User.js';
-import { checkPhoneKey, readKey } from './utils/sealedPhone.js';
+import { checkPhoneKey, markPhoneKey, readKey } from './utils/sealedPhone.js';
 import { startLive, stopLive } from './utils/live.js';
 import { runJobs } from './utils/jobs.js';
 
@@ -22,7 +23,8 @@ export const start = async () => {
   }
   if (!isMailOn()) logger.warn('Email is not set up, so nothing is sent by email');
   await connectDB();
-  await checkPhoneKey(User);
+  await checkPhoneKey(User, SiteMark);
+  if (isProduction()) await markPhoneKey(SiteMark);
   await runJobs();
   const timer = setInterval(runJobs, JOBS_EVERY_MS);
 

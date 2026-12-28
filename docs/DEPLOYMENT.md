@@ -124,15 +124,24 @@ A project of its own keeps its limits apart from those of your other sites.
 The order matters: whatever uses this database needs this version and the key before the stored numbers
 change.
 
-1. Make a key with `openssl rand -base64 32`, and keep a copy in a password manager. **Without it the
-   numbers are lost.**
-2. In Render, open the service, then **Environment**, and add it as `DATA_ENCRYPTION_KEY`. Put the same
-   key in `backend/.env` on every computer that uses this database, and update the code there.
-3. Make a backup of the database.
-4. Run `npm run encrypt:phones -- --dry-run`, look at the numbers, then run it without `--dry-run`.
-5. Look at your own profile on the site: your number should be there.
+1. Update the code on every computer that uses this database. Older code would show the encrypted text.
+2. Make a key, and keep it in a password manager. **Without it the numbers are lost.** Do not keep it
+   next to a backup of the database.
 
-`npm run encrypt:phones -- --undo` stores all numbers as they are again.
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+   ```
+
+3. Add it as `DATA_ENCRYPTION_KEY` to the `.env` on each of those computers, and then in Render under
+   **Environment**. When the live site has started with it, it leaves a mark in the database by which the
+   next steps can tell that the key is the same.
+4. Make a backup of the database.
+5. Run `npm run encrypt:phones -- --dry-run`, look at the numbers, then run it without `--dry-run`.
+6. Look at your own profile on the site: your number should be there.
+
+To stop using it, run `npm run encrypt:phones -- --undo`, take the key out of Render, and run the same
+once more for numbers that were stored in between. Numbers that people typed into a description or a
+message are not encrypted.
 
 ## Good to know
 
