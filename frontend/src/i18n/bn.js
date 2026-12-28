@@ -377,6 +377,53 @@ export default {
   'Remove the pin': 'পিন সরান',
   'Where it is': 'কোথায়',
 
+  // Messages
+  'Report sent. Thank you for telling us.': 'অভিযোগ পাঠানো হয়েছে। জানানোর জন্য ধন্যবাদ।',
+  'Report closed': 'অভিযোগ বন্ধ করা হয়েছে',
+  Messages: 'বার্তা',
+  'New messages': 'নতুন বার্তা',
+  'Messages ({unread} unread)': 'বার্তা ({unread}টি না পড়া)',
+  'With the people you have a booking or a request with.':
+    'যাঁদের সঙ্গে আপনার বুকিং বা অনুরোধ আছে, তাঁদের সঙ্গে।',
+  'No messages yet': 'এখনো কোনো বার্তা নেই',
+  'Choose “Messages” on a booking to write to the other side.':
+    'কাউকে লিখতে বুকিংয়ের পাশে “বার্তা” চাপুন।',
+  'You: {text}': 'আপনি: {text}',
+  You: 'আপনি',
+  'Your message': 'আপনার বার্তা',
+  'Write a message': 'বার্তা লিখুন',
+  Send: 'পাঠান',
+  'Report this conversation': 'কথোপকথন নিয়ে অভিযোগ করুন',
+  'What is wrong?': 'কী সমস্যা?',
+  'An administrator will read this and the last messages. The other side is not told.':
+    'একজন অ্যাডমিন এটি ও শেষ বার্তাগুলো পড়বেন। অন্য পক্ষকে জানানো হবে না।',
+  'Send report': 'অভিযোগ পাঠান',
+  'Block {name}?': '{name}-কে ব্লক করবেন?',
+  'You can no longer write to each other, book, or arrange a viewing. A stay that is under way goes on.':
+    'আপনারা আর একে অন্যকে লিখতে, বুক করতে বা বাসা দেখার সময় নিতে পারবেন না। চলমান থাকা চলতে থাকবে।',
+  Block: 'ব্লক করুন',
+  'Block {name}': '{name}-কে ব্লক করুন',
+  'Unblock {name}': '{name}-কে আনব্লক করুন',
+  'Messages with {name}': '{name}-এর সঙ্গে বার্তা',
+  'All messages': 'সব বার্তা',
+  'Show earlier messages': 'আগের বার্তা দেখান',
+  'Nothing here yet. Say hello, and ask what you would like to know.':
+    'এখানে এখনো কিছু নেই। শুভেচ্ছা জানান, আর যা জানতে চান জিজ্ঞেস করুন।',
+  'You blocked {name}. Unblock them to write again.':
+    'আপনি {name}-কে ব্লক করেছেন। আবার লিখতে আনব্লক করুন।',
+  'You can no longer write to each other.': 'আপনারা আর একে অন্যকে লিখতে পারবেন না।',
+  'Never send money before you have seen the home and signed an agreement.':
+    'বাসা না দেখে ও চুক্তি সই না করে কখনো টাকা পাঠাবেন না।',
+  Reports: 'অভিযোগ',
+  'Open reports': 'খোলা অভিযোগ',
+  'No open reports': 'কোনো খোলা অভিযোগ নেই',
+  'Reported on {date}': '{date} তারিখে অভিযোগ',
+  reported: 'অভিযোগ করেছেন যাঁর নামে:',
+  'The last messages': 'শেষ বার্তাগুলো',
+  'Accounts can be switched off under Owners and Tenants.':
+    '“মালিক” ও “ভাড়াটিয়া” অংশ থেকে অ্যাকাউন্ট বন্ধ করা যায়।',
+  'Close this report': 'অভিযোগ বন্ধ করুন',
+
   // Viewings
   'Times added': 'সময় যোগ হয়েছে',
   'Done. The owner has been told.': 'হয়ে গেছে। মালিককে জানানো হয়েছে।',
@@ -789,8 +836,8 @@ export default {
     'আপনার নাম, ইমেইল, ফোন নম্বর, ভূমিকা, আর দিলে একটি ছবি।',
   'Your password, only as a one-way bcrypt hash that cannot be turned back into it.':
     'আপনার পাসওয়ার্ড, শুধু একমুখী bcrypt হ্যাশ হিসেবে, যা থেকে আসল পাসওয়ার্ড ফেরত পাওয়া যায় না।',
-  'What you do here: listings, bookings, messages in requests, reviews, ratings, favourites and saved searches.':
-    'আপনি এখানে যা করেন: বিজ্ঞাপন, বুকিং, অনুরোধের বার্তা, রিভিউ, রেটিং, পছন্দের তালিকা ও রাখা খোঁজ।',
+  'What you do here: listings, bookings, viewings, messages, reviews, ratings, favourites and saved searches.':
+    'আপনি এখানে যা করেন: বিজ্ঞাপন, বুকিং, বাসা দেখা, বার্তা, রিভিউ, রেটিং, পছন্দের তালিকা ও রাখা খোঁজ।',
   'Short-lived technical logs of requests, including the network address, to keep the site safe.':
     'সাইট নিরাপদ রাখতে অল্প সময়ের কারিগরি লগ, যাতে নেটওয়ার্ক ঠিকানাও থাকে।',
   'Who can see it': 'কে দেখতে পায়',
@@ -804,6 +851,8 @@ export default {
     'অ্যাডমিনরা, সদস্যদের সাহায্য করতে ও অপব্যবহার ঠেকাতে।',
   'If you ask for the verified badge, the note you write is read by administrators only.':
     'যাচাইকৃত চিহ্ন চাইলে আপনার লেখা মন্তব্য শুধু অ্যাডমিনরা পড়েন।',
+  'Messages: you and the person you write to. An administrator can read the end of a conversation only after one of you reports it.':
+    'বার্তা: আপনি ও যাঁকে লিখছেন। আপনাদের কেউ অভিযোগ করলে তবেই একজন অ্যাডমিন কথোপকথনের শেষ অংশ পড়তে পারেন।',
   'We do not sell your data, show advertising, or use tracking or analytics services.':
     'আমরা আপনার তথ্য বিক্রি করি না, বিজ্ঞাপন দেখাই না, আর নজরদারি বা বিশ্লেষণের কোনো সেবা ব্যবহার করি না।',
   'In your browser': 'আপনার ব্রাউজারে',

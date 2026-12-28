@@ -149,11 +149,13 @@ which takes a few minutes.
 ### For administrators
 
 - Activity over six months, bookings by status, and what is waiting
+- Read a conversation that someone reported, and no other
 - Check owners who ask for the verified badge
 - Search members, listings and reviews; turn accounts off and on; remove what breaks the rules
 
 ### For everyone
 
+- Messages between the two people of a booking, with a way to block or report someone
 - Notifications about bookings, reviews and leave requests, and the same by email for those who want
   it
 - A link by email to confirm an address, or to replace a forgotten password

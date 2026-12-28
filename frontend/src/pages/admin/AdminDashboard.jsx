@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   CalendarCheck2,
   DoorOpen,
+  Flag,
   Hourglass,
   House,
   SearchX,
@@ -39,6 +40,7 @@ import { Field } from '../../components/ui/Field';
 import { RatingLine, Stars } from '../../components/ui/Stars';
 import { useDebounced } from '../../hooks/useDebounced';
 import { formatDate, formatNumber, formatTaka } from '../../utils/format';
+import { Reports } from './Reports';
 import { Verifications } from './Verifications';
 import { TrendChart } from './TrendChart';
 import { t } from '../../i18n';
@@ -50,6 +52,7 @@ const TABS = [
   { id: 'properties', name: t('Listings') },
   { id: 'reviews', name: t('Reviews') },
   { id: 'verifications', name: t('Owner checks') },
+  { id: 'reports', name: t('Reports') },
 ];
 const STATUS_ORDER = ['pending', 'approved', 'completed', 'cancelled', 'rejected'];
 
@@ -83,6 +86,7 @@ const Overview = () => {
           label={t('Owner checks waiting')}
           value={stats.pendingVerifications}
         />
+        <StatTile icon={Flag} label={t('Open reports')} value={stats.openReports} />
         <StatTile icon={Star} label={t('Reviews and ratings')} value={stats.totalReviews} />
       </div>
       <TrendChart trend={trend} />
@@ -390,6 +394,7 @@ const AdminDashboard = () => {
       {tab === 'properties' && <Listings />}
       {tab === 'reviews' && <Reviews />}
       {tab === 'verifications' && <Verifications />}
+      {tab === 'reports' && <Reports />}
     </div>
   );
 };

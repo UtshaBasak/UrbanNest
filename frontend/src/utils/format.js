@@ -6,6 +6,18 @@ const date = new Intl.DateTimeFormat(getLocale(), {
   year: 'numeric',
 });
 
+// Bangla says morning, noon or evening instead of AM and PM
+const DAY_PART = getLanguage() === 'bn' ? { dayPeriod: 'short' } : {};
+const messageTime = new Intl.DateTimeFormat(getLocale(), {
+  day: 'numeric',
+  month: 'short',
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true,
+  ...DAY_PART,
+});
+export const formatMessageTime = (value) => messageTime.format(new Date(value));
+
 // Viewings happen in Bangladesh, wherever the reader is
 const DHAKA = { timeZone: 'Asia/Dhaka' };
 const visitDay = new Intl.DateTimeFormat(getLocale(), {
@@ -18,8 +30,7 @@ const visitTime = new Intl.DateTimeFormat(getLocale(), {
   hour: 'numeric',
   minute: '2-digit',
   hour12: true,
-  // Bangla says morning, noon or evening instead of AM and PM
-  ...(getLanguage() === 'bn' ? { dayPeriod: 'short' } : {}),
+  ...DAY_PART,
   ...DHAKA,
 });
 export const formatVisitDay = (value) => visitDay.format(new Date(value));

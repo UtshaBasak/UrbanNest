@@ -22,7 +22,7 @@ and "its author" include administrators unless noted.
 | `POST /auth/logout` | everyone | Signs out |
 | `GET /auth/session` | everyone | The signed-in account, or `null` |
 | `GET /auth/me` | member | The signed-in account |
-| `PUT /auth/me` | member | Changes `name`, `phone`, `profileImage`, `language` (`en`, `bn`) or `mutedEmails` (`bookings`, `reviews`, `searches`, `viewings`) |
+| `PUT /auth/me` | member | Changes `name`, `phone`, `profileImage`, `language` (`en`, `bn`) or `mutedEmails` (`bookings`, `messages`, `reviews`, `searches`, `viewings`) |
 | `PUT /auth/password` | member | `currentPassword`, `newPassword`; signs out other devices |
 | `POST /auth/confirmation` | member | Sends the link that confirms the address again |
 | `POST /auth/confirm-email` | everyone | `token` from that link |
@@ -55,7 +55,7 @@ and "its author" include administrators unless noted.
 | `GET /bookings/my` | member | A tenant's own, those for an owner's listings, or all for an admin; `status` |
 | `PUT /bookings/:id/status` | its owner | `status` (`approved` or `rejected`), `rejectionReason` |
 | `PUT /bookings/:id/cancel` | its tenant only | Cancels it |
-| `DELETE /bookings/:id` | either side | Removes a finished booking |
+| `DELETE /bookings/:id` | either side | Takes a finished booking out of your own list; for an administrator, erases it |
 | `POST /leave-requests` | tenant | `bookingId`, `message` |
 | `GET /leave-requests/my` | member | The requests that concern you; `status` |
 | `PUT /leave-requests/:id/decision` | its owner | `decision` (`approve` or `reject`), `condition`, `note` |
@@ -93,10 +93,22 @@ and "its author" include administrators unless noted.
 | `GET /users/me/favourites` | tenant | Saved homes and owners |
 | `POST /users/me/favourites` | tenant | `itemType` (`property` or `owner`), `itemId` |
 | `DELETE /users/me/favourites/:itemType/:itemId` | tenant | Removes one |
-| `GET /notifications/my` | member | Your notifications and the `unread` count; `unreadOnly` |
+| `GET /notifications/my` | member | Your notifications, the `unread` count and `unreadMessages`; `unreadOnly` |
 | `PUT /notifications/:id/read`, `/unread` | member | Marks one |
 | `PUT /notifications/read-all`, `/unread-all` | member | Marks all |
 | `DELETE /notifications/:id` | member | Removes one |
+
+## Messages
+
+Each booking has one conversation, open to its tenant and the owner of the home only.
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /messages` | tenant, owner | Your conversations, the latest first |
+| `GET /messages/:bookingId` | its two people | The newest messages, `limit`; marks them as read |
+| `POST /messages/:bookingId` | its two people | `text` |
+| `PUT`, `DELETE /messages/:bookingId/block` | its two people | Blocks or unblocks the other person |
+| `POST /messages/:bookingId/report` | its two people | `reason`; asks an administrator to look |
 
 ## Viewings
 
@@ -137,6 +149,8 @@ All of these are for administrators. The lists take `search`.
 | `PUT /users/:id/status` | `isActive`: turns an account off or on |
 | `GET /admin/verifications` | Requests to be checked; `status`, those waiting by default |
 | `PUT /admin/verifications/:id` | `decision` (`approve` or `reject`), `note` |
+| `GET /admin/reports` | Open reports with the last 30 messages of each |
+| `PUT /admin/reports/:id/close` | Closes one |
 | `DELETE /admin/users/:id/verification` | Takes the verified badge away |
 | `DELETE /admin/users/:id` | Deletes an account and its data |
 | `DELETE /admin/properties/:id` | Deletes a listing with its bookings and reviews |

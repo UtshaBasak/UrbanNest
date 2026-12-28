@@ -9,6 +9,7 @@ The site was rebuilt and prepared for its first deployment.
 
 ### Added
 
+- Messages for each booking, with unread counts, blocking and reporting
 - Viewing appointments: owners offer times, a tenant takes one, either side can cancel, and both are
   reminded
 - Saved searches, with a notification when a new listing matches
@@ -38,6 +39,7 @@ The site was rebuilt and prepared for its first deployment.
 
 ### Changed
 
+- Removing a finished booking from your history hides it for you only. The other side keeps it.
 - The API serves the built site itself, with a strict content policy
 - Photos kept in the database are sent as addresses that browsers can cache, not inside every response
 - A stay completes by itself after its last day, and the home becomes available again

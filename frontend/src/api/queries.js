@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
@@ -6,6 +7,8 @@ import { t } from '../i18n';
 
 // Every read and write the pages make. The first part of a key names the data, so a change can
 // refresh everything it touches by name.
+
+const MESSAGE_POLL_MS = 15_000;
 
 const useList = (key, path, params, options) =>
   useQuery({
@@ -204,6 +207,49 @@ export const useMarkNotification = () =>
   );
 export const useDeleteNotification = () =>
   useChange((id) => http.delete(`/notifications/${id}`), { refresh: ['notifications'] });
+
+// --- Messages ---
+export const useConversations = (params) => useList(['messages', 'list'], '/messages', params);
+export const useConversation = (bookingId, limit) =>
+  useQuery({
+    queryKey: ['messages', 'one', bookingId, limit],
+    queryFn: () => http.get(`/messages/${bookingId}`, { limit }),
+    placeholderData: (previous) => (previous?.booking._id === bookingId ? previous : undefined),
+    staleTime: 0,
+    refetchInterval: MESSAGE_POLL_MS,
+  });
+/** Opening a conversation reads it, so the counters elsewhere are out of date. */
+export const useRefreshCounters = () => {
+  const client = useQueryClient();
+  return useCallback(() => {
+    client.invalidateQueries({ queryKey: ['notifications'] });
+    client.invalidateQueries({ queryKey: ['messages', 'list'] });
+  }, [client]);
+};
+export const useSendMessage = (bookingId) =>
+  useChange((text) => http.post(`/messages/${bookingId}`, { text }), {
+    refresh: ['messages'],
+    settle: true,
+    ...quiet,
+  });
+export const useBlock = (bookingId) =>
+  useChange(
+    (blocked) =>
+      blocked
+        ? http.put(`/messages/${bookingId}/block`)
+        : http.delete(`/messages/${bookingId}/block`),
+    { refresh: ['messages'] }
+  );
+export const useReportConversation = (bookingId) =>
+  useChange((reason) => http.post(`/messages/${bookingId}/report`, { reason }), {
+    success: t('Report sent. Thank you for telling us.'),
+    ...quiet,
+  });
+export const useCloseReport = () =>
+  useChange((id) => http.put(`/admin/reports/${id}/close`), {
+    refresh: ['admin'],
+    success: t('Report closed'),
+  });
 
 // --- Viewings ---
 export const usePropertyViewings = (id) =>
