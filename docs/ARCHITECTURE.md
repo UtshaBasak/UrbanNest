@@ -26,6 +26,7 @@ built site from the same address.
 | `reviews` | A tenant's review of a home | tenant and home |
 | `userratings` | A rating of a person, as an owner or as a tenant | rater, person and role |
 | `notifications` | What a person should know about | |
+| `viewings` | Times to see a home: open, or taken by a tenant | |
 | `savedsearches` | A tenant's filters. A new listing is checked against each with the query of the search page | |
 | `verificationrequests` | Owners asking to be checked: a note, never a document | one waiting per owner |
 | `accounttokens` | Links sent by email, as hashes, until they are used or too old | hash |
@@ -43,10 +44,18 @@ built site from the same address.
 - The total is the monthly rent for every 30 days, counted by the day and rounded to whole Taka.
 - Dates that overlap an approved stay are refused when asking, and checked again when approving.
   Approvals for one home run one after another, so two cannot pass the check together.
-- `settleBookings` runs at start-up and every ten minutes. It completes stays whose last day has
+- `settleBookings` is one of the regular jobs, which run at start-up and every ten minutes. It completes stays whose last day has
   passed, and switches homes between Available and Booked. Statuses an owner chose, such as Under
   Construction, are left alone.
 - An early leave never makes a stay longer. Ending one that has not begun cancels it.
+
+## Regular jobs
+
+[`utils/jobs.js`](../backend/utils/jobs.js) runs what time changes by itself. Two servers may share one
+database, and a free host sleeps, so every job can run twice, late, or at the same time as another:
+
+- A reminder is claimed in the database in one step before it is sent, so only one server sends it.
+- A reminder for something that has already begun is not sent.
 
 ## Photos
 

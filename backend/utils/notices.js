@@ -39,6 +39,22 @@ const NOTICES = {
   ],
   review_received: ['New review', '{name} gave {home} {rating} out of 5.', 'reviews'],
   rating_received: ['New rating', '{name} rated you {rating} out of 5.', 'reviews'],
+  viewing_booked: [
+    'Someone wants to see your home',
+    '{name} will come to see {home} on {time}.',
+    'viewings',
+  ],
+  viewing_cancelled_by_owner: [
+    'Viewing cancelled',
+    'The owner cancelled your visit to {home} on {time}.',
+    'viewings',
+  ],
+  viewing_cancelled_by_tenant: [
+    'Viewing cancelled',
+    '{name} is not coming to see {home} on {time}. The time is open again.',
+    'viewings',
+  ],
+  viewing_reminder: ['A viewing soon', '{home}, {location}: {time}.', 'viewings'],
   home_found: [
     'A new home for you',
     '{home}, ৳{price} a month, matches your search “{search}”.',
@@ -67,7 +83,7 @@ const NOTICES = {
   ],
 };
 
-export const EMAIL_GROUPS = ['bookings', 'reviews', 'searches'];
+export const EMAIL_GROUPS = ['bookings', 'reviews', 'searches', 'viewings'];
 export const groupOf = (type) => NOTICES[type]?.[2];
 
 export const NOTICE_TEXTS = Object.values(NOTICES).flatMap(([title, message]) => [title, message]);

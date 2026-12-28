@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect } from 'react';
 import {
   ArrowRight,
+  CalendarClock,
   Check,
   Mail,
   MapPin,
@@ -26,6 +27,7 @@ import { PropertyFacts, PropertyGrid } from '../components/PropertyCard';
 import { ReviewItem } from '../components/ReviewItem';
 import { Seo } from '../components/Seo';
 import { Avatar, ErrorState, Spinner, StatusBadge, VerifiedBadge } from '../components/ui';
+import { ViewingPanel } from '../components/ViewingPanel';
 import { useConfirm } from '../components/ui/ConfirmProvider';
 import { RatingLine } from '../components/ui/Stars';
 import { useAuth } from '../context/AuthContext';
@@ -101,7 +103,10 @@ const ManagePanel = ({ property }) => {
           </Link>
         </p>
       )}
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <Link to={`/viewings?home=${property._id}`} className="btn btn-outline mt-4 w-full">
+        <CalendarClock className="size-4" aria-hidden="true" /> {t('Offer viewing times')}
+      </Link>
+      <div className="mt-3 grid grid-cols-2 gap-3">
         <Link to={`/properties/${property._id}/edit`} className="btn btn-primary">
           <Pencil className="size-4" aria-hidden="true" /> {t('Edit')}
         </Link>
@@ -310,6 +315,7 @@ const PropertyDetails = () => {
         </div>
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           {manages ? <ManagePanel property={property} /> : <BookingPanel property={property} />}
+          {!manages && <ViewingPanel property={property} />}
           {owner && <OwnerPanel owner={owner} />}
         </aside>
       </div>

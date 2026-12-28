@@ -26,6 +26,7 @@ const accountLinks = (user) => [
         ['/saved-searches', t('Saved searches')],
       ]
     : []),
+  ...(user.role === 'admin' ? [] : [['/viewings', t('Viewings')]]),
   ['/leave-requests', t('Leave requests')],
   ['/profile-status', t('My profile')],
   ['/profile-settings', t('Settings')],

@@ -18,6 +18,17 @@ const formats = Object.fromEntries(
         year: 'numeric',
         ...DHAKA,
       }),
+      dateTime: new Intl.DateTimeFormat(dates, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'short',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+        // Bangla says morning, noon or evening instead of AM and PM
+        ...(language === 'bn' ? { dayPeriod: 'short' } : {}),
+        ...DHAKA,
+      }),
       number: new Intl.NumberFormat(numbers),
     },
   ])
@@ -31,6 +42,8 @@ export const formatNumber = (value, language = 'en') => formats[language].number
 
 const show = (value, language) => {
   if (value instanceof Date) return formatDate(value, language);
+  // A moment rather than a day
+  if (value?.moment) return formats[language].dateTime.format(new Date(value.moment));
   if (typeof value === 'number') return formatNumber(value, language);
   // A word of ours inside a sentence, such as the name of a thing that was not found
   if (value?.text) return translate(language, value.text);

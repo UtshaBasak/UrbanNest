@@ -6,6 +6,25 @@ const date = new Intl.DateTimeFormat(getLocale(), {
   year: 'numeric',
 });
 
+// Viewings happen in Bangladesh, wherever the reader is
+const DHAKA = { timeZone: 'Asia/Dhaka' };
+const visitDay = new Intl.DateTimeFormat(getLocale(), {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'short',
+  ...DHAKA,
+});
+const visitTime = new Intl.DateTimeFormat(getLocale(), {
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true,
+  // Bangla says morning, noon or evening instead of AM and PM
+  ...(getLanguage() === 'bn' ? { dayPeriod: 'short' } : {}),
+  ...DHAKA,
+});
+export const formatVisitDay = (value) => visitDay.format(new Date(value));
+export const formatVisitTime = (value) => visitTime.format(new Date(value));
+
 export const formatDate = (value) => (value ? date.format(new Date(value)) : '');
 export const formatPeriod = ({ startDate, endDate }) =>
   `${formatDate(startDate)} – ${formatDate(endDate)}`;

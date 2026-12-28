@@ -9,6 +9,8 @@ The site was rebuilt and prepared for its first deployment.
 
 ### Added
 
+- Viewing appointments: owners offer times, a tenant takes one, either side can cancel, and both are
+  reminded
 - Saved searches, with a notification when a new listing matches
 - Map search: a map next to the list, a search in the area it shows, and a pin that owners place when
   they list a home

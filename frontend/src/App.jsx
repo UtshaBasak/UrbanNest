@@ -31,6 +31,7 @@ const Settings = lazy(() => import('./pages/account/Settings'));
 const Dashboard = lazy(() => import('./pages/account/Dashboard'));
 const Favourites = lazy(() => import('./pages/account/Favourites'));
 const SavedSearches = lazy(() => import('./pages/account/SavedSearches'));
+const Viewings = lazy(() => import('./pages/account/Viewings'));
 const Notifications = lazy(() => import('./pages/account/Notifications'));
 const LeaveRequests = lazy(() => import('./pages/account/LeaveRequests'));
 const LeaveRequestNew = lazy(() => import('./pages/account/LeaveRequestNew'));
@@ -108,6 +109,7 @@ const App = () => {
               <Route path="/profile-settings" element={only(<Settings />)} />
               <Route path="/favourites" element={only(<Favourites />, 'tenant')} />
               <Route path="/saved-searches" element={only(<SavedSearches />, 'tenant')} />
+              <Route path="/viewings" element={only(<Viewings />, 'tenant', 'owner')} />
               <Route path="/notifications" element={only(<Notifications />)} />
               <Route path="/leave-requests" element={only(<LeaveRequests />)} />
               <Route path="/leave-requests/new" element={only(<LeaveRequestNew />, 'tenant')} />

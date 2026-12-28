@@ -84,6 +84,26 @@ export default {
   '{home}, ৳{price} a month, matches your search “{search}”.':
     '{home}, মাসে ৳{price}, আপনার “{search}” খোঁজের সঙ্গে মেলে।',
 
+  // Viewings
+  Viewing: 'বাসা দেখার সময়',
+  'Choose times in the next three months': 'আগামী তিন মাসের মধ্যে সময় বেছে নিন',
+  'You can offer up to {count} times at once': 'একসঙ্গে সর্বোচ্চ {count}টি সময় দেওয়া যায়',
+  'You already offer these times': 'এই সময়গুলো আগেই দিয়েছেন',
+  'Choose 1 to 20 times': '১ থেকে ২০টি সময় বেছে নিন',
+  'You already have a time to see this home': 'এই বাসা দেখার একটি সময় আপনার আগেই নেওয়া আছে',
+  'This time has just been taken. Please choose another.':
+    'সময়টি এইমাত্র অন্য কেউ নিয়েছেন। আরেকটি বেছে নিন।',
+  'This viewing can no longer be cancelled': 'এটি আর বাতিল করা যায় না',
+  'Someone wants to see your home': 'একজন আপনার বাসা দেখতে চান',
+  '{name} will come to see {home} on {time}.': '{name} {time} {home} দেখতে আসবেন।',
+  'Viewing cancelled': 'বাসা দেখা বাতিল',
+  'The owner cancelled your visit to {home} on {time}.':
+    'মালিক {home} দেখার সময় বাতিল করেছেন: {time}।',
+  '{name} is not coming to see {home} on {time}. The time is open again.':
+    '{name} {home} দেখতে আসছেন না: {time}। সময়টি আবার খালি।',
+  'A viewing soon': 'সামনে বাসা দেখার সময়',
+  '{home}, {location}: {time}.': '{home}, {location}: {time}।',
+
   // Emails
   'Confirm your email address': 'আপনার ইমেইল ঠিকানা নিশ্চিত করুন',
   'Open the link below to confirm that this address is yours. It works for two days.':

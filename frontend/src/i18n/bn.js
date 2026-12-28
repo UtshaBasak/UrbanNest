@@ -377,6 +377,43 @@ export default {
   'Remove the pin': 'পিন সরান',
   'Where it is': 'কোথায়',
 
+  // Viewings
+  'Times added': 'সময় যোগ হয়েছে',
+  'Done. The owner has been told.': 'হয়ে গেছে। মালিককে জানানো হয়েছে।',
+  'Viewings and their reminders': 'বাসা দেখার সময় ও মনে করিয়ে দেওয়া',
+  Viewings: 'বাসা দেখা',
+  'This page is for members': 'এই পাতা সদস্যদের জন্য',
+  'Offer viewing times': 'বাসা দেখার সময় দিন',
+  'See it first': 'আগে দেখে নিন',
+  'You are coming on {day} at {time}.': 'আপনি আসছেন {day}, {time}।',
+  'Your viewings': 'আপনার বাসা দেখা',
+  'Choose a time to visit. Times are in Bangladesh time.':
+    'দেখতে আসার সময় বেছে নিন। সব সময় বাংলাদেশের।',
+  'See {day} at {time}?': '{day}, {time}-এ দেখতে আসবেন?',
+  'Something the owner should know (optional)': 'মালিককে কিছু জানাতে চান? (ঐচ্ছিক)',
+  'Take this time': 'এই সময় নিন',
+  'Cancel this viewing?': 'দেখতে আসা বাতিল করবেন?',
+  'The other side is told straight away.': 'অন্য পক্ষকে সঙ্গে সঙ্গে জানানো হবে।',
+  'Cancel viewing': 'বাতিল করুন',
+  'Your visits to homes, and when they are.': 'কোন বাসা কবে দেখতে যাবেন।',
+  'Offer times, and tenants choose one. Both of you are reminded the day before.':
+    'সময় দিন, ভাড়াটিয়া একটি বেছে নেবেন। আগের দিন দুজনকেই মনে করিয়ে দেওয়া হবে।',
+  'Coming up': 'সামনে',
+  'Earlier visits': 'আগের দেখা',
+  'Nothing planned': 'কিছু ঠিক করা নেই',
+  'Homes with viewing times show them on their page.':
+    'যে বাসায় দেখার সময় দেওয়া আছে, তার পাতাতেই তা দেখা যায়।',
+  'Times you offer appear here.': 'আপনার দেওয়া সময় এখানে দেখা যাবে।',
+  'Nobody yet': 'এখনো কেউ নেননি',
+  Day: 'দিন',
+  'First time': 'প্রথম সময়',
+  'Number of visits': 'কতজনকে দেখাবেন',
+  'Half an hour each': 'প্রতিটি আধা ঘণ্টা',
+  'Offer {count} times': '{count}টি সময় দিন',
+  'Offer this time': 'এই সময় দিন',
+  'Add a listing first, then offer times to see it.': 'আগে একটি বিজ্ঞাপন দিন, তারপর দেখার সময় দিন।',
+  'Remove this time': 'এই সময় সরান',
+
   // Saved searches
   'Search saved. We tell you when a new home matches.':
     'খোঁজটি রাখা হয়েছে। নতুন কোনো বাসা মিললে জানাব।',

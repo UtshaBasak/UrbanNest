@@ -17,6 +17,7 @@ import { removeUnusedImages } from '../utils/photoStorage.js';
 import { buildFilter } from '../utils/propertyFilter.js';
 import { withPropertyRatings } from '../utils/ratings.js';
 import { buildPagination, parsePagination } from '../utils/request.js';
+import { closeViewings } from '../utils/viewings.js';
 import { notifyMatches } from '../utils/savedSearches.js';
 
 // What an owner may set. The server controls the rest: owner, propertyId, isActive and dates.
@@ -265,6 +266,7 @@ export const deleteProperty = async (req, res) => {
     { property: id, status: 'pending' },
     { $set: { status: 'rejected', rejectionReason: 'The listing was removed by the owner' } }
   );
+  await closeViewings([id]);
   res.json({ message: 'Listing removed' });
 };
 

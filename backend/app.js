@@ -26,6 +26,7 @@ import savedSearchRoutes from './routes/savedSearchRoutes.js';
 import { discoveryRouter, statsRouter } from './routes/siteRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import verificationRoutes from './routes/verificationRoutes.js';
+import viewingRoutes from './routes/viewingRoutes.js';
 import { HttpError, toHttpError } from './utils/httpError.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -200,6 +201,7 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
   app.use('/api/ratings', ratingRoutes);
   app.use('/api/leave-requests', leaveRequestRoutes);
   app.use('/api/saved-searches', savedSearchRoutes);
+  app.use('/api/viewings', viewingRoutes);
   app.use('/api/verification', verificationRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/stats', statsRouter);

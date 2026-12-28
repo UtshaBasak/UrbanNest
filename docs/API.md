@@ -22,7 +22,7 @@ and "its author" include administrators unless noted.
 | `POST /auth/logout` | everyone | Signs out |
 | `GET /auth/session` | everyone | The signed-in account, or `null` |
 | `GET /auth/me` | member | The signed-in account |
-| `PUT /auth/me` | member | Changes `name`, `phone`, `profileImage`, `language` (`en`, `bn`) or `mutedEmails` (`bookings`, `reviews`, `searches`) |
+| `PUT /auth/me` | member | Changes `name`, `phone`, `profileImage`, `language` (`en`, `bn`) or `mutedEmails` (`bookings`, `reviews`, `searches`, `viewings`) |
 | `PUT /auth/password` | member | `currentPassword`, `newPassword`; signs out other devices |
 | `POST /auth/confirmation` | member | Sends the link that confirms the address again |
 | `POST /auth/confirm-email` | everyone | `token` from that link |
@@ -97,6 +97,16 @@ and "its author" include administrators unless noted.
 | `PUT /notifications/:id/read`, `/unread` | member | Marks one |
 | `PUT /notifications/read-all`, `/unread-all` | member | Marks all |
 | `DELETE /notifications/:id` | member | Removes one |
+
+## Viewings
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /viewings/property/:id` | everyone | The open times of a home, and yours if you took one |
+| `GET /viewings/my` | tenant, owner | Your visits, or the times you offer; `upcoming` and `past` |
+| `POST /viewings` | owner | `property`, `times` (1 to 20) |
+| `PUT /viewings/:id/book` | tenant | Takes an open time; `note` |
+| `PUT /viewings/:id/cancel` | either side | Cancels it. After a tenant cancels, the time is open again |
 
 ## Saved searches
 

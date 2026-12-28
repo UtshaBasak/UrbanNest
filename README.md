@@ -129,6 +129,7 @@ which takes a few minutes.
   the address, so it can be shared.
 - Save a search, and hear about a new home that matches it
 - Look at a map next to the list, and search the part of it on your screen
+- Choose one of the times an owner offers to show a home, with a reminder the day before
 - See the total for your dates before you ask, and which dates are already taken
 - Compare two homes side by side, save homes and owners, and find what you saw recently
 - Follow each request, cancel it, or ask to leave early
@@ -138,6 +139,7 @@ which takes a few minutes.
 
 - List a place with up to ten photos, amenities and a pin on the map. Photos are made smaller in the
   browser before they are sent.
+- Offer times to see a home, and let tenants choose one
 - Approve or decline requests, with a reason. Two approved stays can never overlap.
 - Decide when an early leave takes effect: at once, at the end of this month or the next, or on the
   agreed date
