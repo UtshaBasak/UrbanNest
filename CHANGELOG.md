@@ -22,6 +22,7 @@ The site was rebuilt and prepared for its first deployment.
 - `sitemap.xml`, `robots.txt` and `security.txt`
 - Dockerfile, Compose file and Render Blueprint
 - Tests for the API and the site, ESLint, Prettier, and CI that runs them
+- OpenSSF Scorecard, a weekly public score of how safely the repository is maintained
 - Community files, issue and discussion forms, wiki and project board
 
 ### Changed
