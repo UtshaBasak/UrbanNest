@@ -28,7 +28,7 @@ describe('insights', () => {
       replies: { 'GET /admin/stats': { stats: {} }, 'GET /admin/insights': insights },
     });
     expect(await screen.findByRole('link', { name: 'Lakeside flat' })).toBeInTheDocument();
-    expect(screen.getByText('6 times, 2 found')).toBeInTheDocument();
+    expect(screen.getByText('6×, 2 found')).toBeInTheDocument();
     expect(screen.getByText('3 in the period before')).toBeInTheDocument();
     expect(screen.getByText('Every search found something.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: '7 days' }));
