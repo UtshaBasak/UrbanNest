@@ -1,3 +1,4 @@
+import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mailer } from '../config/mailer.js';
 import AccountSafety from '../models/AccountSafety.js';
@@ -9,6 +10,7 @@ import { describeBrowser } from '../utils/signInSafety.js';
 import { countTry } from '../utils/wrongPasswords.js';
 import {
   PASSWORD,
+  app,
   createBooking,
   createProperty,
   createUser,
@@ -208,6 +210,60 @@ describe('signing in with a code', () => {
   });
 });
 
+describe('what one account can cause', () => {
+  it('is six codes an hour, even when each is used', async () => {
+    const member = await signedIn('tenant', confirmed);
+    await member.put('/api/auth/two-step', { on: true, password: PASSWORD }).expect(200);
+    await member.put('/api/auth/two-step', { on: true, password: PASSWORD }).expect(200);
+    expect(await newsOf(member.user, 'two_step_on')).toBe(1);
+    const browser = await visitor();
+    for (let i = 0; i < 6; i += 1) {
+      await logIn(browser, member.user).expect(200);
+      await browser.post('/api/auth/login/code', { code: lastCode() }).expect(200);
+    }
+    await logIn(browser, member.user).expect(429);
+    await AccountSafety.updateOne({}, { 'codes.since': new Date(Date.now() - 61 * 60_000) });
+    await logIn(browser, member.user).expect(200);
+  });
+
+  it('is a new code at once when the last one is used up', async () => {
+    const member = await signedIn('tenant', confirmed);
+    await member.put('/api/auth/two-step', { on: true, password: PASSWORD }).expect(200);
+    const browser = await visitor();
+    await logIn(browser, member.user).expect(200);
+    const first = lastCode();
+    for (let i = 0; i < 5; i += 1) {
+      await browser.post('/api/auth/login/code', { code: other(first) }).expect(400);
+    }
+    await logIn(browser, member.user).expect(200);
+    await browser.post('/api/auth/login/code', { code: lastCode() }).expect(200);
+  });
+
+  it('is three alerts an hour about new browsers', async () => {
+    const user = await createUser('tenant', confirmed);
+    for (let i = 0; i < 6; i += 1) await logIn(await visitor(), user).expect(200);
+    expect(await newsOf(user, 'new_browser')).toBe(3);
+  });
+});
+
+describe('the note between the two steps', () => {
+  it('is no sign-in, and ends with a new password', async () => {
+    const member = await signedIn('tenant', confirmed);
+    await member.put('/api/auth/two-step', { on: true, password: PASSWORD }).expect(200);
+    const browser = await visitor();
+    const { headers } = await logIn(browser, member.user).expect(200);
+    const note = /secondStep=([^;]+)/.exec(headers['set-cookie'].join())[1];
+    const { body } = await request(app).get('/api/auth/session').set('Cookie', `token=${note}`);
+    expect(body.data.user).toBeNull();
+    const code = lastCode();
+    await User.updateOne(
+      { _id: member.user._id },
+      { passwordChangedAt: new Date(Date.now() + 5000) }
+    );
+    await browser.post('/api/auth/login/code', { code }).expect(400);
+  });
+});
+
 describe('leaked passwords', () => {
   const leaks = (answer) => {
     vi.stubEnv('PASSWORD_BREACH_CHECK', 'on');
@@ -264,6 +320,20 @@ describe('other devices', () => {
     const newPassword = makePassword();
     await member.put('/api/auth/password', { currentPassword: PASSWORD, newPassword }).expect(200);
     expect(await newsOf(member.user, 'password_changed')).toBe(1);
+  });
+});
+
+describe('after signing out the others', () => {
+  it('the next sign-in from elsewhere is news, also for a member from before browsers were known', async () => {
+    const member = await signedIn('tenant', confirmed);
+    const thief = await visitor();
+    await logIn(thief, member.user).expect(200);
+    await Promise.all([AccountSafety.deleteMany({}), Notification.deleteMany({})]);
+    await member.post('/api/auth/sign-out-others').expect(200);
+    await logIn(member, member.user).expect(200);
+    expect(await newsOf(member.user, 'new_browser')).toBe(0);
+    await logIn(thief, member.user).expect(200);
+    expect(await newsOf(member.user, 'new_browser')).toBe(1);
   });
 });
 

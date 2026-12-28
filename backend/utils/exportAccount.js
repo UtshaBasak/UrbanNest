@@ -1,5 +1,6 @@
 import Agreement from '../models/Agreement.js';
 import Booking from '../models/Booking.js';
+import ContentReport from '../models/ContentReport.js';
 import Conversation from '../models/Conversation.js';
 import LeaveRequest from '../models/LeaveRequest.js';
 import Message from '../models/Message.js';
@@ -12,6 +13,7 @@ import User from '../models/User.js';
 import UserRating from '../models/UserRating.js';
 import VerificationRequest from '../models/VerificationRequest.js';
 import Viewing from '../models/Viewing.js';
+import Watch from '../models/Watch.js';
 import { PROPERTY_SELECT, presentProperty } from './images.js';
 import { siteUrl } from '../config/env.js';
 
@@ -75,9 +77,21 @@ export const exportAccount = async (id) => {
       'text createdAt'
     ),
     reviewsYouWrote: await list(Review.find({ tenant: id }), 'rating comment reply createdAt'),
+    answersYouWrote: await list(
+      Review.find({
+        property: { $in: listings.map(({ _id }) => _id) },
+        'reply.text': { $ne: null },
+      }),
+      'reply'
+    ),
     ratingsYouGave: await list(UserRating.find({ rater: id }), 'context rating comment createdAt'),
     ratingsYouGot: await list(UserRating.find({ ratee: id }), 'context rating comment createdAt'),
     savedSearches: await list(SavedSearch.find({ user: id }), 'name params paused createdAt'),
+    placesYouWaitFor: await list(Watch.find({ user: id }), 'property createdAt'),
+    reportsYouSent: await list(
+      ContentReport.find({ reporter: id }),
+      'kind reason status createdAt'
+    ),
     ownerChecks: await list(VerificationRequest.find({ owner: id }), 'note status createdAt'),
     notifications: await list(
       Notification.find({ user: id }).sort({ createdAt: -1 }),

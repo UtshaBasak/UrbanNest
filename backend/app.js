@@ -211,8 +211,6 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
     [
       '/api/auth/login',
       '/api/auth/register',
-      '/api/auth/password',
-      '/api/auth/two-step',
       '/api/auth/reset-password',
       '/api/auth/confirm-email',
     ],
@@ -230,6 +228,8 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
     [
       '/api/auth/forgot-password',
       '/api/auth/confirmation',
+      '/api/auth/password',
+      '/api/auth/two-step',
       '/api/auth/login/code/again',
       '/api/auth/me/export',
     ],

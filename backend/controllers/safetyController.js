@@ -6,7 +6,7 @@ import User from '../models/User.js';
 import { exportAccount } from '../utils/exportAccount.js';
 import { badRequest } from '../utils/httpError.js';
 import { notify } from '../utils/notify.js';
-import { knownBrowser } from '../utils/signInSafety.js';
+import { rememberOnlyThisBrowser } from '../utils/signInSafety.js';
 
 // GET /api/auth/safety
 export const getSafety = async (req, res) => {
@@ -32,13 +32,19 @@ export const setTwoStep = async (req, res) => {
   if (on && !(isMailOn() && req.user.emailConfirmedAt)) {
     throw badRequest('Confirm your email address first');
   }
-  await AccountSafety.updateOne({ user: user._id }, { $set: { twoStep: on } }, { upsert: true });
+  const before = await AccountSafety.findOneAndUpdate(
+    { user: user._id },
+    { $set: { twoStep: on } },
+    { upsert: true, returnDocument: 'before' }
+  ).lean();
   if (!on) await SignInCode.deleteOne({ user: user._id });
-  await notify({
-    user: user._id,
-    type: on ? 'two_step_on' : 'two_step_off',
-    link: '/profile-settings',
-  });
+  if (Boolean(before?.twoStep) !== on) {
+    await notify({
+      user: user._id,
+      type: on ? 'two_step_on' : 'two_step_off',
+      link: '/profile-settings',
+    });
+  }
   res.json({ message: 'Saved', data: { twoStep: on } });
 };
 
@@ -51,11 +57,8 @@ export const signOutOthers = async (req, res) => {
     // The address of a stored photo holds the date of the last change
     { timestamps: false }
   );
-  const current = await knownBrowser(req, _id);
-  await AccountSafety.updateOne(
-    { user: _id },
-    { $pull: { browsers: current ? { hash: { $ne: current } } : {} } }
-  );
+  await SignInCode.deleteOne({ user: _id });
+  await rememberOnlyThisBrowser(req, res, _id);
   signIn(res, _id);
   res.json({ message: 'Every other device has been signed out' });
 };

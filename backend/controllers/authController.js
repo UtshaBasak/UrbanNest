@@ -18,6 +18,7 @@ import {
   knownBrowser,
   passFirstStep,
   passSecondStep,
+  rememberOnlyThisBrowser,
   sendCodeAgain,
 } from '../utils/signInSafety.js';
 import { countTry, forgetTries } from '../utils/wrongPasswords.js';
@@ -163,6 +164,7 @@ export const changePassword = async (req, res) => {
   await user.save();
   // Every earlier sign-in stops working; this browser gets a new one
   signIn(res, user._id);
+  await rememberOnlyThisBrowser(req, res, user._id);
   await announceNewPassword(user._id);
   res.json({ message: 'Password changed. Other devices have been signed out.' });
 };
@@ -248,6 +250,6 @@ export const resetPassword = async (req, res) => {
   await forgetTries(user.email);
   await announceNewPassword(user._id);
   // The link came to the same inbox as a code would, so none is asked for
-  await completeSignIn(req, res, user._id);
+  await completeSignIn(req, res, user._id, { alone: true });
   res.json({ message: 'Password changed', data: { user: await loadAccount(user._id) } });
 };

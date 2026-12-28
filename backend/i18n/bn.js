@@ -370,6 +370,8 @@ export default {
   'This password was found in a leak on another site. Choose a different one.':
     'এই পাসওয়ার্ড অন্য একটি সাইট থেকে ফাঁস হয়েছে। অন্য একটি দিন।',
   'We sent you a code': 'আপনাকে একটি কোড পাঠিয়েছি',
+  'We sent you many codes. Please try again in an hour.':
+    'আপনাকে অনেক কোড পাঠানো হয়েছে। এক ঘণ্টা পরে আবার চেষ্টা করুন।',
   'We could not send the code. Please try again in a moment.':
     'কোড পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।',
   'This took too long. Please sign in again.': 'বেশি সময় লেগে গেছে। আবার সাইন ইন করুন।',

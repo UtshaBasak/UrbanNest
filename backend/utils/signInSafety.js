@@ -19,11 +19,29 @@ const MOST_BROWSERS = 10;
 const CODE_MS = 10 * 60 * 1000;
 const RESEND_MS = 60 * 1000;
 const MOST_TRIES = 5;
+const HOUR_MS = 60 * 60 * 1000;
+const MOST_CODES_AN_HOUR = 6;
+const MOST_ALERTS_AN_HOUR = 3;
 const SECOND_STEP = {
   cookie: 'secondStep',
   audience: 'second-step',
   seconds: CODE_MS / 1000,
   path: '/api/auth',
+};
+
+// Counts one more email of this kind. Returns whether the account may still have it this hour.
+const mayEmail = async (user, kind, most) => {
+  const now = new Date();
+  await AccountSafety.updateOne({ user }, {}, { upsert: true });
+  await AccountSafety.updateOne(
+    { user, [`${kind}.since`]: { $not: { $gt: new Date(now - HOUR_MS) } } },
+    { $set: { [kind]: { since: now, count: 0 } } }
+  );
+  const { modifiedCount } = await AccountSafety.updateOne(
+    { user, [`${kind}.count`]: { $lt: most } },
+    { $inc: { [`${kind}.count`]: 1 } }
+  );
+  return modifiedCount === 1;
 };
 
 const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
@@ -58,6 +76,28 @@ const firstMatch = (list, text) => list.find(([, pattern]) => pattern.test(text)
 export const describeBrowser = (agent = '') =>
   [firstMatch(NAMES, agent), firstMatch(SYSTEMS, agent)].filter(Boolean).join(', ') || '?';
 
+const giveBrowserCookie = (res) => {
+  const secret = crypto.randomBytes(32).toString('base64url');
+  res.cookie(BROWSER_COOKIE, secret, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/api/auth',
+    maxAge: YEAR_MS,
+  });
+  return sha256(secret);
+};
+
+/** Forget every browser but this one, so that the next sign-in from any other is news again. */
+export const rememberOnlyThisBrowser = async (req, res, user) => {
+  const hash = (await knownBrowser(req, user)) || giveBrowserCookie(res);
+  await AccountSafety.updateOne(
+    { user },
+    { $set: { browsers: [{ hash, seenAt: new Date() }] } },
+    { upsert: true }
+  );
+};
+
 /**
  * Remember the browser, and tell the person when it is one they did not use before. An account
  * without any known browser says nothing: that is a new member, or one from before this existed.
@@ -71,13 +111,13 @@ const noteBrowser = async (req, res, user) => {
     );
     return;
   }
-  const secret = crypto.randomBytes(32).toString('base64url');
+  const hash = giveBrowserCookie(res);
   const before = await AccountSafety.findOneAndUpdate(
     { user },
     {
       $push: {
         browsers: {
-          $each: [{ hash: sha256(secret), seenAt: new Date() }],
+          $each: [{ hash, seenAt: new Date() }],
           $sort: { seenAt: -1 },
           $slice: MOST_BROWSERS,
         },
@@ -85,14 +125,7 @@ const noteBrowser = async (req, res, user) => {
     },
     { upsert: true, returnDocument: 'before' }
   ).lean();
-  res.cookie(BROWSER_COOKIE, secret, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/api/auth',
-    maxAge: YEAR_MS,
-  });
-  if (before?.browsers?.length) {
+  if (before?.browsers?.length && (await mayEmail(user, 'alerts', MOST_ALERTS_AN_HOUR))) {
     await notify({
       user,
       type: 'new_browser',
@@ -102,11 +135,14 @@ const noteBrowser = async (req, res, user) => {
   }
 };
 
-/** Sign someone in, once everything asked of them was right. */
-export const completeSignIn = async (req, res, user) => {
+/**
+ * Sign someone in, once everything asked of them was right. `alone` after a new password, when no
+ * other browser is trusted any more.
+ */
+export const completeSignIn = async (req, res, user, { alone = false } = {}) => {
   await applyAdminAccess(user);
   signIn(res, user);
-  await noteBrowser(req, res, user);
+  await (alone ? rememberOnlyThisBrowser : noteBrowser)(req, res, user);
 };
 
 // The code belongs to one person, so the same digits have another hash for everyone else
@@ -116,8 +152,12 @@ const codeHash = (user, code) =>
 const sendCode = async (user) => {
   if (!isMailOn()) throw new HttpError(503, 'This site cannot send email right now');
   const now = Date.now();
-  const latest = await SignInCode.findOne({ user }).select('sentAt').lean();
-  if (latest && now - latest.sentAt < RESEND_MS) return;
+  const latest = await SignInCode.findOne({ user }).select('sentAt tries').lean();
+  // The one just sent still works
+  if (latest && now - latest.sentAt < RESEND_MS && latest.tries < MOST_TRIES) return;
+  if (!(await mayEmail(user, 'codes', MOST_CODES_AN_HOUR))) {
+    throw new HttpError(429, 'We sent you many codes. Please try again in an hour.');
+  }
   const code = String(crypto.randomInt(1_000_000)).padStart(6, '0');
   await SignInCode.updateOne(
     { user },
@@ -169,8 +209,15 @@ export const passFirstStep = async (req, res, user) => {
 
 const personInSecondStep = async (req) => {
   const note = readNote(req, SECOND_STEP);
-  const user = note && (await User.exists({ _id: note.user, isActive: true }));
-  if (!user) throw badRequest('This took too long. Please sign in again.');
+  const user =
+    note &&
+    (await User.findOne({ _id: note.user, isActive: true })
+      .select('passwordChangedAt signedOutAt')
+      .lean());
+  // A new password in the meantime ends this too
+  const validFrom = Math.max(user?.passwordChangedAt || 0, user?.signedOutAt || 0);
+  if (!user || note.iat * 1000 < validFrom - 1000)
+    throw badRequest('This took too long. Please sign in again.');
   return user._id;
 };
 
