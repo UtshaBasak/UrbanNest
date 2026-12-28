@@ -65,4 +65,4 @@ const createAdminUser = async () => {
   }
 };
 
-createAdminUser();
+await createAdminUser();
