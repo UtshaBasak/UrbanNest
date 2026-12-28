@@ -5,6 +5,11 @@ import { afterEach, beforeEach, vi } from 'vitest';
 // Pages are loaded on demand, and the first import of one can be slow
 configure({ asyncUtilTimeout: 5000 });
 
+// No test opens a real connection. test/live.test.jsx plays the server with this.
+vi.mock('socket.io-client', () => ({
+  io: vi.fn(() => ({ on: vi.fn(), connect: vi.fn(), disconnect: vi.fn() })),
+}));
+
 // jsdom has no layout, so these exist but do nothing useful
 window.scrollTo = () => {};
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });

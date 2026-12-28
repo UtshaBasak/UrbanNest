@@ -91,7 +91,7 @@ const Conversation = () => {
       </div>
     );
   }
-  const { booking, other, messages, hasMore, blockedByMe, canWrite } = data;
+  const { booking, other, messages, hasMore, seen, blockedByMe, canWrite } = data;
   const name = other?.name || t('Former member');
   const onBlock = async () => {
     const agreed =
@@ -191,6 +191,9 @@ const Conversation = () => {
               </div>
             );
           })}
+          {seen && messages.at(-1)?.sender === user.id && (
+            <p className="text-right text-xs text-ink-muted">{t('Seen')}</p>
+          )}
         </div>
         {canWrite ? (
           <Writer bookingId={bookingId} />

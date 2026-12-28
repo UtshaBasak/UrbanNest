@@ -2,13 +2,16 @@ import { useCallback } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
+import { useIsLive } from '../hooks/useLive';
 import { http } from './client';
 import { t } from '../i18n';
 
 // Every read and write the pages make. The first part of a key names the data, so a change can
 // refresh everything it touches by name.
 
+// How often a page asks for news. Seldom while the server tells it by itself, see hooks/useLive.js.
 const MESSAGE_POLL_MS = 15_000;
+const LIVE_POLL_MS = 5 * 60_000;
 
 const useList = (key, path, params, options) =>
   useQuery({
@@ -221,9 +224,10 @@ export const useToggleFavourite = () =>
 const NOTIFICATION_POLL_MS = 60_000;
 export const useNotifications = (params) => {
   const { user } = useAuth();
+  const isLive = useIsLive();
   return useList(['notifications'], '/notifications/my', params, {
     enabled: Boolean(user),
-    refetchInterval: NOTIFICATION_POLL_MS,
+    refetchInterval: isLive ? LIVE_POLL_MS : NOTIFICATION_POLL_MS,
   });
 };
 export const useMarkNotification = () =>
@@ -241,14 +245,16 @@ export const useDeleteNotification = () =>
 
 // --- Messages ---
 export const useConversations = (params) => useList(['messages', 'list'], '/messages', params);
-export const useConversation = (bookingId, limit) =>
-  useQuery({
+export const useConversation = (bookingId, limit) => {
+  const isLive = useIsLive();
+  return useQuery({
     queryKey: ['messages', 'one', bookingId, limit],
     queryFn: () => http.get(`/messages/${bookingId}`, { limit }),
     placeholderData: (previous) => (previous?.booking._id === bookingId ? previous : undefined),
     staleTime: 0,
-    refetchInterval: MESSAGE_POLL_MS,
+    refetchInterval: isLive ? LIVE_POLL_MS : MESSAGE_POLL_MS,
   });
+};
 /** Opening a conversation reads it, so the counters elsewhere are out of date. */
 export const useRefreshCounters = () => {
   const client = useQueryClient();
