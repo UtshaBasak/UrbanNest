@@ -68,6 +68,14 @@ export const useProperty = (id, options) =>
     enabled: Boolean(id),
     ...options,
   });
+/** Counts a look at a listing. Nobody has to know when that fails. */
+export const countView = (id) => http.post(`/properties/${id}/view`).catch(() => {});
+export const useWatchProperty = (id) =>
+  useChange(
+    (watch) =>
+      watch ? http.put(`/properties/${id}/watch`) : http.delete(`/properties/${id}/watch`),
+    { refresh: ['properties'], settle: true }
+  );
 export const useOwnerProperties = (ownerId, params) =>
   useList(['properties', 'owner', ownerId], `/properties/owner/${ownerId}`, params, {
     enabled: Boolean(ownerId),
@@ -143,6 +151,18 @@ export const useDeleteReview = () =>
   useChange((id) => http.delete(`/reviews/${id}`), {
     refresh: ['reviews', 'properties', 'stats'],
     success: t('Review removed'),
+  });
+
+export const useReplyToReview = () =>
+  useChange(({ id, text }) => http.put(`/reviews/${id}/reply`, { text }), {
+    refresh: ['reviews'],
+    success: t('Your answer is on the site'),
+    ...quiet,
+  });
+export const useRemoveReply = () =>
+  useChange((id) => http.delete(`/reviews/${id}/reply`), {
+    refresh: ['reviews'],
+    success: t('Removed'),
   });
 
 // --- People ---
@@ -244,6 +264,16 @@ export const useReportConversation = (bookingId) =>
   useChange((reason) => http.post(`/messages/${bookingId}/report`, { reason }), {
     success: t('Report sent. Thank you for telling us.'),
     ...quiet,
+  });
+export const useReportContent = () =>
+  useChange((data) => http.post('/reports', data), {
+    success: t('Report sent. Thank you for telling us.'),
+    ...quiet,
+  });
+export const useDecideContentReport = () =>
+  useChange(({ id, ...decision }) => http.put(`/admin/content-reports/${id}`, decision), {
+    refresh: ['admin', 'properties', 'reviews', 'stats'],
+    success: t('Report closed'),
   });
 export const useCloseReport = () =>
   useChange((id) => http.put(`/admin/reports/${id}/close`), {

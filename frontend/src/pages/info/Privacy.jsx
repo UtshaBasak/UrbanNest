@@ -9,7 +9,7 @@ const Privacy = () => (
       title={t('Privacy')}
       description={t('What UrbanNest keeps about you, who can see it, and how to remove it.')}
     />
-    <PageHeader title={t('Privacy')}>{t('Last changed on 28 December 2026.')}</PageHeader>
+    <PageHeader title={t('Privacy')}>{t('Last changed on 29 December 2026.')}</PageHeader>
     <div className="prose">
       <h2>{t('What we keep')}</h2>
       <ul>
@@ -19,7 +19,12 @@ const Privacy = () => (
         </li>
         <li>
           {t(
-            'What you do here: listings, bookings, viewings, messages, rent records, rental agreements, reviews, ratings, favourites and saved searches.'
+            'What you do here: listings, bookings, viewings, messages, rent records, rental agreements, reviews, ratings, favourites, saved searches and reports.'
+          )}
+        </li>
+        <li>
+          {t(
+            'How often a listing is opened. Each person counts once a day, under a code that changes daily and does not say who it was. The codes go after 90 days.'
           )}
         </li>
         <li>

@@ -60,7 +60,12 @@ const PropertyReviews = () => {
           <RatingSpread stats={data.stats} />
           <ul className="mt-4 divide-y">
             {data.reviews.map((review) => (
-              <ReviewItem key={review._id} {...review} person={review.tenant} />
+              <ReviewItem
+                key={review._id}
+                {...review}
+                person={review.tenant}
+                owner={review.property?.owner}
+              />
             ))}
           </ul>
           <Pager pagination={data.pagination} onChange={setPage} />
