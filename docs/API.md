@@ -22,8 +22,12 @@ and "its author" include administrators unless noted.
 | `POST /auth/logout` | everyone | Signs out |
 | `GET /auth/session` | everyone | The signed-in account, or `null` |
 | `GET /auth/me` | member | The signed-in account |
-| `PUT /auth/me` | member | Changes `name`, `phone`, `profileImage` or `language` (`en`, `bn`) |
+| `PUT /auth/me` | member | Changes `name`, `phone`, `profileImage`, `language` (`en`, `bn`) or `mutedEmails` (`bookings`, `reviews`) |
 | `PUT /auth/password` | member | `currentPassword`, `newPassword`; signs out other devices |
+| `POST /auth/confirmation` | member | Sends the link that confirms the address again |
+| `POST /auth/confirm-email` | everyone | `token` from that link |
+| `POST /auth/forgot-password` | everyone | `email`; sends a reset link, and never says whether there is an account |
+| `POST /auth/reset-password` | everyone | `token` from that link, `newPassword`; signs in here and out everywhere else |
 | `DELETE /auth/me` | member | Deletes the account and its data |
 
 ## Listings

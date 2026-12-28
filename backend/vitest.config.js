@@ -10,8 +10,9 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       JWT_SECRET: 'only-used-by-the-tests',
-      // Off, whatever the developer's machine has set. The Cloudinary tests turn it on.
+      // Off, whatever the developer's machine has set. The tests of photos and emails turn them on.
       CLOUDINARY_CLOUD_NAME: '',
+      SMTP_USER: '',
     },
     testTimeout: 20_000,
     hookTimeout: 60_000,

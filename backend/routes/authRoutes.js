@@ -2,12 +2,16 @@ import express from 'express';
 import { body } from 'express-validator';
 import {
   changePassword,
+  confirmEmail,
   deleteCurrentUser,
+  forgotPassword,
   getCurrentUser,
   getSession,
   login,
   logout,
   register,
+  resendConfirmation,
+  resetPassword,
 } from '../controllers/authController.js';
 import { updateCurrentUser } from '../controllers/userController.js';
 import { authenticateToken, optionalAuth } from '../middleware/auth.js';
@@ -61,7 +65,13 @@ router.get('/me', authenticateToken, getCurrentUser);
 router.put(
   '/me',
   authenticateToken,
-  validate([nameRule().optional(), phoneRule().optional(), avatarRule(), languageRule()]),
+  validate([
+    nameRule().optional(),
+    phoneRule().optional(),
+    avatarRule(),
+    languageRule(),
+    body('mutedEmails').optional().isArray({ max: 20 }).withMessage('Choose from the list'),
+  ]),
   updateCurrentUser
 );
 router.delete('/me', authenticateToken, deleteCurrentUser);
@@ -74,5 +84,10 @@ router.put(
   ]),
   changePassword
 );
+
+router.post('/confirmation', authenticateToken, resendConfirmation);
+router.post('/confirm-email', confirmEmail);
+router.post('/forgot-password', validate([emailRule]), forgotPassword);
+router.post('/reset-password', validate([newPasswordRule('newPassword')]), resetPassword);
 
 export default router;

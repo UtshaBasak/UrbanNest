@@ -148,7 +148,9 @@ which takes a few minutes.
 
 ### For everyone
 
-- Notifications about bookings, reviews and leave requests
+- Notifications about bookings, reviews and leave requests, and the same by email for those who want
+  it
+- A link by email to confirm an address, or to replace a forgotten password
 - Light and dark, following the device or chosen by hand
 - Pages that work on a phone, with a keyboard and with a screen reader
 
@@ -198,6 +200,7 @@ Settings go in `backend/.env`. [`backend/.env.example`](backend/.env.example) ex
 | `MONGO_URI` | yes | | MongoDB connection string, with the database name |
 | `JWT_SECRET` | yes | | Long random text that signs the sign-in cookies |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | for a live site | | Where photos are stored. Without them they stay in the database. |
+| `SMTP_USER` with the three `GMAIL_` values, or with `SMTP_PASS` | for email | | The Gmail account that sends email. Without it the site sends none. |
 | `PORT` | | `5000` | Port of the API |
 | `NODE_ENV` | | `development` | `production` turns on HTTPS-only cookies and origin checks |
 | `LOG_LEVEL` | | `info` | `fatal`, `error`, `warn`, `info` or `debug` |
@@ -271,7 +274,6 @@ few minutes the server completes the stays that have ended and frees their homes
 ## Limitations
 
 - UrbanNest takes no payments. Rent and deposits are arranged between the two people.
-- It sends no email: there is no address check at sign-up, and no reset for a forgotten password.
 - Without Cloudinary, photos are stored in the database, which fills up a free Atlas cluster
   (512 MB) after a few hundred listings.
 - The check against overlapping stays works within one server process. Running several copies side by

@@ -53,6 +53,26 @@ export default {
   'Save an owner or a property': 'মালিক বা বাসা বেছে নিন',
   'Invalid item type': 'ধরনটি সঠিক নয়',
 
+  'Choose from the list': 'তালিকা থেকে বেছে নিন',
+  'This link has been used or is too old. Ask for a new one.':
+    'লিংকটি আগেই ব্যবহার হয়েছে বা পুরোনো হয়ে গেছে। নতুন লিংক চেয়ে নিন।',
+  'This site cannot send email right now': 'এই সাইট এখন ইমেইল পাঠাতে পারছে না',
+
+  // Emails
+  'Confirm your email address': 'আপনার ইমেইল ঠিকানা নিশ্চিত করুন',
+  'Open the link below to confirm that this address is yours. It works for two days.':
+    'ঠিকানাটি যে আপনার, তা নিশ্চিত করতে নিচের লিংক খুলুন। এটি দুই দিন কাজ করবে।',
+  'Confirm my address': 'ঠিকানা নিশ্চিত করুন',
+  'If you did not join UrbanNest, you can ignore this email.':
+    'আপনি UrbanNest-এ যোগ না দিয়ে থাকলে এই ইমেইলে কিছু করতে হবে না।',
+  'Choose a new password': 'নতুন পাসওয়ার্ড দিন',
+  'Someone asked for a new password for this account. The link works once, for one hour.':
+    'এই অ্যাকাউন্টের জন্য কেউ নতুন পাসওয়ার্ড চেয়েছেন। লিংকটি একবার, এক ঘণ্টার মধ্যে কাজ করবে।',
+  'If it was not you, ignore this email. Your password stays as it is.':
+    'আপনি না চেয়ে থাকলে কিছু করতে হবে না। পাসওয়ার্ড আগের মতোই থাকবে।',
+  'Open UrbanNest': 'UrbanNest খুলুন',
+  'You can choose which emails you get in Settings.': 'কোন ইমেইল পাবেন তা সেটিংসে ঠিক করতে পারেন।',
+
   // Listings
   'This listing belongs to someone else': 'বিজ্ঞাপনটি অন্য কারও',
   'One of the photos is no longer part of this listing': 'একটি ছবি আর এই বিজ্ঞাপনে নেই',

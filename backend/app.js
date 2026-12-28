@@ -24,7 +24,7 @@ import ratingRoutes from './routes/ratingRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import { discoveryRouter, statsRouter } from './routes/siteRoutes.js';
 import userRoutes from './routes/userRoutes.js';
-import { toHttpError } from './utils/httpError.js';
+import { HttpError, toHttpError } from './utils/httpError.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_CLIENT_DIR = path.resolve(here, '../frontend/dist');
@@ -161,8 +161,20 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
   app.use('/api', limiter(5000, { skip: (req) => !PHOTO_PATH.test(req.path) }));
   // Only the requests that try a password. Failed ones count, successful ones do not.
   app.use(
-    ['/api/auth/login', '/api/auth/register', '/api/auth/password'],
+    [
+      '/api/auth/login',
+      '/api/auth/register',
+      '/api/auth/password',
+      '/api/auth/reset-password',
+      '/api/auth/confirm-email',
+    ],
     limiter(30, { skipSuccessfulRequests: true, skip: () => process.env.NODE_ENV === 'test' })
+  );
+
+  // These send email to an address someone types in, so every request counts
+  app.use(
+    ['/api/auth/forgot-password', '/api/auth/confirmation'],
+    limiter(10, { skip: () => process.env.NODE_ENV === 'test' })
   );
 
   app.use('/api', cors(corsOptions));
@@ -205,7 +217,7 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
     const { errors, ...details } = known.details || {};
     res.status(status).json({
       message:
-        status < 500
+        status < 500 || known instanceof HttpError
           ? write(known.text || known.message, known.params)
           : write('Something went wrong. Please try again.'),
       ...details,

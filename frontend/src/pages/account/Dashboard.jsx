@@ -19,6 +19,7 @@ import {
 } from '../../api/queries';
 import { BookingRow } from '../../components/BookingRow';
 import { ReviewItem } from '../../components/ReviewItem';
+import { ConfirmEmailNotice } from '../../components/EmailSettings';
 import { Seo } from '../../components/Seo';
 import {
   EmptyState,
@@ -261,6 +262,7 @@ const Dashboard = () => {
   return (
     <div className="wrap max-w-6xl py-10">
       <Seo title={t('Dashboard')} noIndex />
+      <ConfirmEmailNotice className="mb-8" />
       <PageHeader
         title={t('Hello, {name}', { name: user.name.split(' ')[0] })}
         actions={

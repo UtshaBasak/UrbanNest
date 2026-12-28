@@ -2,6 +2,7 @@ import { assertRequiredEnv, isProduction } from './config/env.js';
 import mongoose from 'mongoose';
 import { isCloudinaryOn } from './config/cloudinary.js';
 import connectDB from './config/db.js';
+import { isMailOn } from './config/mailer.js';
 import logger from './config/logger.js';
 import { createApp } from './app.js';
 import { settleBookings } from './utils/bookingLifecycle.js';
@@ -17,6 +18,7 @@ export const start = async () => {
   if (isProduction() && !isCloudinaryOn()) {
     logger.warn('Cloudinary is not set up, so photos will be stored in the database');
   }
+  if (!isMailOn()) logger.warn('Email is not set up, so nothing is sent by email');
   await connectDB();
   await settle();
   const timer = setInterval(settle, SETTLE_EVERY_MS);

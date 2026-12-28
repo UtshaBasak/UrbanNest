@@ -26,6 +26,7 @@ built site from the same address.
 | `reviews` | A tenant's review of a home | tenant and home |
 | `userratings` | A rating of a person, as an owner or as a tenant | rater, person and role |
 | `notifications` | What a person should know about | |
+| `accounttokens` | Links sent by email, as hashes, until they are used or too old | hash |
 
 ## Bookings
 
@@ -92,3 +93,16 @@ language later.
 Types, statuses and amenities are stored in English and translated on the screen. A test in each
 package fails when a text has no translation. Spellings of areas are in
 [`utils/areas.js`](../backend/utils/areas.js).
+
+## Email
+
+[`config/mailer.js`](../backend/config/mailer.js) sends through a Gmail account: over Gmail's web API,
+because free hosting often blocks the SMTP ports, or over SMTP with an app password. Without either,
+nothing is sent and everything else works.
+
+- Every notification is also an email to people who confirmed their address and did not switch that
+  group off. Nobody waits for an email, and one that fails is logged.
+- A link holds a random secret after the `#`, which browsers do not send to servers. The database has
+  only its SHA-256 hash. A link works once: two days to confirm an address, one hour for a password.
+- Asking for a reset link gets the same answer with or without an account, at most three links an hour
+  are sent to one person, and the address that asks is limited too.

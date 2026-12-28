@@ -24,6 +24,9 @@ const UserProfile = lazy(() => import('./pages/UserProfile'));
 const UserRatings = lazy(() => import('./pages/UserRatings'));
 const Login = lazy(() => import('./pages/account/Login'));
 const Register = lazy(() => import('./pages/account/Register'));
+const ForgotPassword = lazy(() => import('./pages/account/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/account/ResetPassword'));
+const ConfirmEmail = lazy(() => import('./pages/account/ConfirmEmail'));
 const Settings = lazy(() => import('./pages/account/Settings'));
 const Dashboard = lazy(() => import('./pages/account/Dashboard'));
 const Favourites = lazy(() => import('./pages/account/Favourites'));
@@ -96,6 +99,9 @@ const App = () => {
 
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/confirm-email" element={<ConfirmEmail />} />
               <Route path="/dashboard" element={only(<MyDashboard />)} />
               <Route path="/profile-status" element={only(<MyProfile />)} />
               <Route path="/profile-settings" element={only(<Settings />)} />

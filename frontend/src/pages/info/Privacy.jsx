@@ -9,7 +9,7 @@ const Privacy = () => (
       title={t('Privacy')}
       description={t('What UrbanNest keeps about you, who can see it, and how to remove it.')}
     />
-    <PageHeader title={t('Privacy')}>{t('Last changed on 27 December 2026.')}</PageHeader>
+    <PageHeader title={t('Privacy')}>{t('Last changed on 28 December 2026.')}</PageHeader>
     <div className="prose">
       <h2>{t('What we keep')}</h2>
       <ul>
@@ -56,6 +56,12 @@ const Privacy = () => (
       <p>
         {t(
           'Photos you add are stored by Cloudinary, a photo hosting service, and removed there when you delete them. Your browser loads photos from there, or from another site that an owner linked to, and that site can see your network address.'
+        )}
+      </p>
+      <h2>{t('Email')}</h2>
+      <p>
+        {t(
+          'Emails are sent through Gmail, so Google handles your address and the text of the email. You get notices only after you confirm your address, and you can switch them off in Settings.'
         )}
       </p>
       <h2>{t('Removing it')}</h2>

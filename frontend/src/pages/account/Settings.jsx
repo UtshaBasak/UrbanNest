@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AvatarPicker } from '../../components/AvatarPicker';
+import { EmailSettings } from '../../components/EmailSettings';
 import { PasswordField } from '../../components/PasswordField';
 import { Seo } from '../../components/Seo';
 import { Alert, PageHeader } from '../../components/ui';
@@ -188,6 +189,7 @@ const Settings = () => {
       <div className="space-y-6">
         {/* A saved photo gets a new address, and the form starts again from it */}
         <ProfileForm key={user.profileImage} />
+        <EmailSettings />
         <PasswordForm />
         {user.role !== 'admin' && <DeleteAccount />}
       </div>
