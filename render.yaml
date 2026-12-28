@@ -27,6 +27,9 @@ services:
       # MongoDB Atlas connection string, with the database name: ...mongodb.net/urbannest?...
       - key: MONGO_URI
         sync: false
+      # Encrypts phone numbers. Every computer on this database needs the same one. Keep a copy.
+      - key: DATA_ENCRYPTION_KEY
+        sync: false
       # Photo storage: cloudinary.com > Dashboard > API keys
       - key: CLOUDINARY_CLOUD_NAME
         sync: false

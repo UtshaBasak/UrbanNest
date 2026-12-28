@@ -13,9 +13,24 @@ import { notFound } from '../utils/httpError.js';
 import { ACCOUNT_SELECT, PROPERTY_SELECT, presentProperty, presentUser } from '../utils/images.js';
 import { getRatingSummaries } from '../utils/ratings.js';
 import { audit } from '../utils/audit.js';
-import { buildPagination, parsePagination, pickFilter, toSearchRegex } from '../utils/request.js';
+import {
+  buildPagination,
+  normalizePhone,
+  parsePagination,
+  pickFilter,
+  toSearchRegex,
+} from '../utils/request.js';
+import { openPhone } from '../utils/sealedPhone.js';
 
 const TREND_MONTHS = 6;
+
+// Encrypted numbers cannot be searched by the database, so they are opened and compared here
+const findByPhone = async (role, text) => {
+  const digits = normalizePhone(String(text)).replace(/^\+/, '');
+  if (!/^\d{3,16}$/.test(digits)) return [];
+  const people = await User.find({ role }).select('phone').lean();
+  return people.filter(({ phone }) => openPhone(phone)?.includes(digits)).map(({ _id }) => _id);
+};
 
 // GET /api/admin/owners and /api/admin/tenants. Deactivated accounts are included, so an
 // administrator can find one and turn it back on.
@@ -23,7 +38,13 @@ const listAccounts = (role) => async (req, res) => {
   const { page, limit, skip } = parsePagination(req.query);
   const filter = { role };
   const search = toSearchRegex(req.query.search);
-  if (search) filter.$or = [{ name: search }, { email: search }, { phone: search }];
+  if (search) {
+    filter.$or = [
+      { name: search },
+      { email: search },
+      { _id: { $in: await findByPhone(role, req.query.search) } },
+    ];
+  }
 
   const [accounts, total] = await Promise.all([
     User.find(filter).select(ACCOUNT_SELECT).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),

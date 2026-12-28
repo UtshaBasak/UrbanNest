@@ -9,6 +9,7 @@ The site was rebuilt, and is live at <https://urbannest-bd.onrender.com>.
 
 ### Added
 
+- Phone numbers can be stored encrypted, with a script for the ones already there
 - An assistant that finds places and explains the site, with Google's Gemini, for sites that set it up
 - New listings and reviews are checked for fraud, insults and advertising, by rules and, with a key, by
   Google's Gemini. An administrator decides.

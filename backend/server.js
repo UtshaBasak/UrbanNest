@@ -5,6 +5,9 @@ import connectDB from './config/db.js';
 import { isMailOn } from './config/mailer.js';
 import logger from './config/logger.js';
 import { createApp } from './app.js';
+import SiteMark from './models/SiteMark.js';
+import User from './models/User.js';
+import { checkPhoneKey, markPhoneKey, readKey } from './utils/sealedPhone.js';
 import { startLive, stopLive } from './utils/live.js';
 import { runJobs } from './utils/jobs.js';
 
@@ -13,11 +16,15 @@ const SHUTDOWN_GRACE_MS = 10_000;
 
 export const start = async () => {
   assertRequiredEnv();
+  // A key that cannot be right stops the start, and Render keeps the version that works
+  readKey();
   if (isProduction() && !isCloudinaryOn()) {
     logger.warn('Cloudinary is not set up, so photos will be stored in the database');
   }
   if (!isMailOn()) logger.warn('Email is not set up, so nothing is sent by email');
   await connectDB();
+  await checkPhoneKey(User, SiteMark);
+  if (isProduction()) await markPhoneKey(SiteMark);
   await runJobs();
   const timer = setInterval(runJobs, JOBS_EVERY_MS);
 

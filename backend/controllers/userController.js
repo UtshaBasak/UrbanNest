@@ -8,6 +8,7 @@ import { deletePerson } from '../utils/cascadeDelete.js';
 import { EMAIL_GROUPS } from '../utils/notices.js';
 import { closeLive } from '../utils/live.js';
 import { audit } from '../utils/audit.js';
+import { openPhone } from '../utils/sealedPhone.js';
 import { removeUnusedImages } from '../utils/photoStorage.js';
 import { conflict, forbidden, notFound, badRequest } from '../utils/httpError.js';
 import {
@@ -50,6 +51,8 @@ const canSeeContact = async (viewer, target) => {
   return viewer.role === 'owner' && hasHosted(viewer._id, target._id);
 };
 
+const valueOf = (person, field) => (field === 'phone' ? openPhone(person.phone) : person[field]);
+
 const saveProfile = async (target, body) => {
   const updates = {};
   for (const field of ['name', 'phone', 'profileImage']) {
@@ -71,7 +74,9 @@ const saveProfile = async (target, body) => {
   }
   // What was checked has to stay what it was
   if (
-    ['name', 'phone', 'role'].some((field) => field in updates && updates[field] !== target[field])
+    ['name', 'phone', 'role'].some(
+      (field) => field in updates && updates[field] !== valueOf(target, field)
+    )
   ) {
     updates.verifiedAt = null;
   }
@@ -102,7 +107,7 @@ export const updateUserProfile = async (req, res) => {
   const user = await saveProfile(target, req.body);
   if (!isSameUser(req.user, target._id)) {
     const changed = ['name', 'phone', 'role', 'profileImage'].filter(
-      (field) => req.body[field] !== undefined && req.body[field] !== target[field]
+      (field) => req.body[field] !== undefined && req.body[field] !== valueOf(target, field)
     );
     await audit(req, 'member_edited', {
       target: target._id,

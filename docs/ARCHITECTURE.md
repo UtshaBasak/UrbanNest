@@ -37,6 +37,7 @@ built site from the same address.
 | `searchlogs` | Searches people sent, without who, for 90 days | key |
 | `invites` | Invitations, with the address as a keyed hash | address |
 | `usagecounters` | Uses of something with a daily limit | name and day |
+| `sitemarks` | What all servers on this database must agree on, such as the key | name |
 | `watches` | A tenant who waits for a listing to be free | listing and person |
 | `propertyviews` | One look at a listing, under a daily hash, for 90 days | key |
 | `reports` | A request to an administrator to read one conversation | one open per person |
@@ -112,6 +113,21 @@ being signed in.
 
 When the site cannot send email, accounts with two-step sign-in cannot sign in with a password.
 `npm run two-step:off -- <address>` helps one of them.
+
+## Phone numbers
+
+With `DATA_ENCRYPTION_KEY`, the database holds phone numbers encrypted with AES-256-GCM
+([`utils/sealedPhone.js`](../backend/utils/sealedPhone.js)). A copy of the database alone does not show
+them. The site shows them to the same people as before.
+
+- The model encrypts what is written, and `presentUser()` opens what is read. Numbers from before stay
+  readable, so both kinds can be mixed.
+- Without the key, or with another one, a number is empty, and never its encrypted form. A server that
+  notices at its start that its key does not fit stores new numbers as they are, so that the others can
+  read them.
+- The live site leaves an encrypted mark when it first starts with a key, and never replaces it. The
+  script for the stored numbers refuses any key that does not open it.
+- The search of the administrators opens the numbers and compares them itself.
 
 ## Google sign-in
 

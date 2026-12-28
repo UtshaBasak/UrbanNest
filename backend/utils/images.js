@@ -2,6 +2,8 @@
 // a page of listings many megabytes, so responses carry a short address instead and the browser
 // fetches (and caches) each photo from there.
 
+import { openPhone } from './sealedPhone.js';
+
 const INLINE_PREFIX = 'data:';
 const INLINE_IMAGE = /^data:(image\/(?:jpeg|png|webp|gif|avif));base64,([a-z0-9+/=\s]+)$/i;
 const DEMO_IMAGE = /^\/demo\/[a-z0-9-]+\.svg$/;
@@ -91,6 +93,7 @@ export const presentUser = (doc) => {
     verifiedAt,
     ...rest
   } = user;
+  if ('phone' in rest) rest.phone = openPhone(rest.phone);
   if (rest.role === 'owner') rest.verified = Boolean(verifiedAt);
   if (typeof rest.profileImage === 'string' && rest.profileImage.startsWith(INLINE_PREFIX)) {
     rest.profileImage = `/api/users/${rest._id}/avatar?v=${version(rest)}`;
