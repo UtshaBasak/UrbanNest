@@ -57,8 +57,8 @@ describe('writing an agreement', () => {
 
   it('is for approved bookings, and for the two people in it', async () => {
     const { owner, address, save } = await scene({ status: 'pending' });
-    await save(owner, { send: true }).expect(409);
-    await (await signedIn('tenant')).get(address).expect(404);
+    expect((await save(owner, { send: true })).status).toBe(409);
+    expect((await (await signedIn('tenant')).get(address)).status).toBe(404);
   });
 });
 

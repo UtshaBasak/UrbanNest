@@ -122,10 +122,16 @@ export const confirmAgreement = async (req, res) => {
   if (booking.status !== 'approved') {
     throw conflict('An agreement is written for an approved booking');
   }
-  const agreement = await Agreement.findOneAndUpdate(
-    { booking: booking._id, status: 'sent', version: req.body.version },
-    { $set: { status: 'agreed', tenantConfirmedAt: new Date() } }
-  );
+  const sent = await Agreement.findOne({ booking: booking._id, status: 'sent' })
+    .select('version')
+    .lean();
+  // The query names the version again, for a change that arrives in between
+  const agreement =
+    sent?.version === req.body.version &&
+    (await Agreement.findOneAndUpdate(
+      { _id: sent._id, status: 'sent', version: sent.version },
+      { $set: { status: 'agreed', tenantConfirmedAt: new Date() } }
+    ));
   if (!agreement) {
     throw conflict('The text has changed since you opened it. Please read it again.');
   }
