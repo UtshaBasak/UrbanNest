@@ -176,13 +176,16 @@ which takes a few minutes.
 
 ## Screenshots
 
-| Listing, dark | On a phone |
+| Listing, dark | In Bangla, on a phone |
 | :---: | :---: |
-| ![A listing with its photos, in dark colours](docs/images/listing-dark.jpg) | ![The same listing on a phone](docs/images/phone.jpg) |
+| ![A listing with its photos, in dark colours](docs/images/listing-dark.jpg) | ![The front page in Bangla on a phone](docs/images/phone.jpg) |
+
+![A search with a map next to the list](docs/images/map.jpg)
 
 ![An owner's dashboard with a booking request waiting for an answer](docs/images/dashboard.jpg)
 
-The pictures are illustrations from the demo data, and the people in it are made up.
+The pictures are illustrations from the demo data, and the people in it are made up. Map data ©
+[OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 
 ## Install
 
