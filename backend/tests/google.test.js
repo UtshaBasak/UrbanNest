@@ -139,6 +139,7 @@ describe('someone new', () => {
     const browser = await visitor();
     await viaGoogle(browser);
     await browser.post('/api/auth/google/new', { ...JOIN, role: 'admin' }).expect(400);
+    expect(await User.countDocuments()).toBe(0);
   });
 
   it('needs an answer from Google that nobody changed', async () => {
@@ -156,6 +157,7 @@ describe('someone new', () => {
     await viaGoogle(browser);
     await createUser('tenant', { email: ADDRESS });
     await browser.post('/api/auth/google/new', JOIN).expect(409);
+    expect(await whoIs(browser)).toBeNull();
   });
 
   it('can choose a first password without an old one', async () => {

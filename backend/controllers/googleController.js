@@ -86,8 +86,8 @@ const linkAccount = async (user, googleId) => {
 
 const LINK_FIELDS = 'email googleId isActive emailConfirmedAt';
 const findMember = async ({ googleId, email }) =>
-  (await User.findOne({ googleId }).select(LINK_FIELDS)) ||
-  (await User.findOne({ email }).select(LINK_FIELDS));
+  (await User.findOne({ googleId: String(googleId) }).select(LINK_FIELDS)) ||
+  (await User.findOne({ email: String(email) }).select(LINK_FIELDS));
 
 // GET /api/auth/google/callback (public): back from Google
 export const finishGoogle = async (req, res) => {
