@@ -46,6 +46,7 @@ const PlacePicker = ({ latitude, longitude, onPick }) => {
     <div
       ref={ref}
       role="region"
+      aria-busy={!map}
       aria-label={t('Map to choose the place')}
       className="h-80 cursor-crosshair rounded-xl border"
     />
