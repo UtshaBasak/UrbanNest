@@ -11,6 +11,7 @@ import { sendEmail } from '../utils/email.js';
 import { storeImages } from '../config/cloudinary.js';
 import { deletePerson } from '../utils/cascadeDelete.js';
 import { HttpError, badRequest, conflict, forbidden } from '../utils/httpError.js';
+import { welcome } from '../utils/invites.js';
 import { ACCOUNT_SELECT, presentUser } from '../utils/images.js';
 import {
   announceNewPassword,
@@ -196,8 +197,16 @@ export const confirmEmail = async (req, res) => {
   }
   const userId = await useToken(req.body.token, 'confirm');
   if (!userId) throw badRequest(DEAD_LINK);
-  await User.updateOne({ _id: userId }, { $set: { emailConfirmedAt: new Date() } });
+  const before = await User.findOneAndUpdate(
+    { _id: userId },
+    { $set: { emailConfirmedAt: new Date() } }
+  )
+    .select('emailConfirmedAt')
+    .lean();
   const isAdmin = await applyAdminAccess(userId);
+  if (!before.emailConfirmedAt) {
+    await welcome(await User.findById(userId).select('name email role').lean());
+  }
   res.json({ message: 'Address confirmed', data: { isAdmin } });
 };
 

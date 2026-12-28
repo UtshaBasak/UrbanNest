@@ -20,6 +20,7 @@ import adminRoutes from './routes/adminRoutes.js';
 import agreementRoutes from './routes/agreementRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import bookingRoutes from './routes/bookingRoutes.js';
+import inviteRoutes from './routes/inviteRoutes.js';
 import leaveRequestRoutes from './routes/leaveRequestRoutes.js';
 import messageRoutes from './routes/messageRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
@@ -231,7 +232,7 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
 
   app.use(
     ['/api/client-errors', '/api/searches'],
-    limiter(100, { skip: () => process.env.NODE_ENV === 'test' })
+    limiter(100, { skip: (req) => req.method === 'GET' || process.env.NODE_ENV === 'test' })
   );
 
   // Each of these can make the server ask Google something
@@ -249,8 +250,13 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
       '/api/auth/two-step',
       '/api/auth/login/code/again',
       '/api/auth/me/export',
+      '/api/invites',
     ],
-    limiter(10, { skip: () => process.env.NODE_ENV === 'test' })
+    limiter(10, {
+      skip: (req) =>
+        process.env.NODE_ENV === 'test' ||
+        (req.method === 'GET' && req.originalUrl.startsWith('/api/invites')),
+    })
   );
 
   app.use('/api', cors(corsOptions));
@@ -273,6 +279,7 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
   app.use('/api/users', userRoutes);
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/ratings', ratingRoutes);
+  app.use('/api/invites', inviteRoutes);
   app.use('/api/leave-requests', leaveRequestRoutes);
   app.use('/api/saved-searches', savedSearchRoutes);
   app.use('/api/viewings', viewingRoutes);

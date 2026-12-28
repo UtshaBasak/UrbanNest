@@ -109,6 +109,17 @@ const NOTICES = {
     'reviews',
   ],
   // About the account itself: always emailed
+  welcome_tenant: [
+    'Welcome, {name}',
+    'Search by area, save what you like, and ask the owner to book. Here is how it works.',
+    'account',
+  ],
+  welcome_owner: [
+    'Welcome, {name}',
+    'A few photos, a title and a rent are enough for your first listing.',
+    'account',
+  ],
+  friend_joined: ['Your friend is here', '{name} joined UrbanNest.', 'announcements'],
   new_browser: [
     'A new sign-in to your account',
     'With {browser}. If it was not you, choose a new password in Settings now.',

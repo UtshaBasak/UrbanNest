@@ -33,19 +33,9 @@ import { authenticateToken, optionalAuth } from '../middleware/auth.js';
 import { botCheck } from '../middleware/botCheck.js';
 import { validate } from '../middleware/validate.js';
 import { passwordProblem } from '../utils/passwordPolicy.js';
-import { avatarRule, languageRule, nameRule, phoneRule } from './rules.js';
+import { avatarRule, emailRule, languageRule, nameRule, phoneRule } from './rules.js';
 
 const router = express.Router();
-
-const emailRule = body('email')
-  .isString()
-  .isEmail()
-  .normalizeEmail({
-    gmail_remove_dots: false,
-    gmail_remove_subaddress: false,
-    gmail_convert_googlemaildotcom: false,
-  })
-  .withMessage('Please enter a valid email');
 
 const roleRule = () =>
   body('role').optional().isIn(['owner', 'tenant']).withMessage('Choose tenant or owner');
@@ -67,7 +57,7 @@ router.post(
   '/register',
   validate([
     nameRule(),
-    emailRule,
+    emailRule(),
     newPasswordRule('password'),
     phoneRule(),
     avatarRule(),
@@ -79,7 +69,7 @@ router.post(
 router.post(
   '/login',
   validate([
-    emailRule,
+    emailRule(),
     body('password').isString().notEmpty().withMessage('Please enter your password'),
   ]),
   botCheck,
@@ -145,7 +135,7 @@ router.put(
 
 router.post('/confirmation', authenticateToken, resendConfirmation);
 router.post('/confirm-email', optionalAuth, confirmEmail);
-router.post('/forgot-password', validate([emailRule]), botCheck, forgotPassword);
+router.post('/forgot-password', validate([emailRule()]), botCheck, forgotPassword);
 router.post('/reset-password', validate([newPasswordRule('newPassword')]), resetPassword);
 
 export default router;
