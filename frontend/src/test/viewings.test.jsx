@@ -34,7 +34,7 @@ it('a tenant takes a time on the page of a home', async () => {
 
 it('a listing without times shows nothing about them', async () => {
   openApp('/properties/p1', { replies: homePage({ times: [], mine: null }) });
-  expect(await screen.findByRole('region', { name: 'Book this home' })).toBeInTheDocument();
+  expect(await screen.findByRole('region', { name: 'Book this property' })).toBeInTheDocument();
   expect(screen.queryByRole('region', { name: 'Viewings' })).not.toBeInTheDocument();
 });
 

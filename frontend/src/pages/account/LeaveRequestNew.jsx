@@ -25,16 +25,16 @@ const LeaveRequestNew = () => {
 
   return (
     <div className="wrap max-w-2xl py-10">
-      <Seo title={t('Ask to leave early')} noIndex />
-      <PageHeader title={t('Ask to leave early')}>
-        {t('The owner decides when your stay can end, and you get a notification.')}
+      <Seo title={t('Ask to end early')} noIndex />
+      <PageHeader title={t('Ask to end early')}>
+        {t('The owner decides when your rental can end, and you get a notification.')}
       </PageHeader>
       {isPending && <Spinner />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {data && !bookings.length && (
         <EmptyState
           icon={CalendarX2}
-          title={t('No stay to end')}
+          title={t('No rental to end')}
           action={
             <Link to="/dashboard?tab=bookings" className="btn btn-primary">
               {t('See your bookings')}
@@ -77,7 +77,7 @@ const LeaveRequestNew = () => {
             maxLength={1000}
             value={message}
             onChange={(event) => setMessage(event.target.value)}
-            placeholder={t('Why do you need to leave, and when would suit you?')}
+            placeholder={t('Why do you want to end it, and when would suit you?')}
           />
           {send.error && <Alert>{send.error.message}</Alert>}
           <button type="submit" className="btn btn-primary" disabled={!bookingId || send.isPending}>

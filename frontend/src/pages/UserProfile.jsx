@@ -53,7 +53,7 @@ const UserProfile = () => {
             )}
             <span>{t('Joined {date}', { date: formatDate(person.createdAt) })}</span>
             {data.tenantActivity && (
-              <span>{plural(data.tenantActivity.bookingsCount, 'stay')}</span>
+              <span>{plural(data.tenantActivity.bookingsCount, 'rental')}</span>
             )}
             {data.tenantActivity && (
               <span>

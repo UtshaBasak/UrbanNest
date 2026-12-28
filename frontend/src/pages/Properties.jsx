@@ -6,6 +6,7 @@ import { PropertyGrid } from '../components/PropertyCard';
 import { Seo } from '../components/Seo';
 import { EmptyState, ErrorState, PageHeader, Pager } from '../components/ui';
 import { Field, SelectField } from '../components/ui/Field';
+import { isHome } from '../utils/kinds';
 import { useAuth } from '../context/AuthContext';
 import { formatNumber, formatTaka, plural } from '../utils/format';
 import { AVAILABILITY, PROPERTY_TYPES } from '../utils/options';
@@ -43,7 +44,9 @@ const FilterForm = ({ applied, onApply }) => {
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        onApply(draft);
+        // A shop has no bedrooms to ask for
+        const noBedrooms = draft.type && !isHome(draft.type);
+        onApply(noBedrooms ? { ...draft, minBedrooms: '' } : draft);
       }}
       className="card grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-1"
       aria-label={t('Filters')}
@@ -68,14 +71,16 @@ const FilterForm = ({ applied, onApply }) => {
         inputMode="numeric"
         {...bind('maxPrice')}
       />
-      <SelectField label={t('Bedrooms')} options={BEDROOMS} {...bind('minBedrooms')} />
+      {(!draft.type || isHome(draft.type)) && (
+        <SelectField label={t('Bedrooms')} options={BEDROOMS} {...bind('minBedrooms')} />
+      )}
       <SelectField
         label={t('Availability')}
         options={[{ value: '', label: t('Any') }, ...AVAILABILITY]}
         {...bind('availabilityStatus')}
       />
       <button type="submit" className="btn btn-primary sm:col-span-2 lg:col-span-1">
-        {t('Show homes')}
+        {t('Show properties')}
       </button>
     </form>
   );
@@ -136,7 +141,7 @@ const MapView = ({ applied, onArea }) => {
         <SearchMap homes={data?.properties} area={applied.area} onArea={onArea} />
       </Suspense>
       <p className="mt-2 text-sm text-ink-muted">
-        {t('Homes whose owner did not mark the place are only in the list.')}
+        {t('Properties whose owner did not mark the place are only in the list.')}
       </p>
     </>
   );
@@ -178,13 +183,15 @@ const Properties = () => {
   return (
     <div className="wrap py-10">
       <Seo
-        title={t('Homes to rent')}
+        title={t('Properties to rent')}
         description={t(
-          'Search flats, houses, shops and land to rent across Bangladesh by area, rent and size.'
+          'Search flats, houses, shops, commercial space and land across Bangladesh by area, rent and size.'
         )}
       />
       <PageHeader
-        title={applied.type ? t('{type} listings', { type: t(applied.type) }) : t('Homes to rent')}
+        title={
+          applied.type ? t('{type} listings', { type: t(applied.type) }) : t('Properties to rent')
+        }
       >
         {total !== undefined && (
           <p role="status">{t('{listings} found', { listings: plural(total, 'listing') })}</p>
@@ -271,10 +278,10 @@ const Properties = () => {
               {!error && total === 0 && (
                 <EmptyState
                   icon={SearchX}
-                  title={t('No homes match')}
+                  title={t('No properties match')}
                   action={
                     <button type="button" className="btn btn-primary" onClick={clear}>
-                      <LayoutGrid className="size-4" aria-hidden="true" /> {t('See every home')}
+                      <LayoutGrid className="size-4" aria-hidden="true" /> {t('See every property')}
                     </button>
                   }
                 >

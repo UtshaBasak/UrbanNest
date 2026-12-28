@@ -37,6 +37,6 @@ it('lists, pauses and opens a saved search', async () => {
   });
   await userEvent.click(await screen.findByRole('button', { name: 'Pause' }));
   await waitFor(() => expect(sent('PUT /saved-searches/s1')[0].data).toEqual({ paused: true }));
-  await userEvent.click(screen.getByRole('link', { name: 'Show the homes' }));
+  await userEvent.click(screen.getByRole('link', { name: 'Show the properties' }));
   await waitFor(() => expect(sent('GET /properties')[0].query.type).toBe('Shop'));
 });

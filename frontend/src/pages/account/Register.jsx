@@ -12,8 +12,8 @@ import { PASSWORD_HINT, passwordProblem } from '../../utils/password';
 import { rich, t } from '../../i18n';
 
 const ROLES = [
-  ['tenant', KeyRound, t('I want to rent'), t('Book homes and review them')],
-  ['owner', House, t('I have a place to let'), t('List homes and choose tenants')],
+  ['tenant', KeyRound, t('I want to rent'), t('Book properties and review them')],
+  ['owner', House, t('I have a place to let'), t('List properties and choose tenants')],
 ];
 
 const Register = () => {
@@ -99,7 +99,7 @@ const Register = () => {
           hint={
             form.role === 'owner'
               ? t('Shown on your listings so tenants can call you')
-              : t('Private, except to an owner after you finish a stay with them')
+              : t('Private, except to an owner after a finished rental with them')
           }
           onChange={set('phone')}
         />

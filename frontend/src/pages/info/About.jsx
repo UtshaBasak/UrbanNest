@@ -18,20 +18,20 @@ const About = () => (
     <div className="prose">
       <p>
         {t(
-          'UrbanNest is a place to rent homes, shops, offices and land in Bangladesh straight from their owners. There is no agent in the middle and no fee, for either side.'
+          'UrbanNest is a place to rent or lease homes, shops, commercial space and land in Bangladesh straight from their owners. There is no agent in the middle and no fee, for either side.'
         )}
       </p>
       <h2>{t('What we care about')}</h2>
       <ul>
         <li>
           {rich(
-            '<strong>Reviews that mean something.</strong> Only someone whose approved stay has started can review a home, and only people who have had a booking together can rate each other.',
+            '<strong>Reviews that mean something.</strong> Only someone whose approved booking has started can review a property, and only people who have had a booking together can rate each other.',
             STRONG
           )}
         </li>
         <li>
           {rich(
-            '<strong>No double bookings.</strong> Two approved stays can never share a day.',
+            '<strong>No double bookings.</strong> Two approved bookings can never share a day.',
             STRONG
           )}
         </li>
@@ -45,7 +45,7 @@ const About = () => (
       <h2>{t('What it is not')}</h2>
       <p>
         {t(
-          'UrbanNest does not own or inspect the homes, handle payments, or give legal advice. See a place yourself before you agree to anything.'
+          'UrbanNest does not own or inspect the properties, handle payments, or give legal advice. See a place yourself before you agree to anything.'
         )}
       </p>
       <h2>{t('Who makes it')}</h2>

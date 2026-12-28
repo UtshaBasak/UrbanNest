@@ -6,12 +6,26 @@ export default {
   Shop: 'দোকান',
   'Commercial Space': 'বাণিজ্যিক জায়গা',
   Land: 'জমি',
-  Home: 'বাসা',
+  Property: 'প্রপার্টি',
   Available: 'খালি আছে',
   Booked: 'বুক করা',
   'Pre-booking Available': 'আগাম বুকিং চলছে',
   'Under Construction': 'নির্মাণাধীন',
   'Not Available': 'এখন ভাড়া হবে না',
+  'Gas connection': 'গ্যাস সংযোগ',
+  'On the main road': 'প্রধান সড়কের পাশে',
+  'Glass front': 'কাচের সামনের অংশ',
+  'Air conditioning': 'এসি',
+  'Storage room': 'গুদামঘর',
+  'Loading area': 'মালামাল ওঠানামার জায়গা',
+  'Three-phase electricity': 'থ্রি-ফেজ বিদ্যুৎ',
+  'Fire safety': 'অগ্নিনিরাপত্তা',
+  'Road access': 'রাস্তার সংযোগ',
+  'Boundary wall': 'সীমানা প্রাচীর',
+  Gate: 'গেট',
+  'Filled and level': 'ভরাট ও সমতল',
+  Electricity: 'বিদ্যুৎ',
+  'Water supply': 'পানির ব্যবস্থা',
   Lift: 'লিফট',
   Generator: 'জেনারেটর',
   Parking: 'পার্কিং',
@@ -24,7 +38,6 @@ export default {
   Gym: 'জিম',
   Furnished: 'আসবাবসহ',
   'Pets allowed': 'পোষা প্রাণী রাখা যাবে',
-  Property: 'বাসা',
 
   // Counted things
   day: '{count} দিন',
@@ -32,7 +45,7 @@ export default {
   owner: '{count} জন মালিক',
   review: '{count}টি রিভিউ',
   star: '{count} তারা',
-  stay: '{count} বার থেকেছেন',
+  rental: '{count} বার ভাড়া নিয়েছেন',
 
   // Messages
   'Could not reach UrbanNest. Check your connection and try again.':
@@ -84,11 +97,11 @@ export default {
   'Your request is with the owner': 'আপনার অনুরোধ মালিকের কাছে গেছে',
   'You will get a notification when they answer.': 'মালিক উত্তর দিলে আপনি নোটিফিকেশন পাবেন।',
   'See your bookings': 'আপনার বুকিং দেখুন',
-  'Move in': 'ওঠার তারিখ',
-  'Move out': 'ছাড়ার তারিখ',
+  From: 'শুরুর তারিখ',
+  Until: 'শেষের তারিখ',
   'Message to the owner (optional)': 'মালিককে বার্তা (ঐচ্ছিক)',
   'Who will live here, and when could you visit?': 'কারা থাকবেন, আর কবে দেখতে আসতে পারবেন?',
-  'Move-out has to be after move-in.': 'ছাড়ার তারিখ ওঠার তারিখের পরে হতে হবে।',
+  'The last day has to be after the first.': 'শেষের তারিখ শুরুর তারিখের পরে হতে হবে।',
   'Someone has {clash}. Please choose other dates.':
     '{clash} অন্য কেউ বুক করেছেন। অন্য তারিখ বেছে নিন।',
   'Sending…': 'পাঠানো হচ্ছে…',
@@ -98,7 +111,7 @@ export default {
     'মালিক এখন এই জায়গার জন্য বুকিং নিচ্ছেন না।',
   'Sign in to book': 'বুক করতে সাইন ইন করুন',
   'Booking is for tenant accounts.': 'শুধু ভাড়াটিয়া অ্যাকাউন্ট থেকে বুক করা যায়।',
-  'Book this home': 'এই বাসা বুক করুন',
+  'Book this property': 'এই প্রপার্টি বুক করুন',
   '/month': '/মাস',
   'Already booked': 'যেসব তারিখ নেওয়া হয়ে গেছে',
   'Until {date}': '{date} পর্যন্ত',
@@ -115,7 +128,7 @@ export default {
     'মালিককে জানানো হবে, আর তারিখগুলো অন্যদের জন্য খুলে যাবে।',
   'Cancel booking': 'বুকিং বাতিল করুন',
   'Write a review': 'রিভিউ লিখুন',
-  'Leave early': 'আগে ছাড়তে চাই',
+  'End early': 'আগে শেষ করতে চাই',
   Cancel: 'বাতিল',
   'A listing that no longer exists': 'বিজ্ঞাপনটি আর নেই',
   '{totalAmount} in total': 'মোট {totalAmount}',
@@ -133,23 +146,23 @@ export default {
   'Remove from favourites': 'পছন্দের তালিকা থেকে সরান',
   'Save to favourites': 'পছন্দের তালিকায় রাখুন',
   Rent: 'ভাড়া',
-  'All homes': 'সব বাসা',
-  'Compare homes': 'বাসার তুলনা',
+  'All properties': 'সব প্রপার্টি',
+  'Compare properties': 'প্রপার্টির তুলনা',
   Owners: 'মালিক',
   'How it works': 'যেভাবে কাজ করে',
   'Add a listing': 'বিজ্ঞাপন দিন',
   Dashboard: 'ড্যাশবোর্ড',
-  'Leave requests': 'বাসা ছাড়ার অনুরোধ',
+  'Leave requests': 'আগে শেষ করার অনুরোধ',
   Tenants: 'ভাড়াটিয়া',
   About: 'পরিচিতি',
   Contact: 'যোগাযোগ',
   Privacy: 'গোপনীয়তা',
   Terms: 'শর্তাবলি',
-  'Homes to rent across Bangladesh, straight from the people who own them.':
-    'সারা বাংলাদেশে ভাড়ার বাসা, সরাসরি মালিকের কাছ থেকে।',
+  'Homes, shops, commercial space and land across Bangladesh, to rent or lease straight from the owner.':
+    'সারা বাংলাদেশে বাসা, দোকান, বাণিজ্যিক জায়গা ও জমি, ভাড়া বা লিজ নিন সরাসরি মালিকের কাছ থেকে।',
   '© {year} UrbanNest': '© {year} UrbanNest',
   'Source code on GitHub': 'GitHub-এ সোর্স কোড',
-  Homes: 'বাসা',
+  Properties: 'প্রপার্টি',
   Favourites: 'পছন্দের তালিকা',
   'My profile': 'আমার প্রোফাইল',
   Settings: 'সেটিংস',
@@ -159,7 +172,7 @@ export default {
   'Sign out': 'সাইন আউট',
   'UrbanNest home': 'UrbanNest-এর প্রথম পাতা',
   Main: 'প্রধান',
-  'Compare homes ({n} chosen)': 'বাসার তুলনা ({n}টি বাছা হয়েছে)',
+  'Compare properties ({n} chosen)': 'প্রপার্টির তুলনা ({n}টি বাছা হয়েছে)',
   'Notifications ({unread} unread)': 'নোটিফিকেশন ({unread}টি না পড়া)',
   'Sign in': 'সাইন ইন',
   Join: 'যোগ দিন',
@@ -198,7 +211,6 @@ export default {
   bath: 'বাথ',
   bathrooms: 'বাথরুম',
   'sq ft': 'বর্গফুট',
-  'square feet': 'বর্গফুট',
   New: 'নতুন',
   'Rate {name}': '{name}-কে রেটিং দিন',
   'Comment (optional)': 'মন্তব্য (ঐচ্ছিক)',
@@ -213,9 +225,9 @@ export default {
     'আপনি অন্য ধরনের অ্যাকাউন্টে সাইন ইন করেছেন। সেটিংস থেকে ভাড়াটিয়া ও মালিকের মধ্যে বদলাতে পারবেন।',
   'Former member': 'সাবেক সদস্য',
   'Search by area, title or ID': 'এলাকা, শিরোনাম বা আইডি দিয়ে খুঁজুন',
-  'Search homes and people': 'বাসা ও মানুষ খুঁজুন',
+  'Search properties and people': 'প্রপার্টি ও মানুষ খুঁজুন',
   Suggestions: 'পরামর্শ',
-  'UrbanNest: homes to rent across Bangladesh': 'UrbanNest: সারা বাংলাদেশে ভাড়ার বাসা',
+  'UrbanNest: property to rent across Bangladesh': 'UrbanNest: সারা বাংলাদেশে ভাড়ার প্রপার্টি',
   'Rent a month': 'মাসিক ভাড়া',
   'Rent per sq ft': 'প্রতি বর্গফুটের ভাড়া',
   Status: 'অবস্থা',
@@ -228,45 +240,45 @@ export default {
   Reviews: 'রিভিউ',
   Offers: 'যা যা আছে',
   'Put two places side by side before you decide.': 'সিদ্ধান্তের আগে দুটি জায়গা পাশাপাশি দেখুন।',
-  'A home you chose is no longer listed.': 'আপনার বাছা একটি বাসার বিজ্ঞাপন আর নেই।',
+  'A property you chose is no longer listed.': 'আপনার বাছা একটি প্রপার্টির বিজ্ঞাপন আর নেই।',
   'Clear it': 'সরিয়ে দিন',
   'Nothing to compare yet': 'তুলনা করার মতো কিছু নেই',
-  'Find homes': 'বাসা খুঁজুন',
-  'Open a home and choose Compare. It waits here while you look for a second one.':
-    'একটি বাসা খুলে “তুলনা করুন” চাপুন। দ্বিতীয়টি খোঁজা পর্যন্ত এটি এখানে থাকবে।',
-  'The homes you chose, side by side': 'আপনার বাছা বাসাগুলো পাশাপাশি',
+  'Find properties': 'প্রপার্টি খুঁজুন',
+  'Open a property and choose Compare. It waits here while you look for a second one.':
+    'একটি প্রপার্টি খুলে “তুলনা করুন” চাপুন। দ্বিতীয়টি খোঁজা পর্যন্ত এটি এখানে থাকবে।',
+  'The properties you chose, side by side': 'আপনার বাছা প্রপার্টিগুলো পাশাপাশি',
   Detail: 'বিবরণ',
   'Remove {title}': '{title} সরান',
-  'Add a second home': 'দ্বিতীয় বাসা যোগ করুন',
+  'Add a second property': 'দ্বিতীয় প্রপার্টি যোগ করুন',
   'Any rent': 'যেকোনো ভাড়া',
   'Up to ৳15,000': '৳১৫,০০০ পর্যন্ত',
   'Up to ৳30,000': '৳৩০,০০০ পর্যন্ত',
   'Up to ৳50,000': '৳৫০,০০০ পর্যন্ত',
   'Up to ৳1,00,000': '৳১,০০,০০০ পর্যন্ত',
   'Find a place': 'জায়গা খুঁজুন',
-  'Search by area, rent and size, then put two homes side by side.':
-    'এলাকা, ভাড়া ও আয়তন দিয়ে খুঁজুন, তারপর দুটি বাসা পাশাপাশি দেখুন।',
+  'Search by area, rent and size, then put two properties side by side.':
+    'এলাকা, ভাড়া ও আয়তন দিয়ে খুঁজুন, তারপর দুটি প্রপার্টি পাশাপাশি দেখুন।',
   'Pick your dates and send the owner a message. You see the full cost first.':
     'তারিখ বেছে মালিককে বার্তা পাঠান। মোট খরচ আগেই দেখতে পাবেন।',
-  'The owner answers, and you both keep track of the stay from your dashboards.':
+  'The owner answers, and you both keep track of the rental from your dashboards.':
     'মালিক উত্তর দেবেন, আর দুজনেই ড্যাশবোর্ড থেকে সব খেয়াল রাখতে পারবেন।',
-  'Find a home': 'বাসা খুঁজুন',
+  'Find a property': 'প্রপার্টি খুঁজুন',
   Where: 'কোথায়',
   'Dhanmondi, Sylhet…': 'ধানমন্ডি, সিলেট…',
   'Any type': 'যেকোনো ধরন',
   Search: 'খুঁজুন',
-  'Rent a home from the person who owns it': 'বাসা ভাড়া নিন সরাসরি মালিকের কাছ থেকে',
-  'Flats, houses, shops and land across Bangladesh, with reviews from people who have lived there.':
-    'সারা বাংলাদেশের ফ্ল্যাট, বাড়ি, দোকান ও জমি, সঙ্গে সেখানে যাঁরা থেকেছেন তাঁদের রিভিউ।',
+  'Rent or lease straight from the owner': 'ভাড়া বা লিজ নিন সরাসরি মালিকের কাছ থেকে',
+  'Flats, houses, shops, commercial space and land across Bangladesh, with reviews from people who rented them.':
+    'সারা বাংলাদেশের ফ্ল্যাট, বাড়ি, দোকান, বাণিজ্যিক জায়গা ও জমি, সঙ্গে যাঁরা ভাড়া নিয়েছেন তাঁদের রিভিউ।',
   'See all': 'সব দেখুন',
   'Browse by type and area': 'ধরন ও এলাকা অনুযায়ী দেখুন',
   '{count} to see': '{count}টি আছে',
   'Seen recently': 'সম্প্রতি দেখা',
   'Picked for you, {name}': '{name}, আপনার জন্য বাছাই',
-  'Like the homes you saved and booked': 'আপনার পছন্দ ও বুক করা বাসার মতো',
+  'Like the properties you saved and booked': 'আপনার পছন্দ ও বুক করা প্রপার্টির মতো',
   'New on UrbanNest': 'UrbanNest-এ নতুন',
   'Loved by tenants': 'ভাড়াটিয়াদের পছন্দ',
-  'Rated by people who have lived there': 'যাঁরা থেকেছেন তাঁদের রেটিং',
+  'Rated by people who rented there': 'যাঁরা ভাড়া নিয়েছেন তাঁদের রেটিং',
   'How renting works here': 'এখানে যেভাবে ভাড়া নেওয়া হয়',
   'Have a place to let?': 'ভাড়া দেওয়ার মতো জায়গা আছে?',
   'Listing is free. Add photos, set your rent, and approve the tenants you want.':
@@ -274,17 +286,17 @@ export default {
   'Add your listing': 'আপনার বিজ্ঞাপন দিন',
   'Page not found': 'পাতাটি পাওয়া যায়নি',
   'There is nothing at this address': 'এই ঠিকানায় কিছু নেই',
-  'Browse homes': 'বাসা দেখুন',
+  'Browse properties': 'প্রপার্টি দেখুন',
   'The page may have moved, or the link may have a typing mistake.':
     'পাতাটি হয়তো সরানো হয়েছে, অথবা লিংকে বানান ভুল আছে।',
   'Listings by {name}': '{name}-এর বিজ্ঞাপন',
   Listings: 'বিজ্ঞাপন',
   'See the owner’s profile': 'মালিকের প্রোফাইল দেখুন',
   'No listings right now': 'এখন কোনো বিজ্ঞাপন নেই',
-  'People who let their own homes, rated by the tenants who stayed with them.':
-    'যাঁরা নিজের বাসা ভাড়া দেন। রেটিং দিয়েছেন তাঁদের ভাড়াটিয়ারা।',
-  'People who rent here, rated by the owners they stayed with. Contact details stay private.':
-    'যাঁরা এখানে ভাড়া নেন। রেটিং দিয়েছেন বাসার মালিকেরা। যোগাযোগের তথ্য গোপন থাকে।',
+  'People who let their own property, rated by the tenants who rented from them.':
+    'যাঁরা নিজের প্রপার্টি ভাড়া দেন। রেটিং দিয়েছেন তাঁদের ভাড়াটিয়ারা।',
+  'People who rent here, rated by the owners they rented from. Contact details are private.':
+    'যাঁরা এখানে ভাড়া নেন। রেটিং দিয়েছেন প্রপার্টির মালিকেরা। যোগাযোগের তথ্য গোপন থাকে।',
   'Find by name': 'নাম দিয়ে খুঁজুন',
   'No owners found': 'কোনো মালিক পাওয়া যায়নি',
   'No tenants found': 'কোনো ভাড়াটিয়া পাওয়া যায়নি',
@@ -305,17 +317,17 @@ export default {
   'Highest rent (৳)': 'সর্বোচ্চ ভাড়া (৳)',
   Availability: 'খালি আছে কি না',
   Any: 'যেকোনো',
-  'Show homes': 'বাসা দেখান',
-  'Homes to rent': 'ভাড়ার বাসা',
-  'Search flats, houses, shops and land to rent across Bangladesh by area, rent and size.':
-    'এলাকা, ভাড়া ও আয়তন দিয়ে সারা বাংলাদেশে ভাড়ার ফ্ল্যাট, বাড়ি, দোকান ও জমি খুঁজুন।',
+  'Show properties': 'প্রপার্টি দেখান',
+  'Properties to rent': 'ভাড়ার প্রপার্টি',
+  'Search flats, houses, shops, commercial space and land across Bangladesh by area, rent and size.':
+    'এলাকা, ভাড়া ও আয়তন দিয়ে সারা বাংলাদেশের ফ্ল্যাট, বাড়ি, দোকান, বাণিজ্যিক জায়গা ও জমি খুঁজুন।',
   '{type} listings': '{type}: ভাড়ার বিজ্ঞাপন',
   '{listings} found': '{listings} পাওয়া গেছে',
   'Remove this filter': 'এই ফিল্টার সরান',
   'Clear all': 'সব মুছুন',
   Sort: 'সাজান',
-  'No homes match': 'এমন কোনো বাসা নেই',
-  'See every home': 'সব বাসা দেখুন',
+  'No properties match': 'এমন কোনো প্রপার্টি নেই',
+  'See every property': 'সব প্রপার্টি দেখুন',
   'Try a wider area or a higher rent, or remove a filter.':
     'আরও বড় এলাকা বা বেশি ভাড়া দিয়ে দেখুন, অথবা একটি ফিল্টার সরান।',
   'Link copied': 'লিংক কপি হয়েছে',
@@ -324,22 +336,37 @@ export default {
   Compare: 'তুলনা করুন',
   Share: 'শেয়ার',
   'Remove this listing?': 'বিজ্ঞাপনটি সরাবেন?',
-  'It disappears from the site, and requests still waiting are declined. Past stays keep their record.':
-    'এটি সাইট থেকে চলে যাবে, আর অপেক্ষায় থাকা অনুরোধ ফিরিয়ে দেওয়া হবে। আগের থাকার হিসাব থাকবে।',
+  'It disappears from the site, and requests still waiting are declined. Past rentals keep their record.':
+    'এটি সাইট থেকে চলে যাবে, আর অপেক্ষায় থাকা অনুরোধ ফিরিয়ে দেওয়া হবে। আগের ভাড়ার হিসাব থাকবে।',
   'Remove listing': 'বিজ্ঞাপন সরান',
   'Manage this listing': 'বিজ্ঞাপন পরিচালনা',
   'Booked by': 'বুক করেছেন',
   Edit: 'সম্পাদনা',
   'Read all {total} reviews': 'সব {total}টি রিভিউ পড়ুন',
   'More like this': 'এ রকম আরও',
-  'Loading this home': 'বাসাটি লোড হচ্ছে',
-  'Home not found': 'বাসাটি পাওয়া যায়নি',
+  'Loading this property': 'প্রপার্টিটি লোড হচ্ছে',
+  'Property not found': 'প্রপার্টিটি পাওয়া যায়নি',
   '{type} · ID {propertyId}': '{type} · আইডি {propertyId}',
   'See it on a map': 'মানচিত্রে দেখুন',
   'About this place': 'জায়গাটি সম্পর্কে',
   'What it offers': 'যা যা আছে',
 
   // Listing form
+  'What do you have to let?': 'কী ভাড়া দিতে চান?',
+  'Measured in': 'যে মাপে',
+  katha: 'কাঠা',
+  decimal: 'শতাংশ',
+  '{amount} katha': '{amount} কাঠা',
+  'Corner shop on a busy road': 'ব্যস্ত রাস্তার মোড়ে দোকান',
+  'Open office floor with parking': 'পার্কিংসহ খোলা অফিস ফ্লোর',
+  'Five katha beside the highway': 'মহাসড়কের পাশে পাঁচ কাঠা জমি',
+  'The street, the floor, what is included, and what it suits.':
+    'রাস্তা, কোন তলা, ভাড়ায় কী কী আছে, আর কোন কাজের উপযোগী।',
+  'The road, the level of the ground, the papers, and what it may be used for.':
+    'রাস্তা, জমি উঁচু না নিচু, কাগজপত্র, আর কী কাজে ব্যবহার করা যাবে।',
+  'What will you use it for, and when could you visit?':
+    'কী কাজে ব্যবহার করবেন, আর কবে দেখতে আসতে পারবেন?',
+  'Start renting': 'ভাড়া শুরু করুন',
   'The basics': 'মূল তথ্য',
   Title: 'শিরোনাম',
   'Sunny two-bedroom near the park': 'পার্কের কাছে আলোবাতাসময় দুই বেডের বাসা',
@@ -362,13 +389,13 @@ export default {
   'Zoom in': 'বড় করুন',
   'Zoom out': 'ছোট করুন',
   'Map of {title}': '{title}-এর মানচিত্র',
-  'The home': 'বাসাটি',
+  'The property': 'প্রপার্টিটি',
   'Map to choose the place': 'জায়গা বেছে নেওয়ার মানচিত্র',
-  'Homes on a map': 'মানচিত্রে বাসা',
+  'Properties on a map': 'মানচিত্রে প্রপার্টি',
   'Search this area': 'এই এলাকায় খুঁজুন',
   'The area on the map': 'মানচিত্রের এলাকা',
-  'Homes whose owner did not mark the place are only in the list.':
-    'যে বাসার জায়গা মালিক মানচিত্রে দেখাননি, সেটি শুধু তালিকায় আছে।',
+  'Properties whose owner did not mark the place are only in the list.':
+    'যে প্রপার্টির জায়গা মালিক মানচিত্রে দেখাননি, সেটি শুধু তালিকায় আছে।',
   'Hide the map': 'মানচিত্র লুকান',
   'Show the map': 'মানচিত্র দেখান',
   'On the map': 'মানচিত্রে',
@@ -411,6 +438,13 @@ export default {
   'The money itself never goes through UrbanNest.': 'টাকা কখনো UrbanNest-এর মাধ্যমে যায় না।',
 
   // Rental agreement
+  'To be used for': 'ব্যবহারের উদ্দেশ্য',
+  'For example living, a grocery shop, an office, storage or farming.':
+    'যেমন বসবাস, মুদি দোকান, অফিস, গুদাম বা চাষ।',
+  'Living, for the tenant and their family': 'ভাড়াটিয়া ও তাঁর পরিবারের বসবাস',
+  'Running a shop': 'দোকান চালানো',
+  Business: 'ব্যবসা',
+  'As agreed between both sides': 'দুই পক্ষ যা ঠিক করেছেন',
   Agreement: 'চুক্তি',
   'Rental agreement': 'ভাড়ার চুক্তি',
   'You have both agreed': 'দুজনেই রাজি হয়েছেন',
@@ -427,9 +461,9 @@ export default {
   Bills: 'বিল',
   'Who pays for gas, water, electricity and the service charge?':
     'গ্যাস, পানি, বিদ্যুৎ ও সার্ভিস চার্জ কে দেবেন?',
-  'House rules': 'বাসার নিয়ম',
-  'One on each line: guests, pets, smoking, the gate at night…':
-    'প্রতি লাইনে একটি: অতিথি, পোষা প্রাণী, ধূমপান, রাতে গেট বন্ধের সময়…',
+  'Rules for the property': 'প্রপার্টির নিয়ম',
+  'One on each line: guests, pets, smoking, opening hours, signboards…':
+    'প্রতি লাইনে একটি: অতিথি, পোষা প্রাণী, ধূমপান, খোলা রাখার সময়, সাইনবোর্ড…',
   'We remember these for your next agreement.': 'পরের চুক্তির জন্য এগুলো মনে রাখা হবে।',
   'Sending it means that you agree to this text. You can still change it until the tenant agrees too.':
     'পাঠালে ধরে নেওয়া হবে আপনি এই লেখায় রাজি। ভাড়াটিয়া রাজি হওয়ার আগে পর্যন্ত বদলাতে পারবেন।',
@@ -444,8 +478,8 @@ export default {
   'Download as a PDF': 'PDF নামান',
   'The owner': 'মালিক',
   'The tenant': 'ভাড়াটিয়া',
-  'The PDF also has the usual clauses about rent, the deposit, leaving early and care of the home. UrbanNest gives no legal advice: for a long stay, have it checked and put it on stamped paper.':
-    'PDF-এ ভাড়া, জামানত, আগে ছাড়া ও বাসার যত্ন নিয়ে সাধারণ শর্তগুলোও আছে। UrbanNest আইনি পরামর্শ দেয় না: দীর্ঘ সময়ের জন্য হলে চুক্তিটি যাচাই করিয়ে স্ট্যাম্প কাগজে করে নিন।',
+  'The PDF also has the usual clauses about rent, the deposit, ending early and care of the property. UrbanNest gives no legal advice: for a long rental or a lease, have it checked and put it on stamped paper.':
+    'PDF-এ ভাড়া, জামানত, আগে ছাড়া ও প্রপার্টির যত্ন নিয়ে সাধারণ শর্তগুলোও আছে। UrbanNest আইনি পরামর্শ দেয় না: দীর্ঘ সময়ের ভাড়া বা লিজ হলে চুক্তিটি যাচাই করিয়ে স্ট্যাম্প কাগজে করে নিন।',
   'Change it': 'বদলান',
   'Ask for a change': 'বদলাতে বলুন',
   'No agreement yet': 'এখনো চুক্তি নেই',
@@ -475,8 +509,8 @@ export default {
     'একজন অ্যাডমিন এটি ও শেষ বার্তাগুলো পড়বেন। অন্য পক্ষকে জানানো হবে না।',
   'Send report': 'অভিযোগ পাঠান',
   'Block {name}?': '{name}-কে ব্লক করবেন?',
-  'You can no longer write to each other, book, or arrange a viewing. A stay that is under way goes on.':
-    'আপনারা আর একে অন্যকে লিখতে, বুক করতে বা বাসা দেখার সময় নিতে পারবেন না। চলমান থাকা চলতে থাকবে।',
+  'You can no longer write to each other, book, or arrange a viewing. A rental that is under way goes on.':
+    'আপনারা আর একে অন্যকে লিখতে, বুক করতে বা প্রপার্টি দেখার সময় নিতে পারবেন না। চলমান ভাড়া চলতে থাকবে।',
   Block: 'ব্লক করুন',
   'Block {name}': '{name}-কে ব্লক করুন',
   'Unblock {name}': '{name}-কে আনব্লক করুন',
@@ -488,8 +522,8 @@ export default {
   'You blocked {name}. Unblock them to write again.':
     'আপনি {name}-কে ব্লক করেছেন। আবার লিখতে আনব্লক করুন।',
   'You can no longer write to each other.': 'আপনারা আর একে অন্যকে লিখতে পারবেন না।',
-  'Never send money before you have seen the home and signed an agreement.':
-    'বাসা না দেখে ও চুক্তি সই না করে কখনো টাকা পাঠাবেন না।',
+  'Never send money before you have seen the property and signed an agreement.':
+    'প্রপার্টি না দেখে ও চুক্তি সই না করে কখনো টাকা পাঠাবেন না।',
   Reports: 'অভিযোগ',
   'Open reports': 'খোলা অভিযোগ',
   'No open reports': 'কোনো খোলা অভিযোগ নেই',
@@ -503,13 +537,13 @@ export default {
   // Viewings
   'Times added': 'সময় যোগ হয়েছে',
   'Done. The owner has been told.': 'হয়ে গেছে। মালিককে জানানো হয়েছে।',
-  'Viewings and their reminders': 'বাসা দেখার সময় ও মনে করিয়ে দেওয়া',
-  Viewings: 'বাসা দেখা',
+  'Viewings and their reminders': 'প্রপার্টি দেখার সময় ও মনে করিয়ে দেওয়া',
+  Viewings: 'প্রপার্টি দেখা',
   'This page is for members': 'এই পাতা সদস্যদের জন্য',
-  'Offer viewing times': 'বাসা দেখার সময় দিন',
+  'Offer viewing times': 'প্রপার্টি দেখার সময় দিন',
   'See it first': 'আগে দেখে নিন',
   'You are coming on {day} at {time}.': 'আপনি আসছেন {day}, {time}।',
-  'Your viewings': 'আপনার বাসা দেখা',
+  'Your viewings': 'আপনার প্রপার্টি দেখা',
   'Choose a time to visit. Times are in Bangladesh time.':
     'দেখতে আসার সময় বেছে নিন। সব সময় বাংলাদেশের।',
   'See {day} at {time}?': '{day}, {time}-এ দেখতে আসবেন?',
@@ -518,14 +552,14 @@ export default {
   'Cancel this viewing?': 'দেখতে আসা বাতিল করবেন?',
   'The other side is told straight away.': 'অন্য পক্ষকে সঙ্গে সঙ্গে জানানো হবে।',
   'Cancel viewing': 'বাতিল করুন',
-  'Your visits to homes, and when they are.': 'কোন বাসা কবে দেখতে যাবেন।',
+  'Your visits to properties, and when they are.': 'কোন প্রপার্টি কবে দেখতে যাবেন।',
   'Offer times, and tenants choose one. Both of you are reminded the day before.':
     'সময় দিন, ভাড়াটিয়া একটি বেছে নেবেন। আগের দিন দুজনকেই মনে করিয়ে দেওয়া হবে।',
   'Coming up': 'সামনে',
   'Earlier visits': 'আগের দেখা',
   'Nothing planned': 'কিছু ঠিক করা নেই',
-  'Homes with viewing times show them on their page.':
-    'যে বাসায় দেখার সময় দেওয়া আছে, তার পাতাতেই তা দেখা যায়।',
+  'Properties with viewing times show them on their page.':
+    'যে প্রপার্টিতে দেখার সময় দেওয়া আছে, তার পাতাতেই তা দেখা যায়।',
   'Times you offer appear here.': 'আপনার দেওয়া সময় এখানে দেখা যাবে।',
   'Nobody yet': 'এখনো কেউ নেননি',
   Day: 'দিন',
@@ -538,41 +572,42 @@ export default {
   'Remove this time': 'এই সময় সরান',
 
   // Saved searches
-  'Search saved. We tell you when a new home matches.':
-    'খোঁজটি রাখা হয়েছে। নতুন কোনো বাসা মিললে জানাব।',
+  'Search saved. We tell you when a new property matches.':
+    'খোঁজটি রাখা হয়েছে। নতুন কোনো প্রপার্টি মিললে জানাব।',
   'Search removed': 'খোঁজ সরানো হয়েছে',
-  'New homes that match a saved search': 'রাখা খোঁজের সঙ্গে মেলে এমন নতুন বাসা',
+  'New properties that match a saved search': 'রাখা খোঁজের সঙ্গে মেলে এমন নতুন প্রপার্টি',
   'Saved searches': 'রাখা খোঁজ',
   'Save this search': 'এই খোঁজ রাখুন',
-  'You hear about a new home that matches, here and by email.':
-    'মেলে এমন নতুন বাসা এলে এখানে ও ইমেইলে জানতে পারবেন।',
-  'You hear about a new home that matches.': 'মেলে এমন নতুন বাসা এলে জানতে পারবেন।',
+  'You hear about a new property that matches, here and by email.':
+    'মেলে এমন নতুন প্রপার্টি এলে এখানে ও ইমেইলে জানতে পারবেন।',
+  'You hear about a new property that matches.': 'মেলে এমন নতুন প্রপার্টি এলে জানতে পারবেন।',
   'No saved searches': 'কোনো খোঁজ রাখা নেই',
-  'Search for a home with a filter or two, then choose “Save this search”.':
-    'দু-একটি ফিল্টার দিয়ে বাসা খুঁজুন, তারপর “এই খোঁজ রাখুন” চাপুন।',
+  'Search for a property with a filter or two, then choose “Save this search”.':
+    'দু-একটি ফিল্টার দিয়ে প্রপার্টি খুঁজুন, তারপর “এই খোঁজ রাখুন” চাপুন।',
   Paused: 'থামানো',
   'Saved on {date}': '{date} তারিখে রাখা',
-  'Show the homes': 'বাসাগুলো দেখুন',
+  'Show the properties': 'প্রপার্টিগুলো দেখুন',
   Pause: 'থামান',
   Resume: 'আবার চালু করুন',
   'Remove “{name}”': '“{name}” সরান',
 
   // Reviews
   'Back to the listing': 'বিজ্ঞাপনে ফিরে যান',
-  'You have reviewed this home': 'আপনি এই বাসার রিভিউ দিয়েছেন',
+  'You have reviewed this property': 'আপনি এই প্রপার্টির রিভিউ দিয়েছেন',
   'Not just yet': 'এখনো সময় হয়নি',
-  'Each stay gets one review. You can remove yours from your dashboard.':
-    'একটি বাসার জন্য একটি রিভিউ। ড্যাশবোর্ড থেকে আপনারটি সরাতে পারবেন।',
-  'You can review a home once your approved stay there has started.':
-    'অনুমোদিত বুকিং শুরু হলে তবেই বাসার রিভিউ দেওয়া যায়।',
+  'Each property gets one review from you. You can remove it from your dashboard.':
+    'একটি প্রপার্টির জন্য আপনার একটি রিভিউ। ড্যাশবোর্ড থেকে সরাতে পারবেন।',
+  'You can review a property once your approved booking has started.':
+    'অনুমোদিত বুকিং শুরু হলে তবেই প্রপার্টির রিভিউ দেওয়া যায়।',
   'Your review': 'আপনার রিভিউ',
-  'What was it like to live there? What should the next tenant know?':
-    'সেখানে থাকতে কেমন লেগেছে? পরের ভাড়াটিয়ার কী জানা দরকার?',
+  'What was it like to rent this? What should the next tenant know?':
+    'ভাড়া নিয়ে কেমন লেগেছে? পরের ভাড়াটিয়ার কী জানা দরকার?',
   '{n} of {MAX} characters': '{MAX} অক্ষরের মধ্যে {n}',
   'Post review': 'রিভিউ দিন',
   'Reviews of {title}': '{title}-এর রিভিউ',
   'No reviews yet': 'এখনো রিভিউ নেই',
-  'Tenants can write one once their stay has started.': 'থাকা শুরু হলে ভাড়াটিয়ারা রিভিউ লিখতে পারেন।',
+  'Tenants can write one once their booking has started.':
+    'বুকিং শুরু হলে ভাড়াটিয়ারা রিভিউ লিখতে পারেন।',
   Administrator: 'অ্যাডমিন',
   'Profile not found': 'প্রোফাইল পাওয়া যায়নি',
   '{reviews} written': '{reviews} লিখেছেন',
@@ -589,27 +624,27 @@ export default {
   'At the end of this month': 'এই মাসের শেষে',
   'At the end of next month': 'আগামী মাসের শেষে',
   'When the booking ends': 'বুকিং যেদিন শেষ',
-  'Ask to leave early': 'আগে ছাড়ার অনুরোধ',
-  'The owner decides when your stay can end, and you get a notification.':
-    'কবে ছাড়তে পারবেন তা মালিক ঠিক করবেন, আর আপনি নোটিফিকেশন পাবেন।',
-  'No stay to end': 'শেষ করার মতো কোনো বুকিং নেই',
+  'Ask to end early': 'আগে শেষ করার অনুরোধ',
+  'The owner decides when your rental can end, and you get a notification.':
+    'কবে শেষ হবে তা মালিক ঠিক করবেন, আর আপনি নোটিফিকেশন পাবেন।',
+  'No rental to end': 'শেষ করার মতো কোনো ভাড়া নেই',
   'Only an approved booking can be ended early.': 'শুধু অনুমোদিত বুকিং আগে শেষ করা যায়।',
   'That booking is not approved any more. Choose another one below.':
     'ওই বুকিংটি আর অনুমোদিত নেই। নিচে থেকে অন্যটি বেছে নিন।',
   Booking: 'বুকিং',
   'Choose a booking': 'একটি বুকিং বেছে নিন',
-  'Why do you need to leave, and when would suit you?': 'কেন ছাড়তে চান, আর কবে হলে সুবিধা হয়?',
+  'Why do you want to end it, and when would suit you?': 'কেন শেষ করতে চান, আর কবে হলে সুবিধা হয়?',
   'Send request': 'অনুরোধ পাঠান',
-  'The stay ends': 'থাকা শেষ হবে',
+  'The rental ends': 'ভাড়া শেষ হবে',
   'Note (optional)': 'মন্তব্য (ঐচ্ছিক)',
-  'Ask an owner to end your stay before its last day.':
-    'নির্ধারিত দিনের আগেই বাসা ছাড়তে মালিককে অনুরোধ করুন।',
-  'Tenants who would like to end their stay early.': 'যে ভাড়াটিয়ারা আগে বাসা ছাড়তে চান।',
+  'Ask an owner to end your rental before its last day.':
+    'নির্ধারিত দিনের আগেই ভাড়া শেষ করতে মালিককে অনুরোধ করুন।',
+  'Tenants who would like to end their rental early.': 'যে ভাড়াটিয়ারা আগে ভাড়া শেষ করতে চান।',
   'No leave requests': 'কোনো অনুরোধ নেই',
   'Asked on {date}': '{date} তারিখে অনুরোধ',
   'A past booking': 'আগের একটি বুকিং',
   'Answer: {decisionNote}': 'উত্তর: {decisionNote}',
-  'The stay ends on {date}': 'থাকা শেষ হবে {date}',
+  'The rental ends on {date}': 'ভাড়া শেষ হবে {date}',
 
   // Dashboard
   'Remove “{title}”?': '“{title}” সরাবেন?',
@@ -624,24 +659,25 @@ export default {
   'Nothing here': 'এখানে কিছু নেই',
   'No bookings yet': 'এখনো কোনো বুকিং নেই',
   'Requests from tenants appear here.': 'ভাড়াটিয়াদের অনুরোধ এখানে দেখা যাবে।',
-  'Your requests and stays appear here.': 'আপনার অনুরোধ ও বুকিং এখানে দেখা যাবে।',
+  'Your requests and bookings appear here.': 'আপনার অনুরোধ ও বুকিং এখানে দেখা যাবে।',
   'Remove your review?': 'আপনার রিভিউ সরাবেন?',
   'You can write a new one later.': 'পরে আবার নতুন করে লিখতে পারবেন।',
   'Remove review': 'রিভিউ সরান',
   'Reviews of your listings appear here.': 'আপনার বিজ্ঞাপনের রিভিউ এখানে দেখা যাবে।',
-  'You can review a home once your stay has started.': 'থাকা শুরু হলে বাসার রিভিউ দিতে পারবেন।',
+  'You can review a property once your booking has started.':
+    'বুকিং শুরু হলে প্রপার্টির রিভিউ দিতে পারবেন।',
   Bookings: 'বুকিং',
   'Hello, {name}': 'শুভেচ্ছা, {name}',
   'Waiting for you': 'আপনার উত্তরের অপেক্ষায়',
   'Waiting for an answer': 'উত্তরের অপেক্ষায়',
-  'Approved stays': 'অনুমোদিত বুকিং',
+  'Approved bookings': 'অনুমোদিত বুকিং',
   'Reviews received': 'পাওয়া রিভিউ',
   'Reviews written': 'লেখা রিভিউ',
   'Dashboard sections': 'ড্যাশবোর্ডের অংশ',
-  'Homes and owners you saved.': 'আপনার পছন্দের বাসা ও মালিক।',
+  'Properties and owners you saved.': 'আপনার পছন্দের প্রপার্টি ও মালিক।',
   'Nothing saved yet': 'এখনো কিছু রাখা হয়নি',
-  'Tap the heart on a home or an owner to keep it here.':
-    'বাসা বা মালিকের পাশের হৃদয় চিহ্নে চাপ দিলে এখানে থাকবে।',
+  'Tap the heart on a property or an owner to keep it here.':
+    'প্রপার্টি বা মালিকের পাশের হৃদয় চিহ্নে চাপ দিলে এখানে থাকবে।',
 
   // Notifications
   Notifications: 'নোটিফিকেশন',
@@ -651,23 +687,23 @@ export default {
   'You are up to date': 'সব পড়া শেষ',
   'No notifications yet': 'এখনো কোনো নোটিফিকেশন নেই',
   'News about your bookings, reviews and leave requests appears here.':
-    'বুকিং, রিভিউ ও বাসা ছাড়ার অনুরোধের খবর এখানে আসবে।',
+    'বুকিং, রিভিউ ও আগে শেষ করার অনুরোধের খবর এখানে আসবে।',
   '(unread)': '(পড়া হয়নি)',
   'Mark as unread': 'না পড়া হিসেবে রাখুন',
   'Mark as read': 'পড়া হয়েছে',
 
   // Signing in and joining
   'Welcome back': 'আবার স্বাগতম',
-  'Sign in to book, list and keep track of your stays.':
-    'বুক করতে, বিজ্ঞাপন দিতে ও সব খেয়াল রাখতে সাইন ইন করুন।',
+  'Sign in to book, list and keep track of your rentals.':
+    'বুক করতে, বিজ্ঞাপন দিতে ও ভাড়ার খেয়াল রাখতে সাইন ইন করুন।',
   Email: 'ইমেইল',
   Password: 'পাসওয়ার্ড',
   'Signing in…': 'সাইন ইন হচ্ছে…',
   'New here? <a>Create an account</a>': 'নতুন এসেছেন? <a>অ্যাকাউন্ট খুলুন</a>',
   'I want to rent': 'আমি ভাড়া নিতে চাই',
-  'Book homes and review them': 'বাসা বুক করুন, রিভিউ দিন',
+  'Book properties and review them': 'প্রপার্টি বুক করুন, রিভিউ দিন',
   'I have a place to let': 'আমি ভাড়া দিতে চাই',
-  'List homes and choose tenants': 'বিজ্ঞাপন দিন, ভাড়াটিয়া বেছে নিন',
+  'List properties and choose tenants': 'বিজ্ঞাপন দিন, ভাড়াটিয়া বেছে নিন',
   'Join UrbanNest': 'UrbanNest-এ যোগ দিন',
   'It is free for tenants and owners.': 'ভাড়াটিয়া ও মালিক, কারও টাকা লাগে না।',
   'What brings you here?': 'আপনি কী চান?',
@@ -676,8 +712,8 @@ export default {
   '+880 1XXX XXXXXX': '+880 1XXX XXXXXX',
   'Shown on your listings so tenants can call you':
     'বিজ্ঞাপনে দেখানো হয়, যাতে ভাড়াটিয়ারা ফোন করতে পারেন',
-  'Private, except to an owner after you finish a stay with them':
-    'গোপন থাকে; শুধু যে মালিকের বাসায় থাকা শেষ করেছেন তিনি দেখতে পান',
+  'Private, except to an owner after a finished rental with them':
+    'গোপন থাকে; শুধু যে মালিকের কাছ থেকে নেওয়া ভাড়া শেষ হয়েছে তিনি দেখতে পান',
   'At least 8 characters, with a letter and a number': 'কমপক্ষে ৮ অক্ষর, একটি বর্ণ ও একটি সংখ্যাসহ',
   'Creating your account…': 'অ্যাকাউন্ট খোলা হচ্ছে…',
   'Create account': 'অ্যাকাউন্ট খুলুন',
@@ -752,8 +788,8 @@ export default {
   'A verified badge tells tenants that we checked who you are.':
     'যাচাইকৃত চিহ্ন দেখলে ভাড়াটিয়ারা বোঝেন, আমরা আপনাকে যাচাই করেছি।',
   'How can we check?': 'কীভাবে যাচাই করতে পারি?',
-  'For example: when we can call you, or which home we can visit.':
-    'যেমন: কখন ফোন করা যায়, বা কোন বাসা দেখতে আসা যায়।',
+  'For example: when we can call you, or which property we can visit.':
+    'যেমন: কখন ফোন করা যায়, বা কোন প্রপার্টি দেখতে আসা যায়।',
   'Only administrators read this. Do not send ID numbers or documents.':
     'শুধু অ্যাডমিনরা এটি পড়েন। পরিচয়পত্রের নম্বর বা কাগজ পাঠাবেন না।',
   'Ask for a check': 'যাচাইয়ের অনুরোধ করুন',
@@ -819,18 +855,18 @@ export default {
   'UrbanNest connects tenants and owners in Bangladesh directly, with reviews on both sides.':
     'UrbanNest বাংলাদেশের ভাড়াটিয়া ও মালিককে সরাসরি যুক্ত করে, দুই পক্ষেরই রিভিউসহ।',
   'About UrbanNest': 'UrbanNest সম্পর্কে',
-  'UrbanNest is a place to rent homes, shops, offices and land in Bangladesh straight from their owners. There is no agent in the middle and no fee, for either side.':
-    'UrbanNest থেকে বাংলাদেশের বাসা, দোকান, অফিস ও জমি সরাসরি মালিকের কাছ থেকে ভাড়া নেওয়া যায়। মাঝে কোনো দালাল নেই, কোনো পক্ষেরই ফি নেই।',
+  'UrbanNest is a place to rent or lease homes, shops, commercial space and land in Bangladesh straight from their owners. There is no agent in the middle and no fee, for either side.':
+    'UrbanNest থেকে বাংলাদেশের বাসা, দোকান, বাণিজ্যিক জায়গা ও জমি সরাসরি মালিকের কাছ থেকে ভাড়া বা লিজ নেওয়া যায়। মাঝে কোনো দালাল নেই, কোনো পক্ষেরই ফি নেই।',
   'What we care about': 'যা আমাদের কাছে গুরুত্বপূর্ণ',
-  '<strong>Reviews that mean something.</strong> Only someone whose approved stay has started can review a home, and only people who have had a booking together can rate each other.':
-    '<strong>বিশ্বাসযোগ্য রিভিউ।</strong> অনুমোদিত বুকিং শুরু হয়েছে এমন মানুষই শুধু বাসার রিভিউ দিতে পারেন, আর যাঁদের মধ্যে বুকিং হয়েছে শুধু তাঁরাই একে অন্যকে রেটিং দিতে পারেন।',
-  '<strong>No double bookings.</strong> Two approved stays can never share a day.':
+  '<strong>Reviews that mean something.</strong> Only someone whose approved booking has started can review a property, and only people who have had a booking together can rate each other.':
+    '<strong>বিশ্বাসযোগ্য রিভিউ।</strong> অনুমোদিত বুকিং শুরু হয়েছে এমন মানুষই শুধু প্রপার্টির রিভিউ দিতে পারেন, আর যাঁদের মধ্যে বুকিং হয়েছে শুধু তাঁরাই একে অন্যকে রেটিং দিতে পারেন।',
+  '<strong>No double bookings.</strong> Two approved bookings can never share a day.':
     '<strong>একই দিনে দুই বুকিং নয়।</strong> অনুমোদিত দুটি বুকিং কখনো একই দিনে পড়তে পারে না।',
   '<strong>Private by default.</strong> Tenants’ contact details are not shown to the public.':
     '<strong>গোপনীয়তা আগে।</strong> ভাড়াটিয়ার যোগাযোগের তথ্য সবাইকে দেখানো হয় না।',
   'What it is not': 'যা UrbanNest নয়',
-  'UrbanNest does not own or inspect the homes, handle payments, or give legal advice. See a place yourself before you agree to anything.':
-    'UrbanNest বাসার মালিক নয়, বাসা যাচাই করে না, টাকার লেনদেন করে না, আইনি পরামর্শও দেয় না। কিছুতে রাজি হওয়ার আগে জায়গাটি নিজে দেখে নিন।',
+  'UrbanNest does not own or inspect the properties, handle payments, or give legal advice. See a place yourself before you agree to anything.':
+    'UrbanNest প্রপার্টির মালিক নয়, প্রপার্টি যাচাই করে না, টাকার লেনদেন করে না, আইনি পরামর্শও দেয় না। কিছুতে রাজি হওয়ার আগে জায়গাটি নিজে দেখে নিন।',
   'Who makes it': 'কে বানিয়েছেন',
   'UrbanNest is built and looked after by Utsha Basak. The code is public under the MIT licence on <github>GitHub</github>. Questions are welcome on the <contact>contact page</contact>.':
     'UrbanNest বানিয়েছেন ও দেখাশোনা করেন Utsha Basak। MIT লাইসেন্সে এর কোড <github>GitHub</github>-এ সবার জন্য উন্মুক্ত। প্রশ্ন থাকলে <contact>যোগাযোগের পাতায়</contact> লিখুন।',
@@ -862,38 +898,38 @@ export default {
   'Get an answer': 'উত্তর পান',
   'The owner approves or declines, and you are told either way. You can cancel at any time.':
     'মালিক অনুমোদন করেন বা ফিরিয়ে দেন, দুই ক্ষেত্রেই আপনি জানতে পারবেন। যেকোনো সময় বাতিল করা যায়।',
-  'Live there': 'সেখানে থাকুন',
-  'Need to go sooner? Send a leave request, and the owner chooses the day your stay ends.':
-    'আগে ছাড়তে হবে? অনুরোধ পাঠান, কোন দিন শেষ হবে তা মালিক ঠিক করবেন।',
+  'Use it': 'ব্যবহার করুন',
+  'Need to end sooner? Send a leave request, and the owner chooses the day your rental ends.':
+    'আগে শেষ করতে হবে? অনুরোধ পাঠান, কোন দিন শেষ হবে তা মালিক ঠিক করবেন।',
   'Say how it was': 'কেমন ছিল জানান',
-  'Review the home once your stay has started, and rate the owner.':
-    'থাকা শুরু হলে বাসার রিভিউ দিন, মালিককেও রেটিং দিন।',
+  'Review the property once your booking has started, and rate the owner.':
+    'বুকিং শুরু হলে প্রপার্টির রিভিউ দিন, মালিককেও রেটিং দিন।',
   'Photos, a title, a rent and what the place offers. It is live as soon as you publish.':
     'ছবি, শিরোনাম, ভাড়া আর কী কী আছে লিখুন। প্রকাশ করলেই সবাই দেখতে পাবে।',
   'Read the requests': 'অনুরোধ পড়ুন',
   'Each one shows the dates, the total, the message, and how other owners rated the tenant.':
     'প্রতিটিতে তারিখ, মোট ভাড়া, বার্তা আর অন্য মালিকদের দেওয়া রেটিং থাকে।',
   'Approve or decline': 'অনুমোদন করুন বা ফিরিয়ে দিন',
-  'Two approved stays can never overlap. A home shows as booked while someone lives there.':
-    'অনুমোদিত দুটি বুকিং কখনো মিলে যায় না। কেউ থাকলে বাসাটি “বুক করা” দেখায়।',
+  'Two approved bookings can never overlap. A property shows as booked while someone rents it.':
+    'অনুমোদিত দুটি বুকিং কখনো মিলে যায় না। ভাড়া চলার সময় প্রপার্টিটি “বুক করা” দেখায়।',
   'Handle early leaves': 'আগে ছাড়ার অনুরোধ সামলান',
-  'End the stay at once, at the end of this month or the next, or keep the agreed date.':
-    'এখনই, এই মাসের বা আগামী মাসের শেষে থাকা শেষ করুন, অথবা আগের তারিখই রাখুন।',
+  'End the rental at once, at the end of this month or the next, or keep the agreed date.':
+    'এখনই, এই মাসের বা আগামী মাসের শেষে ভাড়া শেষ করুন, অথবা আগের তারিখই রাখুন।',
   'Rate your tenant': 'ভাড়াটিয়াকে রেটিং দিন',
-  'Your rating helps the next owner. After a finished stay you can see the tenant’s phone number.':
-    'আপনার রেটিং পরের মালিকের কাজে লাগবে। থাকা শেষ হলে ভাড়াটিয়ার ফোন নম্বর দেখতে পাবেন।',
+  'Your rating helps the next owner. After a finished rental you can see the tenant’s phone number.':
+    'আপনার রেটিং পরের মালিকের কাজে লাগবে। ভাড়া শেষ হলে ভাড়াটিয়ার ফোন নম্বর দেখতে পাবেন।',
   'Does UrbanNest take payments?': 'UrbanNest কি টাকা নেয়?',
   'No. You and the other person arrange the rent and any deposit between you. Never send money before you have seen the place and signed an agreement.':
     'না। ভাড়া ও জামানত আপনারা দুজনে মিলে ঠিক করবেন। জায়গা না দেখে ও চুক্তি সই না করে কখনো টাকা পাঠাবেন না।',
   'Who can see my phone number?': 'আমার ফোন নম্বর কে দেখতে পায়?',
-  'An owner’s phone and email are on their listings. A tenant’s are private: only the tenant, the administrators, and an owner they have finished a stay with can see them.':
-    'মালিকের ফোন ও ইমেইল তাঁর বিজ্ঞাপনে থাকে। ভাড়াটিয়ারটি গোপন: শুধু তিনি নিজে, অ্যাডমিন, আর যে মালিকের বাসায় তিনি থাকা শেষ করেছেন, তাঁরা দেখতে পান।',
+  'An owner’s phone and email are on their listings. A tenant’s are private: only the tenant, the administrators, and an owner they have finished a rental with can see them.':
+    'মালিকের ফোন ও ইমেইল তাঁর বিজ্ঞাপনে থাকে। ভাড়াটিয়ারটি গোপন: শুধু তিনি নিজে, অ্যাডমিন, আর যে মালিকের সঙ্গে তাঁর ভাড়া শেষ হয়েছে, তাঁরা দেখতে পান।',
   'How is the total worked out?': 'মোট ভাড়া কীভাবে হিসাব হয়?',
-  'The rent is for 30 days. A stay of 45 days at ৳30,000 a month comes to ৳45,000.':
+  'The rent is for 30 days. A rental of 45 days at ৳30,000 a month comes to ৳45,000.':
     'ভাড়া ৩০ দিনের জন্য। মাসে ৳৩০,০০০ হলে ৪৫ দিনের ভাড়া ৳৪৫,০০০।',
   'Is there a rental agreement?': 'ভাড়ার চুক্তি কি আছে?',
   'Yes, if the two of you want one. For an approved booking the owner adds the deposit and the house rules, you both agree on the site, and each can download it. It is a starting point and not legal advice.':
-    'হ্যাঁ, দুজনে চাইলে। বুকিং অনুমোদিত হলে মালিক জামানত ও বাসার নিয়ম লেখেন, দুজনে সাইটেই রাজি হন, আর দুজনেই তা নামাতে পারেন। এটি একটি শুরু, আইনি পরামর্শ নয়।',
+    'হ্যাঁ, দুজনে চাইলে। বুকিং অনুমোদিত হলে মালিক জামানত ও প্রপার্টির নিয়ম লেখেন, দুজনে সাইটেই রাজি হন, আর দুজনেই তা নামাতে পারেন। এটি একটি শুরু, আইনি পরামর্শ নয়।',
   'Can I be a tenant and an owner?': 'আমি কি একসঙ্গে ভাড়াটিয়া ও মালিক হতে পারি?',
   'One account has one role at a time. You can switch in Settings once you have no live listings.':
     'এক অ্যাকাউন্টে একবারে একটিই ভূমিকা। কোনো চালু বিজ্ঞাপন না থাকলে সেটিংস থেকে বদলাতে পারবেন।',
@@ -916,7 +952,7 @@ export default {
   'Your password, only as a one-way bcrypt hash that cannot be turned back into it.':
     'আপনার পাসওয়ার্ড, শুধু একমুখী bcrypt হ্যাশ হিসেবে, যা থেকে আসল পাসওয়ার্ড ফেরত পাওয়া যায় না।',
   'What you do here: listings, bookings, viewings, messages, rent records, rental agreements, reviews, ratings, favourites and saved searches.':
-    'আপনি এখানে যা করেন: বিজ্ঞাপন, বুকিং, বাসা দেখা, বার্তা, ভাড়ার হিসাব, চুক্তি, রিভিউ, রেটিং, পছন্দের তালিকা ও রাখা খোঁজ।',
+    'আপনি এখানে যা করেন: বিজ্ঞাপন, বুকিং, প্রপার্টি দেখা, বার্তা, ভাড়ার হিসাব, চুক্তি, রিভিউ, রেটিং, পছন্দের তালিকা ও রাখা খোঁজ।',
   'Short-lived technical logs of requests, including the network address, to keep the site safe.':
     'সাইট নিরাপদ রাখতে অল্প সময়ের কারিগরি লগ, যাতে নেটওয়ার্ক ঠিকানাও থাকে।',
   'Who can see it': 'কে দেখতে পায়',
@@ -924,8 +960,8 @@ export default {
     'সবাই: আপনার নাম, ছবি, ভূমিকা, আপনার লেখা রিভিউ ও পাওয়া রেটিং।',
   'Everyone, if you are an owner: the phone and email on your listings.':
     'আপনি মালিক হলে সবাই: বিজ্ঞাপনে দেওয়া ফোন ও ইমেইল।',
-  'If you are a tenant, only the owner of a home you have finished a stay in can see your email and phone.':
-    'আপনি ভাড়াটিয়া হলে, শুধু যে বাসায় থাকা শেষ করেছেন তার মালিক আপনার ইমেইল ও ফোন দেখতে পান।',
+  'If you are a tenant, only the owner of a property you have finished renting can see your email and phone.':
+    'আপনি ভাড়াটিয়া হলে, শুধু যে প্রপার্টির ভাড়া শেষ হয়েছে তার মালিক আপনার ইমেইল ও ফোন দেখতে পান।',
   'The administrators, to help members and remove abuse.':
     'অ্যাডমিনরা, সদস্যদের সাহায্য করতে ও অপব্যবহার ঠেকাতে।',
   'If you ask for the verified badge, the note you write is read by administrators only.':
@@ -935,8 +971,8 @@ export default {
   'We do not sell your data, show advertising, or use tracking or analytics services.':
     'আমরা আপনার তথ্য বিক্রি করি না, বিজ্ঞাপন দেখাই না, আর নজরদারি বা বিশ্লেষণের কোনো সেবা ব্যবহার করি না।',
   'In your browser': 'আপনার ব্রাউজারে',
-  'Two cookies are needed: one keeps you signed in for up to seven days, and one protects forms against forged requests. Your browser also remembers your light or dark choice, the homes you looked at recently, and the ones you are comparing. Those never leave your device.':
-    'দুটি কুকি দরকার হয়: একটি আপনাকে সর্বোচ্চ সাত দিন সাইন ইন রাখে, অন্যটি জাল অনুরোধ থেকে ফর্ম রক্ষা করে। আপনার ব্রাউজার হালকা বা গাঢ় রং, সম্প্রতি দেখা বাসা আর তুলনার বাসাও মনে রাখে। সেগুলো কখনো আপনার ডিভাইসের বাইরে যায় না।',
+  'Two cookies are needed: one keeps you signed in for up to seven days, and one protects forms against forged requests. Your browser also remembers your light or dark choice, the properties you looked at recently, and the ones you are comparing. Those never leave your device.':
+    'দুটি কুকি দরকার হয়: একটি আপনাকে সর্বোচ্চ সাত দিন সাইন ইন রাখে, অন্যটি জাল অনুরোধ থেকে ফর্ম রক্ষা করে। আপনার ব্রাউজার হালকা বা গাঢ় রং, সম্প্রতি দেখা প্রপার্টি আর তুলনার প্রপার্টিও মনে রাখে। সেগুলো কখনো আপনার ডিভাইসের বাইরে যায় না।',
   'Photos you add are stored by Cloudinary, a photo hosting service, and removed there when you delete them. Your browser loads photos from there, or from another site that an owner linked to, and that site can see your network address.':
     'আপনার দেওয়া ছবি Cloudinary নামের একটি ছবি রাখার সেবায় থাকে, আর আপনি মুছলে সেখান থেকেও মুছে যায়। আপনার ব্রাউজার সেখান থেকে, অথবা মালিকের দেওয়া অন্য কোনো সাইটের লিংক থেকে ছবি আনে, আর সেই সাইট আপনার নেটওয়ার্ক ঠিকানা দেখতে পায়।',
   'Emails are sent through Gmail, so Google handles your address and the text of the email. You get notices only after you confirm your address, and you can switch them off in Settings.':
@@ -953,8 +989,8 @@ export default {
     'ভাড়াটিয়া বা মালিক হিসেবে UrbanNest ব্যবহারের নিয়ম।',
   'Terms of use': 'ব্যবহারের শর্তাবলি',
   'What UrbanNest does': 'UrbanNest কী করে',
-  'UrbanNest lets owners list places and tenants ask to book them. Any rental agreement is between the two of you. UrbanNest is not part of it, takes no payment, and does not check the homes. A verified badge means that an administrator checked who the owner is, and nothing more.':
-    'UrbanNest-এ মালিকেরা জায়গার বিজ্ঞাপন দেন আর ভাড়াটিয়ারা বুকিংয়ের অনুরোধ করেন। ভাড়ার চুক্তি শুধু আপনাদের দুজনের মধ্যে। UrbanNest তার অংশ নয়, টাকা নেয় না, আর বাসা যাচাই করে না। যাচাইকৃত চিহ্নের মানে শুধু এই যে একজন অ্যাডমিন মালিকের পরিচয় দেখেছেন।',
+  'UrbanNest lets owners list places and tenants ask to book them. Any rental agreement is between the two of you. UrbanNest is not part of it, takes no payment, and does not check the properties. A verified badge means that an administrator checked who the owner is, and nothing more.':
+    'UrbanNest-এ মালিকেরা জায়গার বিজ্ঞাপন দেন আর ভাড়াটিয়ারা বুকিংয়ের অনুরোধ করেন। ভাড়ার চুক্তি শুধু আপনাদের দুজনের মধ্যে। UrbanNest তার অংশ নয়, টাকা নেয় না, আর প্রপার্টি যাচাই করে না। যাচাইকৃত চিহ্নের মানে শুধু এই যে একজন অ্যাডমিন মালিকের পরিচয় দেখেছেন।',
   'Give your real name and a phone number that reaches you.': 'আসল নাম ও চালু ফোন নম্বর দিন।',
   'Keep your password to yourself. You are responsible for what happens under your account.':
     'পাসওয়ার্ড কাউকে দেবেন না। আপনার অ্যাকাউন্টে যা হয় তার দায়িত্ব আপনার।',

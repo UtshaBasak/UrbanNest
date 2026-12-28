@@ -5,6 +5,7 @@ import { useCreateBooking } from '../api/queries';
 import { useAuth } from '../context/AuthContext';
 import { estimateTotal, findClash, isBookable, toDateInput } from '../utils/booking';
 import { formatDate, formatPeriod, formatTaka, plural } from '../utils/format';
+import { isHome } from '../utils/kinds';
 import { Alert } from './ui';
 import { Field } from './ui/Field';
 import { t } from '../i18n';
@@ -47,7 +48,7 @@ const BookingForm = ({ property }) => {
     >
       <div className="grid grid-cols-2 gap-3">
         <Field
-          label={t('Move in')}
+          label={t('From')}
           type="date"
           required
           min={today}
@@ -55,7 +56,7 @@ const BookingForm = ({ property }) => {
           onChange={set('startDate')}
         />
         <Field
-          label={t('Move out')}
+          label={t('Until')}
           type="date"
           required
           min={startDate || today}
@@ -69,9 +70,13 @@ const BookingForm = ({ property }) => {
         maxLength={500}
         value={form.message}
         onChange={set('message')}
-        placeholder={t('Who will live here, and when could you visit?')}
+        placeholder={
+          isHome(property.type)
+            ? t('Who will live here, and when could you visit?')
+            : t('What will you use it for, and when could you visit?')
+        }
       />
-      {bothDates && !estimate && <Alert>{t('Move-out has to be after move-in.')}</Alert>}
+      {bothDates && !estimate && <Alert>{t('The last day has to be after the first.')}</Alert>}
       {clash && (
         <Alert>
           {t('Someone has {clash}. Please choose other dates.', { clash: formatPeriod(clash) })}
@@ -119,7 +124,7 @@ export const BookingPanel = ({ property }) => {
     body = <p className="text-ink-muted">{t('Booking is for tenant accounts.')}</p>;
   }
   return (
-    <section className="card p-6" aria-label={t('Book this home')}>
+    <section className="card p-6" aria-label={t('Book this property')}>
       <p className="mb-4 font-display text-3xl font-bold">
         {formatTaka(property.price)}
         <span className="font-sans text-base font-medium text-ink-muted"> {t('/month')}</span>

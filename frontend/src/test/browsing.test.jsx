@@ -35,7 +35,7 @@ describe('the home page', () => {
 describe('the list of homes', () => {
   it('takes its filters from the address, and each one can be removed', async () => {
     const { sent } = openApp('/properties?type=Shop&maxPrice=20000&page=2');
-    await screen.findByText('No homes match');
+    await screen.findByText('No properties match');
     expect(sent('GET /properties')[0].query).toMatchObject({
       type: 'Shop',
       maxPrice: '20000',
@@ -78,8 +78,8 @@ describe('a home', () => {
       },
     });
   const pick = async (from, to) => {
-    await userEvent.type(await screen.findByLabelText('Move in'), from);
-    await userEvent.type(screen.getByLabelText('Move out'), to);
+    await userEvent.type(await screen.findByLabelText('From'), from);
+    await userEvent.type(screen.getByLabelText('Until'), to);
   };
 
   it('asks a visitor to sign in before booking', async () => {
@@ -110,7 +110,7 @@ describe('a home', () => {
   it('gives its owner the tools to manage it instead', async () => {
     show({}, owner);
     expect(await screen.findByRole('link', { name: 'Edit' })).toBeInTheDocument();
-    expect(screen.queryByLabelText('Move in')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('From')).not.toBeInTheDocument();
   });
 
   it('says so when it does not exist', async () => {

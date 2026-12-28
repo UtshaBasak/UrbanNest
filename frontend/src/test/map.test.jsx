@@ -52,9 +52,9 @@ describe('the map', () => {
     await act(async () => {}); // lets the map start listening
     fireEvent.click(map, { clientX: 300, clientY: 300 });
     await waitFor(() => expect(screen.getByLabelText('Latitude')).not.toHaveValue(null));
-    expect(await screen.findByTitle('The home')).toBeInTheDocument();
+    expect(await screen.findByTitle('The property')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Remove the pin' }));
     expect(screen.getByLabelText('Longitude')).toHaveValue(null);
-    expect(screen.queryByTitle('The home')).not.toBeInTheDocument();
+    expect(screen.queryByTitle('The property')).not.toBeInTheDocument();
   });
 });

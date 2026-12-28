@@ -22,11 +22,11 @@ import { t } from '../i18n';
 const COPY = {
   owner: [
     t('Owners'),
-    t('People who let their own homes, rated by the tenants who stayed with them.'),
+    t('People who let their own property, rated by the tenants who rented from them.'),
   ],
   tenant: [
     t('Tenants'),
-    t('People who rent here, rated by the owners they stayed with. Contact details stay private.'),
+    t('People who rent here, rated by the owners they rented from. Contact details are private.'),
   ],
 };
 

@@ -333,7 +333,7 @@ const searchChange = { refresh: ['saved-searches'] };
 export const useSaveSearch = () =>
   useChange((search) => http.post('/saved-searches', search), {
     ...searchChange,
-    success: t('Search saved. We tell you when a new home matches.'),
+    success: t('Search saved. We tell you when a new property matches.'),
   });
 export const usePauseSearch = () =>
   useChange(({ id, paused }) => http.put(`/saved-searches/${id}`, { paused }), searchChange);

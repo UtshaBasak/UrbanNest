@@ -52,7 +52,7 @@ const PropertyReviews = () => {
       {error && <ErrorState error={error} onRetry={refetch} />}
       {data?.stats.totalReviews === 0 && (
         <EmptyState icon={MessageSquareText} title={t('No reviews yet')}>
-          {t('Tenants can write one once their stay has started.')}
+          {t('Tenants can write one once their booking has started.')}
         </EmptyState>
       )}
       {data?.stats.totalReviews > 0 && (

@@ -41,13 +41,13 @@ const PropertyReviewNew = () => {
         <EmptyState
           icon={MessageSquareOff}
           title={
-            eligibility?.alreadyReviewed ? t('You have reviewed this home') : t('Not just yet')
+            eligibility?.alreadyReviewed ? t('You have reviewed this property') : t('Not just yet')
           }
           action={back}
         >
           {eligibility?.alreadyReviewed
-            ? t('Each stay gets one review. You can remove yours from your dashboard.')
-            : t('You can review a home once your approved stay there has started.')}
+            ? t('Each property gets one review from you. You can remove it from your dashboard.')
+            : t('You can review a property once your approved booking has started.')}
         </EmptyState>
       ) : (
         <form
@@ -70,7 +70,7 @@ const PropertyReviewNew = () => {
             maxLength={MAX}
             value={comment}
             onChange={(event) => setComment(event.target.value)}
-            placeholder={t('What was it like to live there? What should the next tenant know?')}
+            placeholder={t('What was it like to rent this? What should the next tenant know?')}
             hint={t('{n} of {MAX} characters', { n: comment.length, MAX })}
           />
           {review.error && <Alert>{review.error.message}</Alert>}

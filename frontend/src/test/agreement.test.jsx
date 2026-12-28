@@ -39,10 +39,11 @@ it('the owner fills in the rest, agrees and sends it', async () => {
       },
     },
   });
-  await userEvent.type(await screen.findByLabelText('House rules'), 'No smoking');
+  await userEvent.type(await screen.findByLabelText('Rules for the property'), 'No smoking');
   await userEvent.click(screen.getByRole('button', { name: 'Agree and send' }));
   expect(await screen.findByText('Waiting for the tenant')).toBeInTheDocument();
   expect(sent('PUT /agreements/b1')[0].data).toEqual({
+    purpose: 'Living, for the tenant and their family',
     deposit: 30000,
     noticeDays: 30,
     bills: '',

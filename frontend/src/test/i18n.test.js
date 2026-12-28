@@ -3,7 +3,8 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import bn from '../i18n/bn';
 import { loadLanguage, t } from '../i18n';
-import { AMENITIES, AVAILABILITY, PROPERTY_TYPES } from '../utils/options';
+import { FEATURES } from '../utils/kinds';
+import { AVAILABILITY, PROPERTY_TYPES } from '../utils/options';
 
 const SRC = path.resolve(import.meta.dirname, '..');
 const TEXT = /\b(?:t|rich)\(\s*(['"])((?:\\.|(?!\1)[^\\])*)\1/gs;
@@ -11,7 +12,7 @@ const COUNTED = /\bplural\([^,]+,\s*'([^']+)'/g;
 
 // Every text the code passes to t(), rich() and plural()
 const used = () => {
-  const found = new Set([...PROPERTY_TYPES, ...AVAILABILITY, ...AMENITIES]);
+  const found = new Set([...PROPERTY_TYPES, ...AVAILABILITY, ...Object.values(FEATURES).flat()]);
   for (const file of fs.readdirSync(SRC, { recursive: true })) {
     if (!/\.jsx?$/.test(file) || /^(test|i18n)\b/.test(file) || /\.test\./.test(file)) continue;
     const code = fs.readFileSync(path.join(SRC, file), 'utf8');
@@ -28,7 +29,7 @@ describe('the Bangla dictionary', () => {
   });
 
   it('keeps the same placeholders and links', () => {
-    const counted = ['day', 'listing', 'owner', 'review', 'star', 'stay'];
+    const counted = ['day', 'listing', 'owner', 'review', 'star', 'rental'];
     const broken = Object.entries(bn).filter(
       ([english, bangla]) =>
         !counted.includes(english) && marks(english).join() !== marks(bangla).join()

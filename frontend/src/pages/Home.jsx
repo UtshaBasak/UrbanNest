@@ -38,7 +38,11 @@ const TYPE_ICONS = {
   Land: LandPlot,
 };
 const STEPS = [
-  [Search, t('Find a place'), t('Search by area, rent and size, then put two homes side by side.')],
+  [
+    Search,
+    t('Find a place'),
+    t('Search by area, rent and size, then put two properties side by side.'),
+  ],
   [
     MessagesSquare,
     t('Ask to book'),
@@ -46,8 +50,8 @@ const STEPS = [
   ],
   [
     KeyRound,
-    t('Move in'),
-    t('The owner answers, and you both keep track of the stay from your dashboards.'),
+    t('Start renting'),
+    t('The owner answers, and you both keep track of the rental from your dashboards.'),
   ],
 ];
 
@@ -63,7 +67,7 @@ const HeroSearch = () => {
   return (
     <form
       onSubmit={submit}
-      aria-label={t('Find a home')}
+      aria-label={t('Find a property')}
       className="grid gap-4 rounded-3xl bg-surface p-5 shadow-lift sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_auto] lg:items-end"
     >
       <Field
@@ -109,11 +113,11 @@ const Hero = () => {
       />
       <div className="wrap relative pt-14 pb-40 sm:pt-20 sm:pb-52">
         <h1 className="max-w-3xl text-4xl leading-[1.08] text-white sm:text-6xl">
-          {t('Rent a home from the person who owns it')}
+          {t('Rent or lease straight from the owner')}
         </h1>
         <p className="mt-5 max-w-xl text-lg text-white/85">
           {t(
-            'Flats, houses, shops and land across Bangladesh, with reviews from people who have lived there.'
+            'Flats, houses, shops, commercial space and land across Bangladesh, with reviews from people who rented them.'
           )}
         </p>
         <div className="mt-8">
@@ -218,7 +222,7 @@ const Home = () => {
       {suggested.data?.length > 0 && (
         <Shelf
           title={t('Picked for you, {name}', { name: user.name.split(' ')[0] })}
-          note={t('Like the homes you saved and booked')}
+          note={t('Like the properties you saved and booked')}
         >
           <PropertyGrid properties={suggested.data.slice(0, 4)} />
         </Shelf>
@@ -232,7 +236,7 @@ const Home = () => {
       </Shelf>
       <Browse />
       {topRated.data?.properties.length > 0 && (
-        <Shelf title={t('Loved by tenants')} note={t('Rated by people who have lived there')}>
+        <Shelf title={t('Loved by tenants')} note={t('Rated by people who rented there')}>
           <PropertyGrid properties={topRated.data.properties.slice(0, 4)} />
         </Shelf>
       )}

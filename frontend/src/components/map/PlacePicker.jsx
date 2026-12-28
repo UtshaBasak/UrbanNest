@@ -31,9 +31,11 @@ const PlacePicker = ({ latitude, longitude, onPick }) => {
   useEffect(() => {
     if (!map || !placed) return undefined;
     const place = [Number(latitude), Number(longitude)];
-    const marker = L.marker(place, { icon: pin(), draggable: true, title: t('The home') }).addTo(
-      map
-    );
+    const marker = L.marker(place, {
+      icon: pin(),
+      draggable: true,
+      title: t('The property'),
+    }).addTo(map);
     marker.on('dragend', () => {
       const { lat, lng } = marker.getLatLng().wrap();
       pick.current({ latitude: round(lat), longitude: round(lng) });

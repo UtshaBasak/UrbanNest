@@ -80,7 +80,7 @@ const ManagePanel = ({ property }) => {
     const agreed = await confirm({
       title: t('Remove this listing?'),
       message: t(
-        'It disappears from the site, and requests still waiting are declined. Past stays keep their record.'
+        'It disappears from the site, and requests still waiting are declined. Past rentals keep their record.'
       ),
       action: t('Remove listing'),
     });
@@ -196,7 +196,7 @@ const Reviews = ({ property }) => {
 };
 
 const Related = ({ property }) => {
-  const { data } = useProperties({ type: t(property.type || 'Home'), limit: 5 });
+  const { data } = useProperties({ type: property.type, limit: 5 });
   const others = (data?.properties || []).filter(({ _id }) => _id !== property._id).slice(0, 4);
   if (!others.length) return null;
   return (
@@ -224,11 +224,11 @@ const PropertyDetails = () => {
     if (found) rememberViewed(id);
   }, [found, id]);
 
-  if (isPending) return <Spinner label={t('Loading this home')} />;
+  if (isPending) return <Spinner label={t('Loading this property')} />;
   if (error) {
     return (
       <div className="wrap py-16">
-        <Seo title={t('Home not found')} noIndex />
+        <Seo title={t('Property not found')} noIndex />
         <ErrorState heading="h1" error={error} onRetry={refetch} />
       </div>
     );
@@ -252,7 +252,7 @@ const PropertyDetails = () => {
             <StatusBadge status={property.availabilityStatus} />
             <span className="text-sm text-ink-muted">
               {t('{type} · ID {propertyId}', {
-                type: property.type,
+                type: t(property.type || 'Property'),
                 propertyId: property.propertyId,
               })}
             </span>
