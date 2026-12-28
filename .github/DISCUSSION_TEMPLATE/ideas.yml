@@ -1,0 +1,40 @@
+title: '[Idea] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping to shape UrbanNest. Have a look at the
+        [roadmap](https://github.com/UtshaBasak/UrbanNest/issues?q=label%3Aroadmap) and the ideas
+        already here first. If yours is among them, upvote it and add your thoughts.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of idea is it?
+      options:
+        - A new feature
+        - An upgrade to an existing feature
+        - An easier, faster or clearer way to do something
+    validations:
+      required: true
+  - type: checkboxes
+    id: who
+    attributes:
+      label: Who would it help?
+      options:
+        - label: Tenants
+        - label: Owners
+        - label: Administrators
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      placeholder: Let tenants save a search and hear about new homes that match it.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      placeholder: Good flats in my area are gone within a day, and I have to check every evening.
+    validations:
+      required: true

@@ -1,0 +1,44 @@
+# Changelog
+
+All notable changes are listed here, in the style of [Keep a Changelog](https://keepachangelog.com).
+Versions will follow [Semantic Versioning](https://semver.org).
+
+## [Unreleased]
+
+The site was rebuilt and prepared for its first deployment.
+
+### Added
+
+- New design in light and dark, for phones first, with shared components and illustrations
+- Home page with search, areas, types, best rated, picked for you and seen recently
+- Live totals and taken dates on listings, a photo viewer, amenities and a map link
+- Search filters that live in the address
+- Reasons when declining a request; reviews and ratings notify the person they are about
+- Admin overview with six months of activity, and switching accounts off and on
+- Password change, which signs out other devices
+- How it works, About, Contact, Privacy and Terms pages
+- `npm run demo` and `npm run seed`
+- `sitemap.xml`, `robots.txt` and `security.txt`
+- Dockerfile, Compose file and Render Blueprint
+- Tests for the API and the site, ESLint, Prettier, and CI that runs them
+- Community files, issue and discussion forms, wiki and project board
+
+### Changed
+
+- The API serves the built site itself, with a strict content policy
+- Photos are sent as addresses that browsers can cache, not inside every response
+- A stay completes by itself after its last day, and the home becomes available again
+- New passwords need 8 characters with a letter and a number
+- Listing photos must be uploaded or have an `https` address, and SVG files are refused
+
+### Fixed
+
+- Tenants' names, email addresses and phone numbers could be read by anyone
+- Two overlapping requests approved at the same moment could both succeed
+- Normal browsing could use up the limit on sign-in attempts
+- A leave request could show an end date after the booking's own
+- Administrators could not save their profile
+- Prices showed the wrong currency on the owner dashboard
+- The home page showed made-up numbers, and the footer contact details that were not ours
+
+[Unreleased]: https://github.com/UtshaBasak/UrbanNest/commits/main

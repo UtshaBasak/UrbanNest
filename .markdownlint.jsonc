@@ -1,0 +1,9 @@
+{
+  "default": true,
+  // Table rows and links cannot be wrapped
+  "MD013": false,
+  // The changelog repeats "Added" and "Fixed" under every version
+  "MD024": { "siblings_only": true },
+  // The pull request template starts at the second level by design
+  "MD041": false,
+}

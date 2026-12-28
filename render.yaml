@@ -1,0 +1,31 @@
+# Render Blueprint: one web service that runs the API and serves the built site. Sharing one address
+# keeps the sign-in cookie first-party, so it works in every browser.
+#
+# Render > New > Blueprint > this repository. Values with `sync: false` are asked for there and are
+# never kept in the repository.
+
+services:
+  - type: web
+    name: urbannest
+    runtime: node
+    plan: free
+    # The nearest region to Bangladesh. Keep the MongoDB Atlas cluster in Singapore too.
+    region: singapore
+    branch: main
+    buildCommand: >-
+      npm ci --prefix frontend --include=dev --ignore-scripts &&
+      npm run build --prefix frontend &&
+      npm ci --prefix backend --omit=dev --ignore-scripts
+    startCommand: node backend/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      # MongoDB Atlas connection string, with the database name: ...mongodb.net/urbannest?...
+      - key: MONGO_URI
+        sync: false
+      # Signs the sign-in cookies. Changing it signs everyone out.
+      - key: JWT_SECRET
+        generateValue: true

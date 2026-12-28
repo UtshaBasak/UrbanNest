@@ -1,0 +1,67 @@
+name: Clone count
+
+# GitHub keeps clone numbers for 14 days. Once a day this saves them to the traffic-data branch.
+#
+# Reading them needs the TRAFFIC_TOKEN secret: a fine-grained token for this repository with
+# "Administration: Read-only". Until it is added, the run ends with a notice and does nothing.
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: traffic
+  cancel-in-progress: false
+
+jobs:
+  clones:
+    name: Save clone numbers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      HAS_TOKEN: ${{ secrets.TRAFFIC_TOKEN != '' }}
+    steps:
+      - name: Explain the missing secret
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::Add the TRAFFIC_TOKEN secret to start counting clones (see this workflow)."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.HAS_TOKEN == 'true'
+        with:
+          sparse-checkout: scripts/traffic-clones.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Fetch the last 14 days
+        if: env.HAS_TOKEN == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+        run: gh api "repos/${GITHUB_REPOSITORY}/traffic/clones" > "$RUNNER_TEMP/clones.json"
+
+      - name: Add them to the record
+        if: env.HAS_TOKEN == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$remote" traffic-data > /dev/null; then
+            git clone --quiet --depth 1 --branch traffic-data "$remote" data
+          else
+            git init --quiet -b traffic-data data
+            git -C data remote add origin "$remote"
+          fi
+          node scripts/traffic-clones.mjs "$RUNNER_TEMP/clones.json" data
+          cd data
+          git add clones.json clones-badge.json
+          if git diff --cached --quiet; then
+            echo "No change."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Clone count for $(date -u +%F)"
+          git push --quiet origin traffic-data

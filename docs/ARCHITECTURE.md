@@ -1,0 +1,71 @@
+# Architecture
+
+UrbanNest is one Node.js process and one MongoDB database. The process runs the API and serves the
+built site from the same address.
+
+## A request, from start to end
+
+1. [`server.js`](../backend/server.js) checks the settings, connects to MongoDB and starts listening.
+   [`app.js`](../backend/app.js) builds the Express app without side effects, so tests can use it.
+2. Health checks are answered first, then plain HTTP is sent to HTTPS in production.
+3. Security headers, compression, logging, rate limits, the origin check and the CSRF check follow.
+4. The route checks who is asking (`authenticateToken`, `authorize`, `checkOwnership`) and what they
+   sent (`validate`).
+5. The controller does the work. When it refuses, it throws an `HttpError`, and the error handler
+   turns that into `{ "message": "…" }` with the right status.
+6. Any other address gets the site, and React shows the page.
+
+## Data
+
+| Collection | Holds | Unique |
+| --- | --- | --- |
+| `users` | Tenants, owners and administrators, with their favourites | email |
+| `properties` | Listings, with their photos | public ID |
+| `bookings` | Requests and stays | |
+| `leaverequests` | Requests to end a stay early | |
+| `reviews` | A tenant's review of a home | tenant and home |
+| `userratings` | A rating of a person, as an owner or as a tenant | rater, person and role |
+| `notifications` | What a person should know about | |
+
+## Bookings
+
+```text
+            owner approves               last day passes, or
+ pending ───────────────────► approved ─────────────────────► completed
+    │                            │      immediate leave
+    ├── owner declines ► rejected│
+    └── tenant cancels ► cancelled ◄── tenant cancels
+```
+
+- The total is the monthly rent for every 30 days, counted by the day and rounded to whole Taka.
+- Dates that overlap an approved stay are refused when asking, and checked again when approving.
+  Approvals for one home run one after another, so two cannot pass the check together.
+- `settleBookings` runs at start-up and every ten minutes. It completes stays whose last day has
+  passed, and switches homes between Available and Booked. Statuses an owner chose, such as Under
+  Construction, are left alone.
+- An early leave never makes a stay longer. Ending one that has not begun cancels it.
+
+## Photos
+
+The browser shrinks photos and sends them as JPEG data URLs, which are stored in the listing. Lists
+ask MongoDB for everything except the bytes. Each photo gets an address such as
+`/api/properties/<id>/images/0?v=<time of the last change>`, which can be cached for good because it
+changes with the listing. When a listing is edited, the addresses that come back are exchanged for
+the stored photos again.
+
+## Sessions
+
+Signing in sets an HTTP-only, same-site cookie with a signed token that lasts seven days. Each
+request loads the account, so a deactivated account or a changed password takes effect at once.
+Changes also need the token from `/api/csrf-token` in the `X-CSRF-Token` header.
+
+## The site
+
+- [`src/api/client.js`](../frontend/src/api/client.js) makes the requests and
+  [`queries.js`](../frontend/src/api/queries.js) has a hook for each one. A change names the data it
+  affects, and TanStack Query fetches that again.
+- [`src/index.css`](../frontend/src/index.css) holds the colours, type and shared classes. Dark mode
+  gives the same names other values.
+- [`public/theme-init.js`](../frontend/public/theme-init.js) sets the theme before the first paint.
+  It is a file because the content policy blocks inline scripts.
+- Every page except the home page is loaded when it is opened.
