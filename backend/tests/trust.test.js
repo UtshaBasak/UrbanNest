@@ -90,6 +90,7 @@ describe('reporting a listing or a review', () => {
       await send({ target: String((await createProperty(owner))._id) }).expect(201);
     }
     await send({ target: String((await createProperty(owner))._id) }).expect(429);
+    expect(await ContentReport.countDocuments()).toBe(10);
   });
 });
 

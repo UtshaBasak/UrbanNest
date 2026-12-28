@@ -96,7 +96,7 @@ const imageTags = ({ url, width, height }, about) => [
 ];
 
 const OWN_TAGS =
-  /\s*(?:<title>[^<]*<\/title>|<meta\s+(?:name="description"|property="og:(?:title|description|type)")[^>]*>)/g;
+  /(?:<title>[^<]*<\/title>|<meta\s+(?:name="description"|property="og:(?:title|description|type)")[^>]*>)/g;
 const append = (html, tags) => html.replace('</head>', () => `  ${tags.join('\n    ')}\n  </head>`);
 
 /** The page for any address but a listing: the site's own card, with the full addresses it needs. */

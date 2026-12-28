@@ -246,7 +246,7 @@ const PropertyDetails = () => {
   useEffect(() => {
     if (!found) return;
     rememberViewed(id);
-    countView(id);
+    void countView(id);
   }, [found, id]);
 
   if (isPending) return <Spinner label={t('Loading this property')} />;
