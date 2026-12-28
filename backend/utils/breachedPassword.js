@@ -14,8 +14,9 @@ const isOn = () =>
  */
 export const refuseLeakedPassword = async (password, field) => {
   if (!isOn()) return;
-  // SHA-1 is what that service is sorted by. Passwords are stored with bcrypt.
-  const hash = crypto.createHash('sha1').update(password).digest('hex').toUpperCase();
+  // SHA-1 is what that service is sorted by, and protects nothing here: it is not stored, and only
+  // its beginning is sent. Passwords are stored with bcrypt.
+  const hash = crypto.createHash('sha1').update(password).digest('hex').toUpperCase(); // NOSONAR
   let leaked;
   try {
     const response = await fetch(`https://api.pwnedpasswords.com/range/${hash.slice(0, 5)}`, {

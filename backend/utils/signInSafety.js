@@ -32,13 +32,13 @@ const SECOND_STEP = {
 // Counts one more email of this kind. Returns whether the account may still have it this hour.
 const mayEmail = async (user, kind, most) => {
   const now = new Date();
-  await AccountSafety.updateOne({ user }, {}, { upsert: true });
+  await AccountSafety.updateOne({ user: String(user) }, {}, { upsert: true });
   await AccountSafety.updateOne(
-    { user, [`${kind}.since`]: { $not: { $gt: new Date(now - HOUR_MS) } } },
+    { user: String(user), [`${kind}.since`]: { $not: { $gt: new Date(now - HOUR_MS) } } },
     { $set: { [kind]: { since: now, count: 0 } } }
   );
   const { modifiedCount } = await AccountSafety.updateOne(
-    { user, [`${kind}.count`]: { $lt: most } },
+    { user: String(user), [`${kind}.count`]: { $lt: most } },
     { $inc: { [`${kind}.count`]: 1 } }
   );
   return modifiedCount === 1;
@@ -46,14 +46,16 @@ const mayEmail = async (user, kind, most) => {
 
 const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
 const browserHash = (req) => {
-  const secret = req.cookies[BROWSER_COOKIE];
-  return typeof secret === 'string' && secret ? sha256(secret) : null;
+  const browserId = req.cookies[BROWSER_COOKIE];
+  return typeof browserId === 'string' && browserId ? sha256(browserId) : null;
 };
 
 /** Whether this person signed in with this browser before, as its hash. */
 export const knownBrowser = async (req, user) => {
   const hash = user && browserHash(req);
-  return hash && (await AccountSafety.exists({ user, 'browsers.hash': hash })) ? hash : null;
+  return hash && (await AccountSafety.exists({ user: String(user), 'browsers.hash': hash }))
+    ? hash
+    : null;
 };
 
 const NAMES = [
@@ -77,22 +79,22 @@ export const describeBrowser = (agent = '') =>
   [firstMatch(NAMES, agent), firstMatch(SYSTEMS, agent)].filter(Boolean).join(', ') || '?';
 
 const giveBrowserCookie = (res) => {
-  const secret = crypto.randomBytes(32).toString('base64url');
-  res.cookie(BROWSER_COOKIE, secret, {
+  const browserId = crypto.randomBytes(32).toString('base64url');
+  res.cookie(BROWSER_COOKIE, browserId, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/api/auth',
     maxAge: YEAR_MS,
   });
-  return sha256(secret);
+  return sha256(browserId);
 };
 
 /** Forget every browser but this one, so that the next sign-in from any other is news again. */
 export const rememberOnlyThisBrowser = async (req, res, user) => {
   const hash = (await knownBrowser(req, user)) || giveBrowserCookie(res);
   await AccountSafety.updateOne(
-    { user },
+    { user: String(user) },
     { $set: { browsers: [{ hash, seenAt: new Date() }] } },
     { upsert: true }
   );
@@ -106,14 +108,14 @@ const noteBrowser = async (req, res, user) => {
   const known = await knownBrowser(req, user);
   if (known) {
     await AccountSafety.updateOne(
-      { user, 'browsers.hash': known },
+      { user: String(user), 'browsers.hash': known },
       { $set: { 'browsers.$.seenAt': new Date() } }
     );
     return;
   }
   const hash = giveBrowserCookie(res);
   const before = await AccountSafety.findOneAndUpdate(
-    { user },
+    { user: String(user) },
     {
       $push: {
         browsers: {
@@ -152,7 +154,9 @@ const codeHash = (user, code) =>
 const sendCode = async (user) => {
   if (!isMailOn()) throw new HttpError(503, 'This site cannot send email right now');
   const now = Date.now();
-  const latest = await SignInCode.findOne({ user }).select('sentAt tries').lean();
+  const latest = await SignInCode.findOne({ user: String(user) })
+    .select('sentAt tries')
+    .lean();
   // The one just sent still works
   if (latest && now - latest.sentAt < RESEND_MS && latest.tries < MOST_TRIES) return;
   if (!(await mayEmail(user, 'codes', MOST_CODES_AN_HOUR))) {
@@ -160,7 +164,7 @@ const sendCode = async (user) => {
   }
   const code = String(crypto.randomInt(1_000_000)).padStart(6, '0');
   await SignInCode.updateOne(
-    { user },
+    { user: String(user) },
     {
       $set: {
         hash: codeHash(user, code),
@@ -171,7 +175,7 @@ const sendCode = async (user) => {
     },
     { upsert: true }
   );
-  const { email, language } = await User.findById(user).select('email language').lean();
+  const { email, language } = await User.findById(String(user)).select('email language').lean();
   const say = (text, params) => translate(language, text, params);
   try {
     await sendEmailNow({
@@ -188,7 +192,7 @@ const sendCode = async (user) => {
       footer: 'If you are not signing in now, someone knows your password. Change it in Settings.',
     });
   } catch {
-    await SignInCode.deleteOne({ user });
+    await SignInCode.deleteOne({ user: String(user) });
     throw new HttpError(503, 'We could not send the code. Please try again in a moment.');
   }
 };
@@ -198,7 +202,7 @@ const sendCode = async (user) => {
  * account asks for one. Returns whether a code is needed.
  */
 export const passFirstStep = async (req, res, user) => {
-  if (!(await AccountSafety.exists({ user, twoStep: true }))) {
+  if (!(await AccountSafety.exists({ user: String(user), twoStep: true }))) {
     await completeSignIn(req, res, user);
     return false;
   }
@@ -211,7 +215,7 @@ const personInSecondStep = async (req) => {
   const note = readNote(req, SECOND_STEP);
   const user =
     note &&
-    (await User.findOne({ _id: note.user, isActive: true })
+    (await User.findOne({ _id: String(note.user), isActive: true })
       .select('passwordChangedAt signedOutAt')
       .lean());
   // A new password in the meantime ends this too
@@ -228,7 +232,7 @@ export const passSecondStep = async (req, res) => {
   const user = await personInSecondStep(req);
   // Counted before it is compared, so that many guesses at once cannot slip through
   const stored = await SignInCode.findOneAndUpdate(
-    { user, expiresAt: { $gt: new Date() }, tries: { $lt: MOST_TRIES } },
+    { user: String(user), expiresAt: { $gt: new Date() }, tries: { $lt: MOST_TRIES } },
     { $inc: { tries: 1 } }
   ).lean();
   if (!stored) throw badRequest('This code no longer works. Please sign in again.');
@@ -236,7 +240,7 @@ export const passSecondStep = async (req, res) => {
   if (!crypto.timingSafeEqual(Buffer.from(typed), Buffer.from(stored.hash))) {
     throw badRequest('That is not the code we sent');
   }
-  const { deletedCount } = await SignInCode.deleteOne({ user, hash: stored.hash });
+  const { deletedCount } = await SignInCode.deleteOne({ user: String(user), hash: stored.hash });
   if (!deletedCount) throw badRequest('This code no longer works. Please sign in again.');
   removeNote(res, SECOND_STEP);
   await completeSignIn(req, res, user);
@@ -245,6 +249,6 @@ export const passSecondStep = async (req, res) => {
 
 /** After a new password: codes on their way stop working, and the person hears about it. */
 export const announceNewPassword = async (user) => {
-  await SignInCode.deleteOne({ user });
-  await notify({ user, type: 'password_changed', link: '/profile-settings' });
+  await SignInCode.deleteOne({ user: String(user) });
+  await notify({ user: String(user), type: 'password_changed', link: '/profile-settings' });
 };
