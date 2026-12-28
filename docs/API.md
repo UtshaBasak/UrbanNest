@@ -22,7 +22,7 @@ and "its author" include administrators unless noted.
 | `POST /auth/logout` | everyone | Signs out |
 | `GET /auth/session` | everyone | The signed-in account, or `null` |
 | `GET /auth/me` | member | The signed-in account |
-| `PUT /auth/me` | member | Changes `name`, `phone`, `profileImage`, `language` (`en`, `bn`) or `mutedEmails` (`bookings`, `reviews`) |
+| `PUT /auth/me` | member | Changes `name`, `phone`, `profileImage`, `language` (`en`, `bn`) or `mutedEmails` (`bookings`, `reviews`, `searches`) |
 | `PUT /auth/password` | member | `currentPassword`, `newPassword`; signs out other devices |
 | `POST /auth/confirmation` | member | Sends the link that confirms the address again |
 | `POST /auth/confirm-email` | everyone | `token` from that link |
@@ -97,6 +97,15 @@ and "its author" include administrators unless noted.
 | `PUT /notifications/:id/read`, `/unread` | member | Marks one |
 | `PUT /notifications/read-all`, `/unread-all` | member | Marks all |
 | `DELETE /notifications/:id` | member | Removes one |
+
+## Saved searches
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /saved-searches` | tenant | Yours, newest first |
+| `POST /saved-searches` | tenant | `name`, and `params` as in the address of the search page; up to 20 |
+| `PUT /saved-searches/:id` | tenant | `paused` |
+| `DELETE /saved-searches/:id` | tenant | Removes it |
 
 ## Verified owners
 

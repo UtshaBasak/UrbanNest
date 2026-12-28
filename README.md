@@ -127,6 +127,7 @@ which takes a few minutes.
 
 - Search by area, title or ID, with filters for type, rent, bedrooms and status. A search lives in
   the address, so it can be shared.
+- Save a search, and hear about a new home that matches it
 - Look at a map next to the list, and search the part of it on your screen
 - See the total for your dates before you ask, and which dates are already taken
 - Compare two homes side by side, save homes and owners, and find what you saw recently

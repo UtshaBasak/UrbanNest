@@ -73,6 +73,17 @@ export default {
     'এবার আপনাকে যাচাই করা যায়নি। আবার অনুরোধ করতে পারেন।',
   'We could not verify you this time: {note}': 'এবার আপনাকে যাচাই করা যায়নি: {note}',
 
+  // Saved searches
+  'Saved search': 'রাখা খোঁজ',
+  'Choose at least one filter first': 'আগে অন্তত একটি ফিল্টার বেছে নিন',
+  'You have already saved this search': 'এই খোঁজটি আগেই রেখেছেন',
+  'You can save up to {count} searches': 'সর্বোচ্চ {count}টি খোঁজ রাখা যায়',
+  'Name must be 1 to 200 characters': 'নাম ১ থেকে ২০০ অক্ষরের হতে হবে',
+  'Choose whether to pause the search': 'খোঁজটি থামাবেন কি না বেছে নিন',
+  'A new home for you': 'আপনার জন্য নতুন বাসা',
+  '{home}, ৳{price} a month, matches your search “{search}”.':
+    '{home}, মাসে ৳{price}, আপনার “{search}” খোঁজের সঙ্গে মেলে।',
+
   // Emails
   'Confirm your email address': 'আপনার ইমেইল ঠিকানা নিশ্চিত করুন',
   'Open the link below to confirm that this address is yours. It works for two days.':

@@ -377,6 +377,26 @@ export default {
   'Remove the pin': 'পিন সরান',
   'Where it is': 'কোথায়',
 
+  // Saved searches
+  'Search saved. We tell you when a new home matches.':
+    'খোঁজটি রাখা হয়েছে। নতুন কোনো বাসা মিললে জানাব।',
+  'Search removed': 'খোঁজ সরানো হয়েছে',
+  'New homes that match a saved search': 'রাখা খোঁজের সঙ্গে মেলে এমন নতুন বাসা',
+  'Saved searches': 'রাখা খোঁজ',
+  'Save this search': 'এই খোঁজ রাখুন',
+  'You hear about a new home that matches, here and by email.':
+    'মেলে এমন নতুন বাসা এলে এখানে ও ইমেইলে জানতে পারবেন।',
+  'You hear about a new home that matches.': 'মেলে এমন নতুন বাসা এলে জানতে পারবেন।',
+  'No saved searches': 'কোনো খোঁজ রাখা নেই',
+  'Search for a home with a filter or two, then choose “Save this search”.':
+    'দু-একটি ফিল্টার দিয়ে বাসা খুঁজুন, তারপর “এই খোঁজ রাখুন” চাপুন।',
+  Paused: 'থামানো',
+  'Saved on {date}': '{date} তারিখে রাখা',
+  'Show the homes': 'বাসাগুলো দেখুন',
+  Pause: 'থামান',
+  Resume: 'আবার চালু করুন',
+  'Remove “{name}”': '“{name}” সরান',
+
   // Reviews
   'Back to the listing': 'বিজ্ঞাপনে ফিরে যান',
   'You have reviewed this home': 'আপনি এই বাসার রিভিউ দিয়েছেন',
@@ -732,8 +752,8 @@ export default {
     'আপনার নাম, ইমেইল, ফোন নম্বর, ভূমিকা, আর দিলে একটি ছবি।',
   'Your password, only as a one-way bcrypt hash that cannot be turned back into it.':
     'আপনার পাসওয়ার্ড, শুধু একমুখী bcrypt হ্যাশ হিসেবে, যা থেকে আসল পাসওয়ার্ড ফেরত পাওয়া যায় না।',
-  'What you do here: listings, bookings, messages in requests, reviews, ratings and favourites.':
-    'আপনি এখানে যা করেন: বিজ্ঞাপন, বুকিং, অনুরোধের বার্তা, রিভিউ, রেটিং ও পছন্দের তালিকা।',
+  'What you do here: listings, bookings, messages in requests, reviews, ratings, favourites and saved searches.':
+    'আপনি এখানে যা করেন: বিজ্ঞাপন, বুকিং, অনুরোধের বার্তা, রিভিউ, রেটিং, পছন্দের তালিকা ও রাখা খোঁজ।',
   'Short-lived technical logs of requests, including the network address, to keep the site safe.':
     'সাইট নিরাপদ রাখতে অল্প সময়ের কারিগরি লগ, যাতে নেটওয়ার্ক ঠিকানাও থাকে।',
   'Who can see it': 'কে দেখতে পায়',

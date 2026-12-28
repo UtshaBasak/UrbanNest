@@ -20,7 +20,12 @@ const LINKS = [
 const accountLinks = (user) => [
   ['/dashboard', t('Dashboard')],
   ...(user.role === 'owner' ? [['/properties/new', t('Add a listing')]] : []),
-  ...(user.role === 'tenant' ? [['/favourites', t('Favourites')]] : []),
+  ...(user.role === 'tenant'
+    ? [
+        ['/favourites', t('Favourites')],
+        ['/saved-searches', t('Saved searches')],
+      ]
+    : []),
   ['/leave-requests', t('Leave requests')],
   ['/profile-status', t('My profile')],
   ['/profile-settings', t('Settings')],
