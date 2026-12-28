@@ -173,6 +173,7 @@ which takes a few minutes.
 - Messages between the two people of a booking, with a way to block or report someone
 - Notifications about bookings, reviews and leave requests, and the same by email for those who want
   it
+- Joining and signing in with Google, or with an email address and a password
 - A link by email to confirm an address, or to replace a forgotten password
 - Light and dark, following the device or chosen by hand
 - Pages that work on a phone, with a keyboard and with a screen reader
@@ -228,6 +229,8 @@ Settings go in `backend/.env`. [`backend/.env.example`](backend/.env.example) ex
 | `JWT_SECRET` | yes | | Long random text that signs the sign-in cookies |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | for a live site | | Where photos are stored. Without them they stay in the database. |
 | `SMTP_USER` with the three `GMAIL_` values, or with `SMTP_PASS` | for email | | The Gmail account that sends email. Without it the site sends none. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for Google sign-in | | An OAuth client. Without it the button is not shown. |
+| `GOOGLE_REDIRECT_URI` | | the site's address and `/api/auth/google/callback` | Where Google sends people back to |
 | `ADMIN_EMAILS` | for the admin panel | | Addresses of the administrators, separated by commas |
 | `PORT` | | `5000` | Port of the API |
 | `NODE_ENV` | | `development` | `production` turns on HTTPS-only cookies and origin checks |

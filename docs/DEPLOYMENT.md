@@ -41,18 +41,32 @@ this uses Gmail's web API.
 
 A project that already sends this way from the same account can share its four values.
 
-## 4. The service
+## 4. Google sign-in (optional)
+
+1. In the [Google Cloud console](https://console.cloud.google.com), create a project named after the
+   site. People see the name of its consent screen when they sign in.
+2. Under **Google Auth Platform**, set up the consent screen for **External** users. Add no scopes: the
+   name and the address need no review. Then choose **Publish app** under **Audience**.
+3. Under **Clients**, create a client of the type **Web application** with these redirect addresses:
+   - `http://localhost:5173/api/auth/google/callback` for your own computer
+   - `https://<name>.onrender.com/api/auth/google/callback` for the live site
+4. Note the client ID and secret for `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+
+A redirect address must match to the last character. If Google shows `redirect_uri_mismatch`, compare
+it with the list. When you set `SITE_URL`, add that address too.
+
+## 5. The service
 
 1. In Render, choose **New > Blueprint** and pick this repository.
 2. Paste the connection string when it asks for `MONGO_URI`, the three Cloudinary
-   values and the four email values. Leave the email values empty to send none. Render makes
-   `JWT_SECRET` itself.
+   values, the four email values and the two Google values. Leave the email or Google values empty to
+   go without. Render makes `JWT_SECRET` itself.
 3. Choose **Apply** and wait for the first build.
 4. Open `https://<name>.onrender.com/health`. It should say `"status":"ok"`.
 
 A later push to `main` deploys by itself.
 
-## 5. The administrator
+## 6. The administrator
 
 1. Put your address in `ADMIN_EMAILS` when Render asks for it. Several are separated by commas.
 2. Join on the site with that address, or sign in if you have an account.
