@@ -126,6 +126,13 @@ policy allow Cloudflare's script and frame.
   It is a file because the content policy blocks inline scripts.
 - Every page except the home page is loaded when it is opened.
 
+## Shared links
+
+Apps that show a card for a link read the HTML and run no scripts. So the server writes the title, text
+and photo of a listing into the page before sending it, with the same as schema.org data for search
+engines ([`utils/pageHead.js`](../backend/utils/pageHead.js)). Every other page gets the card of the site.
+The development server of Vite does not do this; run `npm run build` and `npm start` to see it.
+
 ## Languages
 
 The English text is the key. On the site, `t('Sign in')` looks it up in

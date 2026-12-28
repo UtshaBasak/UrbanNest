@@ -98,6 +98,16 @@ npm run create-admin
 
 Take them out again afterwards, so that local work does not reach the live database.
 
+## 8. Google Search Console (optional)
+
+It shows how people find the site, and lets you hand in the sitemap.
+
+1. In [Search Console](https://search.google.com/search-console), add a property of the type **URL prefix**
+   with the address of the site.
+2. Choose **HTML tag** and copy only the text between the quotes after `content=`.
+3. In Render, open the service, then **Environment**, and add it as `GOOGLE_SITE_VERIFICATION`.
+4. When the site has restarted, choose **Verify**. Then open **Sitemaps** and hand in `sitemap.xml`.
+
 ## Good to know
 
 - A free service sleeps after 15 minutes without visitors. The next visit takes up to a minute.
