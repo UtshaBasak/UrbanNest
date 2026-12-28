@@ -18,7 +18,8 @@ const search = (browser, text) => browser.post('/api/searches', { text });
 
 describe('insights', () => {
   it('are for administrators only', async () => {
-    await (await signedIn('owner')).get('/api/admin/insights').expect(403);
+    const { status } = await (await signedIn('owner')).get('/api/admin/insights');
+    expect(status).toBe(403);
   });
 
   it('show what people look at and look for, against the period before', async () => {

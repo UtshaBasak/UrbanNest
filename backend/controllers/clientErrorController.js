@@ -1,9 +1,16 @@
 // Addresses, long codes and whatever follows a ? or # may say who somebody is, or open something
+const scrubWord = (word) => {
+  if (word.includes('@')) return '[address]';
+  const place = /:\d+(?::\d+)?\)?$/.exec(word)?.[0] || '';
+  const [address] = word.split(/[?#]/);
+  return (address === word ? word : address + place).replace(/[\w-]{32,}/g, '[code]');
+};
 const scrub = (value, length) =>
   String(value ?? '')
-    .replace(/[^\s@]+@[^\s@]+/g, '[address]')
-    .replace(/[?#][^\s):]*/g, '')
-    .replace(/[\w-]{32,}/g, '[code]')
+    .slice(0, 4 * length)
+    .split(/(\s)/)
+    .map(scrubWord)
+    .join('')
     .slice(0, length);
 
 // POST /api/client-errors (public): something broke in a browser. It goes to the log, and nowhere
