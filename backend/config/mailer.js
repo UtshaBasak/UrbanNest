@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import MailComposer from 'nodemailer/lib/mail-composer/index.js';
 
 // Sends email from a Gmail account, one of two ways:
 // - Gmail's web API over HTTPS, when the three GMAIL_ settings are present. Render's free plan blocks
@@ -50,9 +51,7 @@ const getAccessToken = async ({ clientId, clientSecret, refreshToken }) => {
 };
 
 const sendWithGmailApi = async (all, mail) => {
-  // Only writes the message; nothing is sent by this transport
-  const composer = nodemailer.createTransport({ streamTransport: true, buffer: true });
-  const { message } = await composer.sendMail(mail);
+  const message = await new MailComposer(mail).compile().build();
   const response = await fetch(SEND_URL, {
     method: 'POST',
     signal: AbortSignal.timeout(TIMEOUT_MS),
