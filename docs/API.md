@@ -122,6 +122,17 @@ A stay is divided into periods of thirty days, numbered from 0. Open to the two 
 | `PUT /rent/:bookingId/:index/confirm` | tenant | Confirms it |
 | `GET /rent/:bookingId/:index/receipt` | both | The receipt as a PDF, once confirmed; `language` |
 
+## Rental agreement
+
+One for each booking, open to its two people.
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /agreements/:bookingId` | both | The text; for the owner also what to start from. The tenant sees it once it was sent |
+| `PUT /agreements/:bookingId` | owner | `deposit`, `noticeDays`, `bills`, `rules`; `send` agrees to it and sends it |
+| `PUT /agreements/:bookingId/confirm` | tenant | `version` they have read; after this the text is fixed |
+| `GET /agreements/:bookingId/pdf` | both | The agreement as a PDF; `language` |
+
 ## Viewings
 
 | Endpoint | Who | What it does |

@@ -9,6 +9,7 @@
 [![GitGuardian scan](https://github.com/UtshaBasak/UrbanNest/actions/workflows/gitguardian.yml/badge.svg?branch=main)](https://github.com/UtshaBasak/UrbanNest/actions/workflows/gitguardian.yml)
 [![Prowler IaC scan](https://github.com/UtshaBasak/UrbanNest/actions/workflows/prowler.yml/badge.svg?branch=main)](https://github.com/UtshaBasak/UrbanNest/actions/workflows/prowler.yml)
 [![Dependabot](https://img.shields.io/badge/Dependabot-enabled-025E8C?logo=dependabot&logoColor=white)](.github/dependabot.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/UtshaBasak/UrbanNest/badge)](https://scorecard.dev/viewer/?uri=github.com/UtshaBasak/UrbanNest)
 
 <!-- Code quality -->
 [![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=UtshaBasak_UrbanNest&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=UtshaBasak_UrbanNest)
@@ -39,6 +40,11 @@
 [![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%209-47A248?logo=mongodb&logoColor=white)](https://mongoosejs.com)
 [![JSON Web Tokens](https://img.shields.io/badge/sign--in-JWT-000000?logo=jsonwebtokens&logoColor=white)](https://github.com/auth0/node-jsonwebtoken)
+[![Leaflet](https://img.shields.io/badge/maps-Leaflet-199900?logo=leaflet&logoColor=white)](https://leafletjs.com)
+[![OpenStreetMap](https://img.shields.io/badge/map%20data-OpenStreetMap-7EBC6F?logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org/copyright)
+[![PDFKit](https://img.shields.io/badge/PDF-PDFKit-B91C1C)](https://pdfkit.org)
+[![Nodemailer](https://img.shields.io/badge/email-Nodemailer-0F9DCE?logo=nodemailer&logoColor=white)](https://nodemailer.com)
+[![Languages](https://img.shields.io/badge/languages-English%20%7C%20%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-006A4E)](docs/ARCHITECTURE.md#languages)
 [![Cloudinary](https://img.shields.io/badge/photos-Cloudinary-3448C5?logo=cloudinary&logoColor=white)](https://cloudinary.com)
 
 <!-- Tooling and conventions -->
@@ -155,6 +161,8 @@ which takes a few minutes.
 
 ### For everyone
 
+- A rental agreement filled in from the listing and the booking, with the deposit and house rules. Both
+  confirm it and download it as a PDF.
 - A record of the rent: the owner marks it as paid, the tenant confirms, and both can download a
   receipt. Tenants are reminded before rent is due.
 - Messages between the two people of a booking, with a way to block or report someone
@@ -285,6 +293,8 @@ few minutes the server completes the stays that have ended and frees their homes
 
 - UrbanNest takes no payments. Rent and deposits are paid between the two people; the rent record is
   what they tell each other, and nobody checks it.
+- The rental agreement is a plain starting point and not legal advice. A long stay may need stamped
+  paper and registration.
 - The PDFs look right in Bangla, but Bangla text copied out of them can come out scrambled.
 - Without Cloudinary, photos are stored in the database, which fills up a free Atlas cluster
   (512 MB) after a few hundred listings.
