@@ -70,6 +70,8 @@ describe('the rules', () => {
       'Call +880 1712-345678 or ০১৭১২৩৪৫৬৭৮, tara@example.com. Rent 30000.'
     );
     expect(text).toBe('Call [number] or [number], [address] Rent 30000.');
+    const rents = 'Between 15000 20000 and 25000-30000, ৩০০০০-৪০০০০';
+    expect(withoutContacts(rents)).toBe(rents);
   });
 });
 

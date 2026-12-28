@@ -422,4 +422,17 @@ export default {
   'Something to look at': 'দেখার মতো কিছু আছে',
   'The site noticed something in {home}. Please have a look.':
     'সাইট {home}-এ কিছু লক্ষ করেছে। দয়া করে দেখুন।',
+
+  // Assistant
+  'The assistant is not available here': 'এখানে সহকারী নেই',
+  'That is enough for today. Please come back tomorrow.':
+    'আজকের জন্য যথেষ্ট হয়েছে। আগামীকাল আবার আসুন।',
+  'Write a question': 'একটি প্রশ্ন লিখুন',
+  'Write a question of up to 1000 characters': '১০০০ অক্ষরের মধ্যে একটি প্রশ্ন লিখুন',
+  'I can only help with finding a place here and with how UrbanNest works.':
+    'আমি শুধু এখানে জায়গা খুঁজতে আর UrbanNest কীভাবে কাজ করে তা জানাতে সাহায্য করতে পারি।',
+  'I cannot think clearly right now, but this is what a plain search finds.':
+    'এখন ঠিকমতো উত্তর দিতে পারছি না, তবে সাধারণ অনুসন্ধানে এগুলো পাওয়া গেছে।',
+  'I cannot answer right now. Please try the search, or ask me again later.':
+    'এখন উত্তর দিতে পারছি না। অনুসন্ধান করে দেখুন, অথবা পরে আবার জিজ্ঞাসা করুন।',
 };

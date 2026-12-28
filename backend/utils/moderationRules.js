@@ -22,10 +22,12 @@ const latinDigits = (text) =>
   text.replace(/[০-৯]/g, (digit) => String(digit.charCodeAt(0) - 0x09e6));
 export const tidy = (text) => latinDigits(String(text || '').normalize('NFC')).toLowerCase();
 
-const PHONE = /(?:\+?88)?0?1[3-9](?:[\s-]?\d){8}\b/;
+// A mobile number of Bangladesh, in Latin or Bangla digits. Two rents side by side are none.
+const PHONE = /(?:[+＋]?(?:88|৮৮)[\s-]?)?[0০][1১][3-9৩-৯](?:[\s-]?[\d০-৯]){8}/g;
+// Any other number written with its country
+const FOREIGN_PHONE = /\+\d(?:[\s-]?\d){8,14}/g;
 const LINK =
   /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]{2,}\.(?:com|net|org|info|xyz|shop|site|online|top)\b/;
-const hasEmail = (text) => text.split(/\s/).some((word) => /^[^@]+@[^@]+\.[a-z]{2,}/.test(word));
 
 /** The same text without phone numbers and addresses, for the model. */
 export const withoutContacts = (text) =>
@@ -33,7 +35,8 @@ export const withoutContacts = (text) =>
     .split(/(\s+)/)
     .map((word) => (word.includes('@') ? '[address]' : word))
     .join('')
-    .replace(/[+\d০-৯][\d০-৯\s-]{8,}[\d০-৯]/g, '[number]');
+    .replace(PHONE, '[number]')
+    .replace(FOREIGN_PHONE, '[number]');
 
 const PROMOTION = [
   'earn money',
@@ -102,7 +105,8 @@ const inWords = (text) => {
   if (IS_ABUSE.test(text)) found.push('abuse');
   if (IS_PROMOTION.test(text)) found.push('promotion');
   // The end of an email address is no link
-  if (LINK.test(text.replace(/\S*@\S*/g, ' '))) found.push('link');
+  const words = text.split(/\s/).filter((word) => !word.includes('@'));
+  if (words.some((word) => LINK.test(word))) found.push('link');
   return found;
 };
 
@@ -137,7 +141,7 @@ const BURST = 4;
 export const checkReviewText = ({ comment }, { others, lately }) => {
   const text = tidy(comment);
   const found = inWords(text);
-  if (PHONE.test(text) || hasEmail(text)) found.push('contact');
+  if (withoutContacts(text) !== text) found.push('contact');
   if (others.some((other) => isCopy(other, comment))) found.push('copied');
   if (lately >= BURST) found.push('burst');
   return found;

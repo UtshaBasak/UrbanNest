@@ -18,6 +18,7 @@ import { LANGUAGES, toLanguage, translate } from './i18n/index.js';
 import { csrfProtection, getCsrfToken } from './middleware/csrf.js';
 import adminRoutes from './routes/adminRoutes.js';
 import agreementRoutes from './routes/agreementRoutes.js';
+import assistantRoutes from './routes/assistantRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import bookingRoutes from './routes/bookingRoutes.js';
 import inviteRoutes from './routes/inviteRoutes.js';
@@ -289,6 +290,11 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
   app.use('/api/verification', verificationRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/stats', statsRouter);
+  app.use(
+    '/api/assistant',
+    limiter(40, { skip: () => process.env.NODE_ENV === 'test' }),
+    assistantRoutes
+  );
   app.use('/api', signalRouter);
   app.use(['/robots.txt', '/sitemap.xml', '/llms.txt', '/.well-known'], limiter(600));
   app.use(discoveryRouter);
