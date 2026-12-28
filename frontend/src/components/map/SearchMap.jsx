@@ -120,7 +120,7 @@ const SearchMap = ({ homes, area, onArea }) => {
       <div
         ref={ref}
         role="region"
-        aria-label={t('Homes on a map')}
+        aria-label={t('Properties on a map')}
         className="z-0 h-[65vh] rounded-card border lg:h-[calc(100dvh-9rem)]"
       />
       {moved && (

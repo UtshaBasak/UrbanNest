@@ -6,6 +6,7 @@ import { Seo } from '../components/Seo';
 import { EmptyState, PageHeader, Photo, Spinner, StatusBadge } from '../components/ui';
 import { RatingLine } from '../components/ui/Stars';
 import { useCompare } from '../hooks/useStoredIds';
+import { formatSize } from '../utils/kinds';
 import { formatNumber, formatRating, formatTaka } from '../utils/format';
 import { t } from '../i18n';
 
@@ -16,7 +17,7 @@ const ROWS = [
   [t('Status'), ({ availabilityStatus }) => <StatusBadge status={availabilityStatus} />],
   [t('Location'), ({ location }) => location],
   [t('Type'), ({ type }) => t(type)],
-  [t('Size'), ({ size }) => (size ? t('{size} sq ft', { size: formatNumber(size) }) : '–')],
+  [t('Size'), ({ size, type }) => (size ? formatSize(size, type) : '–')],
   [t('Bedrooms'), ({ bedrooms }) => (bedrooms ? formatNumber(bedrooms) : '–')],
   [t('Bathrooms'), ({ bathrooms }) => (bathrooms ? formatNumber(bathrooms) : '–')],
   [t('Reviews'), (home) => <RatingLine value={home.averageRating} count={home.totalReviews} />],
@@ -48,13 +49,13 @@ const Compare = () => {
 
   return (
     <div className="wrap max-w-5xl py-10">
-      <Seo title={t('Compare homes')} />
-      <PageHeader title={t('Compare homes')}>
+      <Seo title={t('Compare properties')} />
+      <PageHeader title={t('Compare properties')}>
         {t('Put two places side by side before you decide.')}
       </PageHeader>
       {missing.length > 0 && (
         <p className="mb-6 text-ink-muted">
-          {t('A home you chose is no longer listed.')}{' '}
+          {t('A property you chose is no longer listed.')}{' '}
           <button type="button" className="link" onClick={() => missing.forEach(remove)}>
             {t('Clear it')}
           </button>
@@ -67,17 +68,17 @@ const Compare = () => {
           title={t('Nothing to compare yet')}
           action={
             <Link to="/properties" className="btn btn-primary">
-              {t('Find homes')}
+              {t('Find properties')}
             </Link>
           }
         >
-          {t('Open a home and choose Compare. It waits here while you look for a second one.')}
+          {t('Open a property and choose Compare. It waits here while you look for a second one.')}
         </EmptyState>
       )}
       {homes.length > 0 && (
         <div className="card overflow-x-auto">
           <table className="w-full min-w-xl table-fixed text-left">
-            <caption className="sr-only">{t('The homes you chose, side by side')}</caption>
+            <caption className="sr-only">{t('The properties you chose, side by side')}</caption>
             <thead>
               <tr className="align-top">
                 <th scope="col" className="w-32 p-4 sm:w-40">
@@ -110,7 +111,7 @@ const Compare = () => {
                       to="/properties"
                       className="flex aspect-[4/3] items-center justify-center rounded-xl border-2 border-dashed border-line-strong/60 p-4 text-center font-semibold text-ink-muted hover:border-brand hover:text-brand"
                     >
-                      {t('Add a second home')}
+                      {t('Add a second property')}
                     </Link>
                   </th>
                 )}

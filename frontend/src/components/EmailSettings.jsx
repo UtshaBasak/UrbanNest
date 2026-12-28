@@ -11,7 +11,7 @@ const GROUPS = [
   ['messages', t('New messages')],
   ['viewings', t('Viewings and their reminders')],
   ['reviews', t('Reviews and ratings')],
-  ['searches', t('New homes that match a saved search')],
+  ['searches', t('New properties that match a saved search')],
 ];
 
 /** Shown until the address is confirmed, when this site can send email. */

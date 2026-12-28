@@ -7,8 +7,8 @@ const COLUMNS = [
   [
     t('Rent'),
     [
-      ['/properties', t('All homes')],
-      ['/compare', t('Compare homes')],
+      ['/properties', t('All properties')],
+      ['/compare', t('Compare properties')],
       ['/owners', t('Owners')],
       ['/how-it-works', t('How it works')],
     ],
@@ -39,7 +39,9 @@ export const Footer = () => (
       <div>
         <Logo light />
         <p className="mt-4 max-w-xs">
-          {t('Homes to rent across Bangladesh, straight from the people who own them.')}
+          {t(
+            'Homes, shops, commercial space and land across Bangladesh, to rent or lease straight from the owner.'
+          )}
         </p>
         <p className="mt-4">
           <a className="font-semibold text-white hover:underline" href={`mailto:${CONTACT_EMAIL}`}>

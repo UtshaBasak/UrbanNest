@@ -9,20 +9,6 @@ export const AVAILABILITY = [
   'Under Construction',
   'Not Available',
 ];
-export const AMENITIES = [
-  'Lift',
-  'Generator',
-  'Parking',
-  'Balcony',
-  'Security guard',
-  'CCTV',
-  'Internet',
-  'Garden',
-  'Roof access',
-  'Gym',
-  'Furnished',
-  'Pets allowed',
-];
 export const LEAVE_CONDITIONS = {
   immediate: t('Straight away'),
   end_of_month: t('At the end of this month'),

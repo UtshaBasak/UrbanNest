@@ -8,6 +8,7 @@ import { Alert, Badge, EmptyState, ErrorState, PageHeader, Spinner } from '../..
 import { useConfirm } from '../../components/ui/ConfirmProvider';
 import { Field } from '../../components/ui/Field';
 import { getLanguage, t } from '../../i18n';
+import { usualPurpose } from '../../utils/kinds';
 import { formatDate, formatPeriod, formatTaka, plural } from '../../utils/format';
 
 const STATUS = {
@@ -30,14 +31,15 @@ const Rows = ({ rows }) => (
 const factRows = (facts) => [
   [t('Owner'), facts.ownerName],
   [t('Tenant'), facts.tenantName],
-  [t('Home'), facts.home],
+  [t('Property'), facts.home],
   [t('Time'), formatPeriod(facts)],
   [t('Rent for thirty days'), formatTaka(facts.monthlyRent)],
 ];
 
-const EditForm = ({ bookingId, facts, defaults, onDone }) => {
+const EditForm = ({ bookingId, type, facts, defaults, onDone }) => {
   const save = useSaveAgreement(bookingId);
   const [form, setForm] = useState({
+    purpose: defaults.purpose || usualPurpose(type),
     deposit: String(defaults.deposit),
     noticeDays: String(defaults.noticeDays),
     bills: defaults.bills,
@@ -63,6 +65,15 @@ const EditForm = ({ bookingId, facts, defaults, onDone }) => {
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <h2 className="text-xl sm:col-span-2">{t('What you decide')}</h2>
+        <Field
+          label={t('To be used for')}
+          className="sm:col-span-2"
+          required
+          maxLength={300}
+          hint={t('For example living, a grocery shop, an office, storage or farming.')}
+          value={form.purpose}
+          onChange={set('purpose')}
+        />
         <Field
           label={t('Deposit (৳)')}
           type="number"
@@ -95,8 +106,8 @@ const EditForm = ({ bookingId, facts, defaults, onDone }) => {
         <Field
           as="textarea"
           className="sm:col-span-2"
-          label={t('House rules')}
-          placeholder={t('One on each line: guests, pets, smoking, the gate at night…')}
+          label={t('Rules for the property')}
+          placeholder={t('One on each line: guests, pets, smoking, opening hours, signboards…')}
           rows={6}
           maxLength={4000}
           hint={t('We remember these for your next agreement.')}
@@ -159,17 +170,18 @@ const ReadView = ({ bookingId, agreement, isTenant, canEdit, onEdit }) => {
       <Rows
         rows={[
           ...factRows(agreement),
+          [t('To be used for'), agreement.purpose],
           [t('Deposit'), formatTaka(agreement.deposit)],
           [t('Notice before leaving'), plural(agreement.noticeDays, 'day')],
           [t('Bills'), agreement.bills],
-          [t('House rules'), agreement.rules],
+          [t('Rules for the property'), agreement.rules],
           [t('The owner'), signedAt(agreement.ownerConfirmedAt)],
           [t('The tenant'), signedAt(agreement.tenantConfirmedAt)],
         ]}
       />
       <p className="mt-4 text-sm text-ink-muted">
         {t(
-          'The PDF also has the usual clauses about rent, the deposit, leaving early and care of the home. UrbanNest gives no legal advice: for a long stay, have it checked and put it on stamped paper.'
+          'The PDF also has the usual clauses about rent, the deposit, ending early and care of the property. UrbanNest gives no legal advice: for a long rental or a lease, have it checked and put it on stamped paper.'
         )}
       </p>
       {agree.error && (
@@ -232,6 +244,7 @@ const Agreement = () => {
       {showForm && (
         <EditForm
           bookingId={bookingId}
+          type={booking.property.type}
           facts={facts}
           defaults={defaults}
           onDone={() => setEditing(false)}

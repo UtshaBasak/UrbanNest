@@ -44,7 +44,7 @@ describe('Bangla', () => {
     expect(body.message).toBe(bn['Please enter a valid email']);
     expect(body.errors[0].msg).toBe(bn['Please enter a valid email']);
     const missing = await inBangla(guest.get('/api/properties/65f000000000000000000000'));
-    expect(missing.body.message).toBe('বাসা পাওয়া যায়নি');
+    expect(missing.body.message).toBe('প্রপার্টি পাওয়া যায়নি');
     const other = await guest.get('/api/notifications/my').set('Accept-Language', 'fr');
     expect(other.body.message).toBe('Please sign in to continue');
   });

@@ -69,7 +69,7 @@ const OfferForm = () => {
       }}
     >
       <SelectField
-        label={t('Home')}
+        label={t('Property')}
         className="sm:col-span-2 lg:col-span-4"
         options={homes.map(({ _id, title }) => ({ value: _id, label: title }))}
         value={form.home || homes[0]?._id || ''}
@@ -181,7 +181,7 @@ const Viewings = () => {
       <PageHeader title={t('Viewings')}>
         {isOwner
           ? t('Offer times, and tenants choose one. Both of you are reminded the day before.')
-          : t('Your visits to homes, and when they are.')}
+          : t('Your visits to properties, and when they are.')}
       </PageHeader>
       {isOwner && <OfferForm />}
       <h2 className="mt-10 mb-4 text-2xl">{t('Coming up')}</h2>
@@ -191,7 +191,7 @@ const Viewings = () => {
         <EmptyState icon={CalendarClock} title={t('Nothing planned')}>
           {isOwner
             ? t('Times you offer appear here.')
-            : t('Homes with viewing times show them on their page.')}
+            : t('Properties with viewing times show them on their page.')}
         </EmptyState>
       )}
       <ul className="space-y-3">

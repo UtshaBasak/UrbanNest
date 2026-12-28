@@ -73,7 +73,7 @@ export const createBooking = async (req, res) => {
     .lean();
   if (!property) throw notFound('Property');
   if (UNBOOKABLE_STATUSES.includes(property.availabilityStatus)) {
-    throw badRequest('This home is not taking bookings right now');
+    throw badRequest('This property is not taking bookings right now');
   }
   if (sameId(property.owner, req.user._id)) throw badRequest('You cannot book your own property');
   if (await isBlockedBetween(property.owner, req.user._id)) {

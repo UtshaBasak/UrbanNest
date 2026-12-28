@@ -112,7 +112,7 @@ export const bookViewing = async (req, res) => {
         startsAt: { $gt: now },
       })
     ) {
-      throw conflict('You already have a time to see this home');
+      throw conflict('You already have a time to see this property');
     }
     // Matching on "open" means only one of two simultaneous choices is kept
     return Viewing.findOneAndUpdate(

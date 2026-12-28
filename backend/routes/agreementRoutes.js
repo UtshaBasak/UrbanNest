@@ -27,6 +27,12 @@ router.put(
       .isInt({ min: 0, max: 365 })
       .withMessage('Notice must be 0 to 365 days')
       .toInt(),
+    body('purpose')
+      .optional()
+      .isString()
+      .trim()
+      .isLength({ max: 300 })
+      .withMessage('Use can be up to 300 characters'),
     body('bills')
       .isString()
       .trim()
@@ -36,7 +42,7 @@ router.put(
       .isString()
       .trim()
       .isLength({ max: 4000 })
-      .withMessage('House rules can be up to 4000 characters'),
+      .withMessage('The rules can be up to 4000 characters'),
   ]),
   saveAgreement
 );

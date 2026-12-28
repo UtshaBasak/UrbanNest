@@ -158,7 +158,7 @@ export const getReceipt = async (req, res) => {
   const { say, ...pdf } = createPdf({ language, title: 'Rent receipt' });
   pdf.rows([
     [say('Receipt number'), number],
-    [say('Home'), `${property.title}, ${property.location}`],
+    [say('Property'), `${property.title}, ${property.location}`],
     [say('Owner'), owner?.name],
     [say('Tenant'), tenant?.name],
     [say('For the time'), say('{start} to {end}', { start: period.from, end: period.to })],

@@ -38,7 +38,7 @@ const Privacy = () => (
         <li>{t('Everyone, if you are an owner: the phone and email on your listings.')}</li>
         <li>
           {t(
-            'If you are a tenant, only the owner of a home you have finished a stay in can see your email and phone.'
+            'If you are a tenant, only the owner of a property you have finished renting can see your email and phone.'
           )}
         </li>
         <li>{t('The administrators, to help members and remove abuse.')}</li>
@@ -59,7 +59,7 @@ const Privacy = () => (
       <h2>{t('In your browser')}</h2>
       <p>
         {t(
-          'Two cookies are needed: one keeps you signed in for up to seven days, and one protects forms against forged requests. Your browser also remembers your light or dark choice, the homes you looked at recently, and the ones you are comparing. Those never leave your device.'
+          'Two cookies are needed: one keeps you signed in for up to seven days, and one protects forms against forged requests. Your browser also remembers your light or dark choice, the properties you looked at recently, and the ones you are comparing. Those never leave your device.'
         )}
       </p>
       <h2>{t('Photos')}</h2>

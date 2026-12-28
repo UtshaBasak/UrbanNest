@@ -20,7 +20,7 @@ const Login = () => {
   return (
     <AuthLayout
       title={t('Welcome back')}
-      intro={t('Sign in to book, list and keep track of your stays.')}
+      intro={t('Sign in to book, list and keep track of your rentals.')}
     >
       <form
         className="space-y-5"

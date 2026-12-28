@@ -73,7 +73,7 @@ export const SearchBox = ({ placeholder = t('Search by area, title or ID') }) =>
       <input
         type="search"
         role="combobox"
-        aria-label={t('Search homes and people')}
+        aria-label={t('Search properties and people')}
         aria-expanded={options.length > 0}
         aria-controls={listId}
         aria-autocomplete="list"

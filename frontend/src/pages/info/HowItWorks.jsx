@@ -19,10 +19,13 @@ const TENANT = [
     t('The owner approves or declines, and you are told either way. You can cancel at any time.'),
   ],
   [
-    t('Live there'),
-    t('Need to go sooner? Send a leave request, and the owner chooses the day your stay ends.'),
+    t('Use it'),
+    t('Need to end sooner? Send a leave request, and the owner chooses the day your rental ends.'),
   ],
-  [t('Say how it was'), t('Review the home once your stay has started, and rate the owner.')],
+  [
+    t('Say how it was'),
+    t('Review the property once your booking has started, and rate the owner.'),
+  ],
 ];
 const OWNER = [
   [
@@ -35,16 +38,18 @@ const OWNER = [
   ],
   [
     t('Approve or decline'),
-    t('Two approved stays can never overlap. A home shows as booked while someone lives there.'),
+    t(
+      'Two approved bookings can never overlap. A property shows as booked while someone rents it.'
+    ),
   ],
   [
     t('Handle early leaves'),
-    t('End the stay at once, at the end of this month or the next, or keep the agreed date.'),
+    t('End the rental at once, at the end of this month or the next, or keep the agreed date.'),
   ],
   [
     t('Rate your tenant'),
     t(
-      'Your rating helps the next owner. After a finished stay you can see the tenant’s phone number.'
+      'Your rating helps the next owner. After a finished rental you can see the tenant’s phone number.'
     ),
   ],
 ];
@@ -58,12 +63,12 @@ const QUESTIONS = [
   [
     t('Who can see my phone number?'),
     t(
-      'An owner’s phone and email are on their listings. A tenant’s are private: only the tenant, the administrators, and an owner they have finished a stay with can see them.'
+      'An owner’s phone and email are on their listings. A tenant’s are private: only the tenant, the administrators, and an owner they have finished a rental with can see them.'
     ),
   ],
   [
     t('How is the total worked out?'),
-    t('The rent is for 30 days. A stay of 45 days at ৳30,000 a month comes to ৳45,000.'),
+    t('The rent is for 30 days. A rental of 45 days at ৳30,000 a month comes to ৳45,000.'),
   ],
   [
     t('Is there a rental agreement?'),
@@ -129,7 +134,7 @@ const HowItWorks = () => (
     </section>
     <div className="mt-10 flex flex-wrap gap-3">
       <Link to="/properties" className="btn btn-primary">
-        {t('Find a home')}
+        {t('Find a property')}
       </Link>
       <Link to="/register?role=owner" className="btn btn-outline">
         {t('List your place')}

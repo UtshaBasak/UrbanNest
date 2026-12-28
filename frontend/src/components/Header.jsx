@@ -11,7 +11,7 @@ import { Avatar } from './ui';
 import { LANGUAGES, getLanguage, localNumber, setLanguage, t } from '../i18n';
 
 const LINKS = [
-  ['/properties', t('Homes')],
+  ['/properties', t('Properties')],
   ['/owners', t('Owners')],
   ['/tenants', t('Tenants')],
   ['/how-it-works', t('How it works')],
@@ -182,7 +182,7 @@ export const Header = () => {
           <Link
             to="/compare"
             className="icon-btn hidden sm:inline-flex"
-            aria-label={t('Compare homes ({n} chosen)', { n: compared.length })}
+            aria-label={t('Compare properties ({n} chosen)', { n: compared.length })}
           >
             <Scale className="size-5" />
             <CountDot count={compared.length} />
@@ -251,7 +251,7 @@ export const Header = () => {
             <nav aria-label={t('Menu')} className="grid pt-3">
               {[
                 ...LINKS,
-                ['/compare', t('Compare homes')],
+                ['/compare', t('Compare properties')],
                 ...(user ? accountLinks(user) : []),
               ].map(([to, name]) => (
                 <Link

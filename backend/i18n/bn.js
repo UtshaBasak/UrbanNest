@@ -2,9 +2,9 @@
 export default {
   // Things that can be missing
   '{what} not found': '{what} পাওয়া যায়নি',
-  Property: 'বাসা',
+  Property: 'প্রপার্টি',
   Booking: 'বুকিং',
-  'Leave request': 'বাসা ছাড়ার অনুরোধ',
+  'Leave request': 'আগে শেষ করার অনুরোধ',
   Notification: 'নোটিফিকেশন',
   Image: 'ছবি',
   Review: 'রিভিউ',
@@ -50,7 +50,7 @@ export default {
   'Use a JPEG, PNG, WebP or GIF photo under 400 KB':
     '৪০০ কিলোবাইটের কম JPEG, PNG, WebP বা GIF ছবি দিন',
   'Choose a language from the list': 'তালিকা থেকে একটি ভাষা বেছে নিন',
-  'Save an owner or a property': 'মালিক বা বাসা বেছে নিন',
+  'Save an owner or a property': 'মালিক বা প্রপার্টি বেছে নিন',
   'Invalid item type': 'ধরনটি সঠিক নয়',
 
   'Choose from the list': 'তালিকা থেকে বেছে নিন',
@@ -80,28 +80,28 @@ export default {
   'You can save up to {count} searches': 'সর্বোচ্চ {count}টি খোঁজ রাখা যায়',
   'Name must be 1 to 200 characters': 'নাম ১ থেকে ২০০ অক্ষরের হতে হবে',
   'Choose whether to pause the search': 'খোঁজটি থামাবেন কি না বেছে নিন',
-  'A new home for you': 'আপনার জন্য নতুন বাসা',
+  'A new property for you': 'আপনার জন্য নতুন প্রপার্টি',
   '{home}, ৳{price} a month, matches your search “{search}”.':
     '{home}, মাসে ৳{price}, আপনার “{search}” খোঁজের সঙ্গে মেলে।',
 
   // Viewings
-  Viewing: 'বাসা দেখার সময়',
+  Viewing: 'প্রপার্টি দেখার সময়',
   'Choose times in the next three months': 'আগামী তিন মাসের মধ্যে সময় বেছে নিন',
   'You can offer up to {count} times at once': 'একসঙ্গে সর্বোচ্চ {count}টি সময় দেওয়া যায়',
   'You already offer these times': 'এই সময়গুলো আগেই দিয়েছেন',
   'Choose 1 to 20 times': '১ থেকে ২০টি সময় বেছে নিন',
-  'You already have a time to see this home': 'এই বাসা দেখার একটি সময় আপনার আগেই নেওয়া আছে',
+  'You already have a time to see this property': 'এই প্রপার্টি দেখার একটি সময় আপনার আগেই নেওয়া আছে',
   'This time has just been taken. Please choose another.':
     'সময়টি এইমাত্র অন্য কেউ নিয়েছেন। আরেকটি বেছে নিন।',
   'This viewing can no longer be cancelled': 'এটি আর বাতিল করা যায় না',
-  'Someone wants to see your home': 'একজন আপনার বাসা দেখতে চান',
+  'Someone wants to see your property': 'একজন আপনার প্রপার্টি দেখতে চান',
   '{name} will come to see {home} on {time}.': '{name} {time} {home} দেখতে আসবেন।',
-  'Viewing cancelled': 'বাসা দেখা বাতিল',
+  'Viewing cancelled': 'প্রপার্টি দেখা বাতিল',
   'The owner cancelled your visit to {home} on {time}.':
     'মালিক {home} দেখার সময় বাতিল করেছেন: {time}।',
   '{name} is not coming to see {home} on {time}. The time is open again.':
     '{name} {home} দেখতে আসছেন না: {time}। সময়টি আবার খালি।',
-  'A viewing soon': 'সামনে বাসা দেখার সময়',
+  'A viewing soon': 'সামনে প্রপার্টি দেখার সময়',
   '{home}, {location}: {time}.': '{home}, {location}: {time}।',
 
   // Messages
@@ -143,7 +143,6 @@ export default {
   // The receipt
   'Rent receipt': 'ভাড়ার রসিদ',
   'Receipt number': 'রসিদ নম্বর',
-  Home: 'বাসা',
   Tenant: 'ভাড়াটিয়া',
   'For the time': 'যে সময়ের জন্য',
   '{start} to {end}': '{start} থেকে {end}',
@@ -175,39 +174,41 @@ export default {
   'Please read the text again': 'লেখাটি আবার পড়ুন',
   'Deposit must be 0 or more': 'জামানত শূন্য বা তার বেশি হতে হবে',
   'Notice must be 0 to 365 days': 'নোটিশ ০ থেকে ৩৬৫ দিনের হতে হবে',
-  'House rules can be up to 4000 characters': 'বাসার নিয়ম সর্বোচ্চ ৪০০০ অক্ষরের হতে পারে',
+  'The rules can be up to 4000 characters': 'নিয়ম সর্বোচ্চ ৪০০০ অক্ষরের হতে পারে',
   'An agreement to read': 'একটি চুক্তি পড়ুন',
   '{name} sent you the rental agreement for {home}.': '{name} {home}-এর ভাড়ার চুক্তি পাঠিয়েছেন।',
   'You have both agreed': 'দুজনেই রাজি হয়েছেন',
   '{name} confirmed the rental agreement for {home}.': '{name} {home}-এর ভাড়ার চুক্তিতে রাজি হয়েছেন।',
-  'Rental agreement': 'বাসা ভাড়ার চুক্তি',
+  'Rental agreement': 'ভাড়ার চুক্তি',
   'This is a draft. It counts once both sides have confirmed it.':
     'এটি খসড়া। দুই পক্ষ নিশ্চিত করলে তবেই এটি কার্যকর।',
   Time: 'সময়কাল',
   'Rent for thirty days': 'ত্রিশ দিনের ভাড়া',
   Deposit: 'জামানত',
+  'To be used for': 'ব্যবহারের উদ্দেশ্য',
+  'Use can be up to 300 characters': 'ব্যবহার সর্বোচ্চ ৩০০ অক্ষরে লিখুন',
   'Notice before leaving': 'ছাড়ার আগে নোটিশ',
   '{days} days': '{days} দিন',
   Rent: 'ভাড়া',
   'The tenant pays the rent at the start of every thirty days. A shorter last period is charged by the day.':
     'ভাড়াটিয়া প্রতি ত্রিশ দিনের শুরুতে ভাড়া দেবেন। শেষের সময় ত্রিশ দিনের কম হলে দিন হিসাবে ভাড়া হবে।',
   'The owner holds the deposit and gives it back when the tenant leaves, less unpaid rent and the cost of damage beyond normal use.':
-    'জামানত মালিকের কাছে থাকবে। ভাড়াটিয়া বাসা ছাড়লে বকেয়া ভাড়া ও স্বাভাবিক ব্যবহারের বাইরের ক্ষতির খরচ বাদে তা ফেরত দেবেন।',
+    'জামানত মালিকের কাছে থাকবে। ভাড়াটিয়া ছেড়ে গেলে বকেয়া ভাড়া ও স্বাভাবিক ব্যবহারের বাইরের ক্ষতির খরচ বাদে তা ফেরত দেবেন।',
   'Leaving early': 'আগে ছাড়া',
-  'Whoever wants to end the stay early tells the other in writing, with the notice above. Both can agree on another day.':
+  'Whoever wants to end the rental early tells the other in writing, with the notice above. Both can agree on another day.':
     'যিনি আগে শেষ করতে চান, তিনি ওপরের নোটিশ দিয়ে অন্যজনকে লিখিতভাবে জানাবেন। দুজনে রাজি হলে অন্য দিনও ঠিক করা যায়।',
-  'Care of the home': 'বাসার যত্ন',
-  'The tenant keeps the home clean and in good order, and does not let it to others without the owner’s consent. The owner keeps the building, water and electricity in working order.':
-    'ভাড়াটিয়া বাসা পরিষ্কার ও ভালো অবস্থায় রাখবেন, আর মালিকের অনুমতি ছাড়া অন্যকে ভাড়া দেবেন না। মালিক ভবন, পানি ও বিদ্যুৎ সচল রাখবেন।',
+  'Care of the property': 'প্রপার্টির যত্ন',
+  'The tenant uses the property only for what is written above, keeps it clean and in good order, and does not let it to others without the owner’s consent. The owner keeps what belongs to it, such as the building, water and electricity, in working order.':
+    'ভাড়াটিয়া ওপরে লেখা কাজেই শুধু প্রপার্টিটি ব্যবহার করবেন, পরিষ্কার ও ভালো অবস্থায় রাখবেন, আর মালিকের অনুমতি ছাড়া অন্যকে ভাড়া দেবেন না। ভবন, পানি ও বিদ্যুতের মতো যা এর সঙ্গে আছে, মালিক তা সচল রাখবেন।',
   Bills: 'বিল',
-  'House rules': 'বাসার নিয়ম',
+  'Rules for the property': 'প্রপার্টির নিয়ম',
   'Confirmed on UrbanNest': 'UrbanNest-এ নিশ্চিত',
   'Confirmed on {date}': 'নিশ্চিত করেছেন {date}',
   'Not confirmed yet': 'এখনো নিশ্চিত করেননি',
   'Owner’s signature': 'মালিকের সই',
   'Tenant’s signature': 'ভাড়াটিয়ার সই',
-  'UrbanNest is not a party to this agreement and gives no legal advice. For a long stay, have it checked and put it on stamped paper.':
-    'UrbanNest এই চুক্তির পক্ষ নয়, আইনি পরামর্শও দেয় না। দীর্ঘ সময়ের জন্য হলে চুক্তিটি যাচাই করিয়ে স্ট্যাম্প কাগজে করে নিন।',
+  'UrbanNest is not a party to this agreement and gives no legal advice. For a long rental or a lease, have it checked and put it on stamped paper.':
+    'UrbanNest এই চুক্তির পক্ষ নয়, আইনি পরামর্শও দেয় না। দীর্ঘ সময়ের ভাড়া বা লিজ হলে চুক্তিটি যাচাই করিয়ে স্ট্যাম্প কাগজে করে নিন।',
 
   // Emails
   'Confirm your email address': 'আপনার ইমেইল ঠিকানা নিশ্চিত করুন',
@@ -229,8 +230,8 @@ export default {
   'One of the photos is no longer part of this listing': 'একটি ছবি আর এই বিজ্ঞাপনে নেই',
   'The photos are too large together. Use fewer or smaller ones.':
     'সব ছবি মিলিয়ে অনেক বড়। কম বা ছোট ছবি দিন।',
-  'This listing has a current or upcoming stay. End or cancel it before removing the listing.':
-    'এই বাসায় চলমান বা আসন্ন বুকিং আছে। বিজ্ঞাপন সরানোর আগে সেটি শেষ বা বাতিল করুন।',
+  'This listing has a current or upcoming booking. End or cancel it before removing the listing.':
+    'এই প্রপার্টিতে চলমান বা আসন্ন বুকিং আছে। বিজ্ঞাপন সরানোর আগে সেটি শেষ বা বাতিল করুন।',
   'Title must be 3 to 120 characters': 'শিরোনাম ৩ থেকে ১২০ অক্ষরের হতে হবে',
   'Description must be 10 to 5000 characters': 'বর্ণনা ১০ থেকে ৫০০০ অক্ষরের হতে হবে',
   'Location must be 2 to 200 characters': 'ঠিকানা ২ থেকে ২০০ অক্ষরের হতে হবে',
@@ -251,8 +252,8 @@ export default {
   // Bookings
   'These dates are already booked: {start} to {end}':
     'এই তারিখ আগে থেকেই বুক করা: {start} থেকে {end}',
-  'This home is not taking bookings right now': 'এই বাসায় এখন বুকিং নেওয়া হচ্ছে না',
-  'You cannot book your own property': 'নিজের বাসা নিজে বুক করা যায় না',
+  'This property is not taking bookings right now': 'এই প্রপার্টিতে এখন বুকিং নেওয়া হচ্ছে না',
+  'You cannot book your own property': 'নিজের প্রপার্টি নিজে বুক করা যায় না',
   'This request has already been decided': 'এই অনুরোধের সিদ্ধান্ত আগেই হয়ে গেছে',
   'Only a pending or approved booking can be cancelled':
     'শুধু অপেক্ষায় থাকা বা অনুমোদিত বুকিং বাতিল করা যায়',
@@ -270,13 +271,13 @@ export default {
   'The booking for this request no longer exists': 'এই অনুরোধের বুকিংটি আর নেই',
   'This booking is not under way any more, so there is nothing left to end':
     'বুকিংটি আর চলছে না, তাই শেষ করার কিছু নেই',
-  'Choose when the stay should end': 'থাকা কবে শেষ হবে বেছে নিন',
+  'Choose when the rental should end': 'ভাড়া কবে শেষ হবে বেছে নিন',
   'Text can be up to 1000 characters': 'লেখা সর্বোচ্চ ১০০০ অক্ষরের হতে পারে',
 
   // Reviews and ratings
-  'You can review a home once your approved stay there has started':
-    'অনুমোদিত বুকিং শুরু হলে তবেই বাসার রিভিউ দেওয়া যায়',
-  'You have already reviewed this home': 'আপনি এই বাসার রিভিউ আগেই দিয়েছেন',
+  'You can review a property once your approved booking has started':
+    'অনুমোদিত বুকিং শুরু হলে তবেই প্রপার্টির রিভিউ দেওয়া যায়',
+  'You have already reviewed this property': 'আপনি এই প্রপার্টির রিভিউ আগেই দিয়েছেন',
   'Rate this person as an owner or as a tenant': 'মালিক বা ভাড়াটিয়া হিসেবে রেটিং দিন',
   'You can rate someone after a booking with them has been approved':
     'কারও সঙ্গে বুকিং অনুমোদিত হলে তবেই তাঁকে রেটিং দেওয়া যায়',
@@ -297,15 +298,15 @@ export default {
     '{home}-এ আপনার বুকিং ফিরিয়ে দেওয়া হয়েছে: {reason}',
   'Booking cancelled': 'বুকিং বাতিল',
   '{name} cancelled their booking for {home}.': '{name} {home}-এর বুকিং বাতিল করেছেন।',
-  'New leave request': 'বাসা ছাড়ার নতুন অনুরোধ',
-  '{name} asked to leave {home} early.': '{name} আগেই {home} ছাড়তে চেয়েছেন।',
+  'New leave request': 'আগে শেষ করার নতুন অনুরোধ',
+  '{name} asked to end the rental of {home} early.': '{name} আগেই {home}-এর ভাড়া শেষ করতে চেয়েছেন।',
   'Leave request approved': 'ছাড়ার অনুরোধ অনুমোদিত',
-  'Your leave was approved. Your stay ends on {end}.':
-    'আপনার অনুরোধ অনুমোদিত হয়েছে। থাকা শেষ হবে {end}।',
+  'Your request was approved. Your rental ends on {end}.':
+    'আপনার অনুরোধ অনুমোদিত হয়েছে। ভাড়া শেষ হবে {end}।',
   'Leave request declined': 'ছাড়ার অনুরোধ ফিরিয়ে দেওয়া হয়েছে',
-  'Your leave request was declined.': 'আপনার বাসা ছাড়ার অনুরোধ ফিরিয়ে দেওয়া হয়েছে।',
+  'Your leave request was declined.': 'আপনার আগে শেষ করার অনুরোধ ফিরিয়ে দেওয়া হয়েছে।',
   'Your leave request was declined. Note: {note}':
-    'আপনার বাসা ছাড়ার অনুরোধ ফিরিয়ে দেওয়া হয়েছে। মন্তব্য: {note}',
+    'আপনার আগে শেষ করার অনুরোধ ফিরিয়ে দেওয়া হয়েছে। মন্তব্য: {note}',
   'New review': 'নতুন রিভিউ',
   '{name} gave {home} {rating} out of 5.': '{name} {home}-কে ৫-এর মধ্যে {rating} দিয়েছেন।',
   'New rating': 'নতুন রেটিং',

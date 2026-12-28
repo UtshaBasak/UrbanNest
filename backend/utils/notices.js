@@ -25,10 +25,14 @@ const NOTICES = {
     '{name} cancelled their booking for {home}.',
     'bookings',
   ],
-  leave_requested: ['New leave request', '{name} asked to leave {home} early.', 'bookings'],
+  leave_requested: [
+    'New leave request',
+    '{name} asked to end the rental of {home} early.',
+    'bookings',
+  ],
   leave_approved: [
     'Leave request approved',
-    'Your leave was approved. Your stay ends on {end}.',
+    'Your request was approved. Your rental ends on {end}.',
     'bookings',
   ],
   leave_declined: ['Leave request declined', 'Your leave request was declined.', 'bookings'],
@@ -63,7 +67,7 @@ const NOTICES = {
     'bookings',
   ],
   viewing_booked: [
-    'Someone wants to see your home',
+    'Someone wants to see your property',
     '{name} will come to see {home} on {time}.',
     'viewings',
   ],
@@ -79,7 +83,7 @@ const NOTICES = {
   ],
   viewing_reminder: ['A viewing soon', '{home}, {location}: {time}.', 'viewings'],
   home_found: [
-    'A new home for you',
+    'A new property for you',
     '{home}, ৳{price} a month, matches your search “{search}”.',
     'searches',
   ],

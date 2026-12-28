@@ -33,7 +33,7 @@ const DecisionForm = ({ id }) => {
       }}
     >
       <SelectField
-        label={t('The stay ends')}
+        label={t('The rental ends')}
         options={CONDITIONS}
         value={condition}
         onChange={(event) => setCondition(event.target.value)}
@@ -73,14 +73,14 @@ const LeaveRequests = () => {
         actions={
           isTenant && (
             <Link to="/leave-requests/new" className="btn btn-primary">
-              {t('Ask to leave early')}
+              {t('Ask to end early')}
             </Link>
           )
         }
       >
         {isTenant
-          ? t('Ask an owner to end your stay before its last day.')
-          : t('Tenants who would like to end their stay early.')}
+          ? t('Ask an owner to end your rental before its last day.')
+          : t('Tenants who would like to end their rental early.')}
       </PageHeader>
       {isPending && <ListSkeleton />}
       {error && <ErrorState error={error} onRetry={refetch} />}
@@ -116,7 +116,7 @@ const LeaveRequests = () => {
             )}
             {request.effectiveEndDate && (
               <p className="mt-2 text-sm font-semibold">
-                {t('The stay ends on {date}', { date: formatDate(request.effectiveEndDate) })}
+                {t('The rental ends on {date}', { date: formatDate(request.effectiveEndDate) })}
               </p>
             )}
             {!isTenant && request.status === 'pending' && <DecisionForm id={request._id} />}

@@ -74,7 +74,11 @@ const Overview = () => {
           })}
         />
         <StatTile icon={House} label={t('Live listings')} value={stats.totalProperties} />
-        <StatTile icon={CalendarCheck2} label={t('Approved stays')} value={stats.totalBookings} />
+        <StatTile
+          icon={CalendarCheck2}
+          label={t('Approved bookings')}
+          value={stats.totalBookings}
+        />
         <StatTile icon={Hourglass} label={t('Requests waiting')} value={stats.pendingBookings} />
         <StatTile
           icon={DoorOpen}

@@ -28,7 +28,7 @@ body:
     id: idea
     attributes:
       label: Your idea
-      placeholder: Let tenants save a search and hear about new homes that match it.
+      placeholder: Let tenants save a search and hear about new properties that match it.
     validations:
       required: true
   - type: textarea

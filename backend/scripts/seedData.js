@@ -208,7 +208,7 @@ const HOMES = [
     'Available',
     'land-1',
     ['Boundary wall', 'Road access'],
-    'Fifteen decimals of filled land with a boundary wall and a wide gate. Trucks can enter straight from the highway.',
+    'Fifteen katha of filled land with a boundary wall and a wide gate. Trucks can enter straight from the highway.',
   ],
   [
     'nusrat',
@@ -518,6 +518,7 @@ export const seedDatabase = async ({ passphrase, now = new Date() }) => {
     endDate: stays[1].endDate,
     monthlyRent: homes[0].price,
     deposit: homes[0].price * 2,
+    purpose: 'Living, for the tenant and their family',
     bills: 'Gas and water are part of the service charge. The tenant pays for electricity.',
     rules:
       'No smoking inside.\nThe gate closes at eleven at night.\nPlease tell us before guests stay for more than a week.',

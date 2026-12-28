@@ -132,7 +132,7 @@ const Conversation = () => {
       (await confirm({
         title: t('Block {name}?', { name }),
         message: t(
-          'You can no longer write to each other, book, or arrange a viewing. A stay that is under way goes on.'
+          'You can no longer write to each other, book, or arrange a viewing. A rental that is under way goes on.'
         ),
         action: t('Block'),
       }));
@@ -236,7 +236,7 @@ const Conversation = () => {
         )}
       </section>
       <p className="mt-3 text-sm text-ink-muted">
-        {t('Never send money before you have seen the home and signed an agreement.')}
+        {t('Never send money before you have seen the property and signed an agreement.')}
       </p>
       {reporting && <ReportDialog bookingId={bookingId} onClose={() => setReporting(false)} />}
     </div>

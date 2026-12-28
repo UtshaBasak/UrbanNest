@@ -42,6 +42,9 @@ The site was rebuilt and prepared for its first deployment.
 
 ### Changed
 
+- The texts speak of property instead of only homes, and the listing form follows the type: fitting
+  fields, features and examples for homes, shops, commercial space and land. Land is measured in katha
+  or decimal.
 - Removing a finished booking from your history hides it for you only. The other side keeps it.
 - The API serves the built site itself, with a strict content policy
 - Photos kept in the database are sent as addresses that browsers can cache, not inside every response

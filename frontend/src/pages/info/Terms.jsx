@@ -14,7 +14,7 @@ const Terms = () => (
       <h2>{t('What UrbanNest does')}</h2>
       <p>
         {t(
-          'UrbanNest lets owners list places and tenants ask to book them. Any rental agreement is between the two of you. UrbanNest is not part of it, takes no payment, and does not check the homes. A verified badge means that an administrator checked who the owner is, and nothing more.'
+          'UrbanNest lets owners list places and tenants ask to book them. Any rental agreement is between the two of you. UrbanNest is not part of it, takes no payment, and does not check the properties. A verified badge means that an administrator checked who the owner is, and nothing more.'
         )}
       </p>
       <h2>{t('Your account')}</h2>

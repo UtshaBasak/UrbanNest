@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Bath, BedDouble, MapPin, Ruler } from 'lucide-react';
 import { formatNumber, formatTaka } from '../utils/format';
+import { formatSize } from '../utils/kinds';
 import { FavouriteButton } from './FavouriteButton';
 import { RatingLine } from './ui/Stars';
 import { Photo, StatusBadge, VerifiedBadge } from './ui';
@@ -10,7 +11,6 @@ export const PropertyFacts = ({ property, className = '' }) => {
   const facts = [
     [BedDouble, property.bedrooms, t('bed'), t('bedrooms')],
     [Bath, property.bathrooms, t('bath'), t('bathrooms')],
-    [Ruler, property.size, t('sq ft'), t('square feet')],
   ].filter(([, value]) => value > 0);
   return (
     <ul className={`flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-soft ${className}`}>
@@ -25,6 +25,12 @@ export const PropertyFacts = ({ property, className = '' }) => {
           </span>
         </li>
       ))}
+      {property.size > 0 && (
+        <li className="flex items-center gap-1.5">
+          <Ruler className="size-4 text-ink-muted" aria-hidden="true" />
+          {formatSize(property.size, property.type)}
+        </li>
+      )}
     </ul>
   );
 };

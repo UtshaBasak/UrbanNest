@@ -77,7 +77,7 @@
 [![Wiki](https://img.shields.io/badge/docs-wiki-0b7285?logo=github&logoColor=white)](https://github.com/UtshaBasak/UrbanNest/wiki)
 [![Project board](https://img.shields.io/badge/project-board-0b7285?logo=github&logoColor=white)](https://github.com/users/UtshaBasak/projects/5)
 
-**Rent homes, shops, offices and land in Bangladesh straight from the people who own them.**
+**Rent or lease homes, shops, commercial space and land in Bangladesh straight from the people who own them.**
 
 UrbanNest is a website for tenants and owners. Owners list a place and choose who stays, tenants
 search, compare and ask to book, and both sides rate each other afterwards. It is built with React,
@@ -133,19 +133,21 @@ which takes a few minutes.
 
 - Search by area, title or ID, with filters for type, rent, bedrooms and status. A search lives in
   the address, so it can be shared.
-- Save a search, and hear about a new home that matches it
+- Save a search, and hear about a new property that matches it
 - Look at a map next to the list, and search the part of it on your screen
-- Choose one of the times an owner offers to show a home, with a reminder the day before
+- Choose one of the times an owner offers to show a property, with a reminder the day before
 - See the total for your dates before you ask, and which dates are already taken
-- Compare two homes side by side, save homes and owners, and find what you saw recently
+- Compare two properties side by side, save properties and owners, and find what you saw recently
 - Follow each request, cancel it, or ask to leave early
-- Review a home once your stay has started, and rate its owner
+- Review a property once your booking has started, and rate its owner
 
 ### For owners
 
-- List a place with up to ten photos, amenities and a pin on the map. Photos are made smaller in the
+- List a home, a shop, commercial space or land, with a form that fits each. Land is measured in katha
+  or decimal.
+- Add up to ten photos, amenities and a pin on the map. Photos are made smaller in the
   browser before they are sent.
-- Offer times to see a home, and let tenants choose one
+- Offer times to see a property, and let tenants choose one
 - Approve or decline requests, with a reason. Two approved stays can never overlap.
 - Decide when an early leave takes effect: at once, at the end of this month or the next, or on the
   agreed date
@@ -174,13 +176,16 @@ which takes a few minutes.
 
 ## Screenshots
 
-| Listing, dark | On a phone |
+| Listing, dark | In Bangla, on a phone |
 | :---: | :---: |
-| ![A listing with its photos, in dark colours](docs/images/listing-dark.jpg) | ![The same listing on a phone](docs/images/phone.jpg) |
+| ![A listing with its photos, in dark colours](docs/images/listing-dark.jpg) | ![The front page in Bangla on a phone](docs/images/phone.jpg) |
+
+![A search with a map next to the list](docs/images/map.jpg)
 
 ![An owner's dashboard with a booking request waiting for an answer](docs/images/dashboard.jpg)
 
-The pictures are illustrations from the demo data, and the people in it are made up.
+The pictures are illustrations from the demo data, and the people in it are made up. Map data ©
+[OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 
 ## Install
 
@@ -260,11 +265,11 @@ Run these in the project folder.
 ```
 
 The site, its notifications and its error messages are in English and Bangla, and a search finds an
-area in either spelling: ধানমন্ডি finds homes in Dhanmondi.
+area in either spelling: ধানমন্ডি finds properties in Dhanmondi.
 
 One server answers for both the site and the API, so the sign-in cookie stays first-party. Photos
 are stored on [Cloudinary](https://cloudinary.com), which sends each visitor a fitting size. Every
-few minutes the server completes the stays that have ended and frees their homes.
+few minutes the server completes the stays that have ended and frees their properties.
 
 | Folder | What is in it |
 | --- | --- |

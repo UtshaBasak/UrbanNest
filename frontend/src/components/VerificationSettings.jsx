@@ -28,7 +28,7 @@ const RequestForm = ({ last }) => {
       <Field
         as="textarea"
         label={t('How can we check?')}
-        placeholder={t('For example: when we can call you, or which home we can visit.')}
+        placeholder={t('For example: when we can call you, or which property we can visit.')}
         hint={t('Only administrators read this. Do not send ID numbers or documents.')}
         required
         minLength={10}

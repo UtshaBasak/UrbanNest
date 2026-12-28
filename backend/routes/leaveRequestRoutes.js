@@ -29,7 +29,7 @@ router.put(
   authorize('owner', 'admin'),
   validate([
     body('decision').isIn(['approve', 'reject']).withMessage('Approve or decline the request'),
-    body('condition').optional().isIn(CONDITIONS).withMessage('Choose when the stay should end'),
+    body('condition').optional().isIn(CONDITIONS).withMessage('Choose when the rental should end'),
     optionalText('note'),
   ]),
   decideLeaveRequest

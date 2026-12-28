@@ -108,7 +108,7 @@ const TenantActions = ({ booking, canReview }) => {
           to={`/leave-requests/new?bookingId=${booking._id}`}
           className="btn btn-outline btn-sm"
         >
-          {t('Leave early')}
+          {t('End early')}
         </Link>
       )}
       {['pending', 'approved'].includes(booking.status) && (

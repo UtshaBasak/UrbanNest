@@ -160,14 +160,14 @@ const Bookings = ({ role }) => {
             role === 'tenant' &&
             !status && (
               <Link to="/properties" className="btn btn-primary">
-                {t('Find a home')}
+                {t('Find a property')}
               </Link>
             )
           }
         >
           {role === 'owner'
             ? t('Requests from tenants appear here.')
-            : t('Your requests and stays appear here.')}
+            : t('Your requests and bookings appear here.')}
         </EmptyState>
       )}
       <ul className="space-y-4">
@@ -208,7 +208,7 @@ const Reviews = ({ role, user }) => {
       <EmptyState icon={Star} title={t('No reviews yet')}>
         {role === 'owner'
           ? t('Reviews of your listings appear here.')
-          : t('You can review a home once your stay has started.')}
+          : t('You can review a property once your booking has started.')}
       </EmptyState>
     );
   }
@@ -276,7 +276,7 @@ const Dashboard = () => {
               </Link>
             ) : (
               <Link to="/properties" className="btn btn-primary">
-                {t('Find a home')}
+                {t('Find a property')}
               </Link>
             )}
           </>
@@ -289,7 +289,7 @@ const Dashboard = () => {
           label={isOwner ? t('Waiting for you') : t('Waiting for an answer')}
           value={total(waiting)}
         />
-        <StatTile icon={CalendarCheck2} label={t('Approved stays')} value={total(approved)} />
+        <StatTile icon={CalendarCheck2} label={t('Approved bookings')} value={total(approved)} />
         <StatTile
           icon={Star}
           label={isOwner ? t('Reviews received') : t('Reviews written')}

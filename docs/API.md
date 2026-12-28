@@ -90,7 +90,7 @@ and "its author" include administrators unless noted.
 | `GET /users/:id/can-view-contact` | member | Whether you may see their contact details |
 | `PUT /users/:id` | that person | Changes the profile, or `role` |
 | `DELETE /users/:id` | that person | Deletes the account and its data |
-| `GET /users/me/favourites` | tenant | Saved homes and owners |
+| `GET /users/me/favourites` | tenant | Saved properties and owners |
 | `POST /users/me/favourites` | tenant | `itemType` (`property` or `owner`), `itemId` |
 | `DELETE /users/me/favourites/:itemType/:itemId` | tenant | Removes one |
 | `GET /notifications/my` | member | Your notifications, the `unread` count and `unreadMessages`; `unreadOnly` |
@@ -100,7 +100,7 @@ and "its author" include administrators unless noted.
 
 ## Messages
 
-Each booking has one conversation, open to its tenant and the owner of the home only.
+Each booking has one conversation, open to its tenant and the owner of the property only.
 
 | Endpoint | Who | What it does |
 | --- | --- | --- |
@@ -137,7 +137,7 @@ One for each booking, open to its two people.
 
 | Endpoint | Who | What it does |
 | --- | --- | --- |
-| `GET /viewings/property/:id` | everyone | The open times of a home, and yours if you took one |
+| `GET /viewings/property/:id` | everyone | The open times of a property, and yours if you took one |
 | `GET /viewings/my` | tenant, owner | Your visits, or the times you offer; `upcoming` and `past` |
 | `POST /viewings` | owner | `property`, `times` (1 to 20) |
 | `PUT /viewings/:id/book` | tenant | Takes an open time; `note` |

@@ -18,8 +18,8 @@ const SavedSearches = () => {
       <Seo title={t('Saved searches')} noIndex />
       <PageHeader title={t('Saved searches')}>
         {byEmail
-          ? t('You hear about a new home that matches, here and by email.')
-          : t('You hear about a new home that matches.')}
+          ? t('You hear about a new property that matches, here and by email.')
+          : t('You hear about a new property that matches.')}
       </PageHeader>
       {isPending && <ListSkeleton />}
       {error && <ErrorState error={error} onRetry={refetch} />}
@@ -29,11 +29,11 @@ const SavedSearches = () => {
           title={t('No saved searches')}
           action={
             <Link className="btn btn-primary" to="/properties">
-              {t('Find homes')}
+              {t('Find properties')}
             </Link>
           }
         >
-          {t('Search for a home with a filter or two, then choose “Save this search”.')}
+          {t('Search for a property with a filter or two, then choose “Save this search”.')}
         </EmptyState>
       )}
       <ul className="space-y-4">
@@ -53,7 +53,7 @@ const SavedSearches = () => {
                 to={`/properties?${new URLSearchParams(params)}`}
                 className="btn btn-outline btn-sm"
               >
-                {t('Show the homes')}
+                {t('Show the properties')}
               </Link>
               <button
                 type="button"

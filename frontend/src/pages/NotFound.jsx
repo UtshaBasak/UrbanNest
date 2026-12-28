@@ -13,7 +13,7 @@ const NotFound = () => (
       title={t('There is nothing at this address')}
       action={
         <Link to="/properties" className="btn btn-primary">
-          {t('Browse homes')}
+          {t('Browse properties')}
         </Link>
       }
     >

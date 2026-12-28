@@ -6,7 +6,16 @@ import { Seo } from '../components/Seo';
 import { Alert, ErrorState, PageHeader, Photo, Spinner } from '../components/ui';
 import { Field, SelectField } from '../components/ui/Field';
 import { MAX_IMAGES, compressPhotos } from '../utils/image';
-import { AMENITIES, AVAILABILITY, PROPERTY_TYPES } from '../utils/options';
+import {
+  FEATURES,
+  LAND_UNITS,
+  LAND_UNIT_NAMES,
+  WRITING,
+  hasBathrooms,
+  isHome,
+  toSquareFeet,
+} from '../utils/kinds';
+import { AVAILABILITY, PROPERTY_TYPES } from '../utils/options';
 import { t } from '../i18n';
 
 const BLANK = {
@@ -24,6 +33,7 @@ const BLANK = {
   amenities: [],
   images: [],
 };
+const UNIT_OPTIONS = Object.entries(LAND_UNIT_NAMES).map(([value, label]) => ({ value, label }));
 const NUMBERS = ['price', 'size', 'bedrooms', 'bathrooms', 'latitude', 'longitude'];
 const CLEARABLE = ['size', 'latitude', 'longitude'];
 
@@ -34,6 +44,13 @@ const toPayload = (form) => {
     if (form[name] !== '') payload[name] = Number(form[name]);
     else payload[name] = CLEARABLE.includes(name) ? null : undefined;
   }
+  // Nothing left over from another type
+  if (!isHome(form.type)) payload.bedrooms = 0;
+  if (!hasBathrooms(form.type)) payload.bathrooms = 0;
+  if (form.type === 'Land' && form.size !== '') {
+    payload.size = toSquareFeet(Number(form.size), form.landUnit);
+  }
+  delete payload.landUnit;
   return payload;
 };
 
@@ -140,18 +157,23 @@ const PhotoPicker = ({ images, onChange, error }) => {
 const PropertyForm = ({ property }) => {
   const navigate = useNavigate();
   const save = useSaveProperty(property?._id);
-  const [form, setForm] = useState(() =>
-    Object.fromEntries(
+  const [form, setForm] = useState(() => {
+    const saved = Object.fromEntries(
       Object.entries(BLANK).map(([name, blank]) => [name, property?.[name] ?? blank])
-    )
-  );
+    );
+    // Land is stored in square feet and written in katha
+    const isLand = saved.type === 'Land' && saved.size !== '';
+    const size = isLand ? Math.round((saved.size / LAND_UNITS.katha) * 1000) / 1000 : saved.size;
+    return { ...saved, size, landUnit: 'katha' };
+  });
   const fields = save.error?.fields || {};
   const bind = (name) => ({
     value: form[name],
     error: fields[name],
     onChange: (event) => setForm({ ...form, [name]: event.target.value }),
   });
-  const amenities = [...new Set([...AMENITIES, ...form.amenities])];
+  const amenities = [...new Set([...FEATURES[form.type], ...form.amenities])];
+  const isLand = form.type === 'Land';
   const toggleAmenity = (name) =>
     setForm({
       ...form,
@@ -172,13 +194,19 @@ const PropertyForm = ({ property }) => {
     >
       <fieldset className="grid gap-5 sm:grid-cols-2">
         <legend className="mb-4 text-xl font-bold">{t('The basics')}</legend>
+        <SelectField
+          label={t('What do you have to let?')}
+          className="sm:col-span-2"
+          options={PROPERTY_TYPES}
+          {...bind('type')}
+        />
         <Field
           label={t('Title')}
           required
           minLength={3}
           maxLength={120}
           className="sm:col-span-2"
-          placeholder={t('Sunny two-bedroom near the park')}
+          placeholder={WRITING[form.type].title}
           {...bind('title')}
         />
         <Field
@@ -189,7 +217,7 @@ const PropertyForm = ({ property }) => {
           maxLength={5000}
           rows={6}
           className="sm:col-span-2"
-          hint={t('The light, the building, what is included, and what is nearby.')}
+          hint={WRITING[form.type].hint}
           {...bind('description')}
         />
         <Field
@@ -208,7 +236,6 @@ const PropertyForm = ({ property }) => {
           inputMode="numeric"
           {...bind('price')}
         />
-        <SelectField label={t('Type')} options={PROPERTY_TYPES} {...bind('type')} />
         <SelectField label={t('Status')} options={AVAILABILITY} {...bind('availabilityStatus')} />
       </fieldset>
       <PhotoPicker
@@ -218,31 +245,39 @@ const PropertyForm = ({ property }) => {
       />
       <fieldset className="grid grid-cols-2 gap-5 sm:grid-cols-3">
         <legend className="mb-4 text-xl font-bold">{t('Details')}</legend>
+        {isHome(form.type) && (
+          <Field
+            label={t('Bedrooms')}
+            type="number"
+            min="0"
+            max="50"
+            step="1"
+            inputMode="numeric"
+            {...bind('bedrooms')}
+          />
+        )}
+        {hasBathrooms(form.type) && (
+          <Field
+            label={t('Bathrooms')}
+            type="number"
+            min="0"
+            max="50"
+            step="1"
+            inputMode="numeric"
+            {...bind('bathrooms')}
+          />
+        )}
         <Field
-          label={t('Bedrooms')}
+          label={isLand ? t('Size') : t('Size (sq ft)')}
           type="number"
           min="0"
-          max="50"
-          step="1"
-          inputMode="numeric"
-          {...bind('bedrooms')}
-        />
-        <Field
-          label={t('Bathrooms')}
-          type="number"
-          min="0"
-          max="50"
-          step="1"
-          inputMode="numeric"
-          {...bind('bathrooms')}
-        />
-        <Field
-          label={t('Size (sq ft)')}
-          type="number"
-          min="0"
-          inputMode="numeric"
+          step="any"
+          inputMode="decimal"
           {...bind('size')}
         />
+        {isLand && (
+          <SelectField label={t('Measured in')} options={UNIT_OPTIONS} {...bind('landUnit')} />
+        )}
       </fieldset>
       <fieldset>
         <legend className="text-xl font-bold">{t('On the map')}</legend>

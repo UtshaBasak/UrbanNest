@@ -16,7 +16,7 @@ const Favourites = () => {
   return (
     <div className="wrap py-10">
       <Seo title={t('Favourites')} noIndex />
-      <PageHeader title={t('Favourites')}>{t('Homes and owners you saved.')}</PageHeader>
+      <PageHeader title={t('Favourites')}>{t('Properties and owners you saved.')}</PageHeader>
       {isPending && <Spinner />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {data?.length === 0 && (
@@ -25,11 +25,11 @@ const Favourites = () => {
           title={t('Nothing saved yet')}
           action={
             <Link to="/properties" className="btn btn-primary">
-              {t('Browse homes')}
+              {t('Browse properties')}
             </Link>
           }
         >
-          {t('Tap the heart on a home or an owner to keep it here.')}
+          {t('Tap the heart on a property or an owner to keep it here.')}
         </EmptyState>
       )}
       {homes.length > 0 && <PropertyGrid properties={homes} />}
