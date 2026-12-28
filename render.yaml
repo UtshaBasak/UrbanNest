@@ -6,7 +6,8 @@
 
 services:
   - type: web
-    name: urbannest
+    # Becomes the address, urbannest-bd.onrender.com. Render adds letters when a name is taken.
+    name: urbannest-bd
     runtime: node
     plan: free
     # The nearest region to Bangladesh. Keep the MongoDB Atlas cluster in Singapore too.

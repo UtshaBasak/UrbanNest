@@ -61,7 +61,8 @@ it with the list. When you set `SITE_URL`, add that address too.
 2. Paste the connection string when it asks for `MONGO_URI`, the three Cloudinary
    values, the four email values and the two Google values. Leave the email or Google values empty to
    go without. Render makes `JWT_SECRET` itself.
-3. Choose **Apply** and wait for the first build.
+3. Choose **Apply** and wait for the first build. The name of the service in `render.yaml` becomes its
+   address, `<name>.onrender.com`. Render adds a few letters when the name is taken.
 4. Open `https://<name>.onrender.com/health`. It should say `"status":"ok"`.
 
 A later push to `main` deploys by itself.
