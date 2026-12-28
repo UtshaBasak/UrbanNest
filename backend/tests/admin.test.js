@@ -8,6 +8,7 @@ import Property from '../models/Property.js';
 import Review from '../models/Review.js';
 import User from '../models/User.js';
 import UserRating from '../models/UserRating.js';
+import Viewing from '../models/Viewing.js';
 import SavedSearch from '../models/SavedSearch.js';
 import VerificationRequest from '../models/VerificationRequest.js';
 import { issueToken } from '../utils/accountTokens.js';
@@ -101,6 +102,7 @@ describe('deleting a person', () => {
     await Notification.create({ user: _id, title: 'a', message: 'b' });
     await issueToken(_id, 'confirm');
     await VerificationRequest.create({ owner: _id, note: 'Please call me' });
+    await Viewing.create({ owner: _id, property: property._id, startsAt: new Date() });
     await SavedSearch.create({ user: _id, name: 'Shops', params: { type: 'Shop' } });
     await User.updateOne(
       { _id: tenant._id },
@@ -124,6 +126,7 @@ describe('deleting a person', () => {
         AccountToken,
         VerificationRequest,
         SavedSearch,
+        Viewing,
       ].map((model) => model.countDocuments())
     );
     expect(left).toEqual(left.map(() => 0));

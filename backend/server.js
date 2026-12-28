@@ -5,13 +5,10 @@ import connectDB from './config/db.js';
 import { isMailOn } from './config/mailer.js';
 import logger from './config/logger.js';
 import { createApp } from './app.js';
-import { settleBookings } from './utils/bookingLifecycle.js';
+import { runJobs } from './utils/jobs.js';
 
-const SETTLE_EVERY_MS = 10 * 60 * 1000;
+const JOBS_EVERY_MS = 10 * 60 * 1000;
 const SHUTDOWN_GRACE_MS = 10_000;
-
-const settle = () =>
-  settleBookings().catch((err) => logger.error({ err }, 'Could not settle ended bookings'));
 
 export const start = async () => {
   assertRequiredEnv();
@@ -20,8 +17,8 @@ export const start = async () => {
   }
   if (!isMailOn()) logger.warn('Email is not set up, so nothing is sent by email');
   await connectDB();
-  await settle();
-  const timer = setInterval(settle, SETTLE_EVERY_MS);
+  await runJobs();
+  const timer = setInterval(runJobs, JOBS_EVERY_MS);
 
   const port = Number(process.env.PORT) || 5000;
   const server = createApp().listen(port, (err) => {

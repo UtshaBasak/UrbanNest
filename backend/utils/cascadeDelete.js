@@ -9,6 +9,8 @@ import SavedSearch from '../models/SavedSearch.js';
 import VerificationRequest from '../models/VerificationRequest.js';
 import LeaveRequest from '../models/LeaveRequest.js';
 import { removeUnusedImages } from './photoStorage.js';
+import Viewing from '../models/Viewing.js';
+import { closeViewings, releaseViewings } from './viewings.js';
 import { runInTransaction } from './transaction.js';
 
 // All helpers below must be called inside a MongoDB transaction (session.withTransaction).
@@ -25,6 +27,7 @@ const deletePropertiesCascade = async (propertyIds, session) => {
     await LeaveRequest.deleteMany({ booking: { $in: bookingIds } }).session(session);
     await Booking.deleteMany({ _id: { $in: bookingIds } }).session(session);
   }
+  await Viewing.deleteMany({ property: { $in: propertyIds } }).session(session);
   await Review.deleteMany({ property: { $in: propertyIds } }).session(session);
   await User.updateMany(
     { 'favourites.itemId': { $in: propertyIds } },
@@ -63,6 +66,8 @@ const deleteUserCascade = async (user, session) => {
   }).session(session);
   await Booking.deleteMany({ tenant: userId }).session(session);
 
+  // Times this person had taken in the future are open again by now; see releaseViewings
+  await Viewing.deleteMany({ $or: [{ owner: userId }, { tenant: userId }] }).session(session);
   await Review.deleteMany({ tenant: userId }).session(session);
   await Notification.deleteMany({ user: userId }).session(session);
   await AccountToken.deleteMany({ user: userId }).session(session);
@@ -85,6 +90,8 @@ const imagesOf = async (filter) => (await Property.distinct('images', filter)).f
 export const deletePerson = async (userId) => {
   const { profileImage } = await User.findById(userId).select('profileImage').lean();
   const images = await imagesOf({ owner: userId });
+  await releaseViewings(userId);
+  await closeViewings(await Property.distinct('_id', { owner: userId }));
   await runInTransaction((session) => deleteUserCascade({ _id: userId }, session));
   await removeUnusedImages([...images, profileImage], userId);
 };
@@ -92,6 +99,7 @@ export const deletePerson = async (userId) => {
 /** Erase one listing with its bookings and reviews, then its stored photos. */
 export const deleteListing = async ({ _id, owner }) => {
   const images = await imagesOf({ _id });
+  await closeViewings([_id]);
   await runInTransaction((session) => deletePropertiesCascade([_id], session));
   await removeUnusedImages(images, owner);
 };

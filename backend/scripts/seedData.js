@@ -6,6 +6,7 @@ import Property from '../models/Property.js';
 import Review from '../models/Review.js';
 import User from '../models/User.js';
 import UserRating from '../models/UserRating.js';
+import Viewing from '../models/Viewing.js';
 import SavedSearch from '../models/SavedSearch.js';
 import VerificationRequest from '../models/VerificationRequest.js';
 import { settleBookings } from '../utils/bookingLifecycle.js';
@@ -465,6 +466,30 @@ export const seedDatabase = async ({ passphrase, now = new Date() }) => {
     user: people.tanvir._id,
     name: '“Dhanmondi”, up to ৳45,000',
     params: { search: 'Dhanmondi', maxPrice: '45000' },
+  });
+  // Mornings, whatever the time zone of this computer
+  const visit = (days, hour) => {
+    const date = new Date(now.getTime() + days * DAY_MS).toISOString().slice(0, 10);
+    return new Date(`${date}T${String(hour).padStart(2, '0')}:00:00+06:00`);
+  };
+  await Viewing.insertMany(
+    [
+      ...[10, 11, 12].map((hour) => [1, visit(3, hour)]),
+      ...[16, 17].map((hour) => [1, visit(4, hour)]),
+    ].map(([home, startsAt]) => ({
+      property: homes[home]._id,
+      owner: homes[home].owner,
+      startsAt,
+    }))
+  );
+  await Viewing.create({
+    property: homes[7]._id,
+    owner: homes[7].owner,
+    startsAt: visit(5, 11),
+    status: 'booked',
+    tenant: people.tanvir._id,
+    bookedAt: day(-1),
+    note: 'My wife will come too.',
   });
   await settleBookings(now);
 
