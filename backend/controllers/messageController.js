@@ -7,6 +7,7 @@ import { audit } from '../utils/audit.js';
 import { isBlockedBetween } from '../utils/blocks.js';
 import { conflict, forbidden, notFound } from '../utils/httpError.js';
 import { PERSON_SELECT, presentUser } from '../utils/images.js';
+import { tell } from '../utils/live.js';
 import { notify } from '../utils/notify.js';
 import { loadParties } from '../utils/parties.js';
 import { buildPagination, parsePagination } from '../utils/request.js';
@@ -78,7 +79,7 @@ export const listConversations = async (req, res) => {
 
 // GET /api/messages/:bookingId: the newest messages, oldest of them first. Opening it reads it.
 export const getConversation = async (req, res) => {
-  const { booking, other, myUnread } = await loadMine(req);
+  const { booking, other, myUnread, theirUnread } = await loadMine(req);
   const limit = Math.min(
     Math.max(Number.parseInt(req.query.limit, 10) || FIRST_SHOWN, 1),
     MOST_SHOWN
@@ -91,6 +92,9 @@ export const getConversation = async (req, res) => {
     User.findById(req.user._id).select('blocked').lean(),
   ]);
   if (conversation?.[myUnread]) {
+    // Their page can show that it was read, and my other pages lose the dot
+    tell(other, 'messages');
+    tell(req.user._id, 'messages');
     await Notification.updateMany(
       { user: req.user._id, type: 'message_received', link: linkTo(booking._id), read: false },
       { $set: { read: true } }
@@ -111,6 +115,8 @@ export const getConversation = async (req, res) => {
       other: person ? presentUser(otherPerson) : null,
       messages: messages.slice(0, limit).reverse(),
       hasMore: messages.length > limit,
+      // Whether they have read what was written to them
+      seen: !conversation?.[theirUnread],
       blockedByMe,
       canWrite:
         Boolean(person) && !blockedByMe && !theirBlocks.some((id) => sameId(id, req.user._id)),
@@ -153,6 +159,8 @@ export const sendMessage = async (req, res) => {
       meta: { bookingId: booking._id },
     });
   }
+  tell(other, 'messages');
+  tell(req.user._id, 'messages');
   const { sender, createdAt } = message;
   res.status(201).json({ data: { message: { _id: message._id, sender, text, createdAt } } });
 };

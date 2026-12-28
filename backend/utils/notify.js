@@ -2,6 +2,7 @@ import logger from '../config/logger.js';
 import Notification from '../models/Notification.js';
 import User from '../models/User.js';
 import { sendEmail } from './email.js';
+import { tell } from './live.js';
 import { groupOf, writeNotice } from './notices.js';
 
 // The same news by email, to people who confirmed their address and did not switch the group off
@@ -33,6 +34,7 @@ export const notify = async ({ user, type, params = {}, link = '', meta = {} }) 
   const notice = { type, params };
   try {
     await Notification.create({ user, ...notice, ...writeNotice(notice, 'en'), link, meta });
+    tell(user, 'notifications');
     await emailNotice(user, notice, link);
   } catch (err) {
     logger.error({ err, type }, 'Could not send a notification');

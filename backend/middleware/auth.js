@@ -28,16 +28,19 @@ export const signIn = (res, userId) => {
 
 export const signOut = (res) => res.clearCookie(TOKEN_COOKIE, cookieOptions());
 
-const findSignedInUser = async (req) => {
-  const token = req.cookies[TOKEN_COOKIE];
-  if (!token) return null;
-
-  let payload;
+/** What a sign-in token says, or null when it is not one of ours or too old. */
+export const readToken = (token) => {
   try {
-    payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    return jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
   } catch {
     return null;
   }
+};
+
+/** The account a token signs in, or null. */
+export const userFromToken = async (token) => {
+  const payload = token && readToken(token);
+  if (!payload) return null;
   const user = await User.findById(payload.userId).select(ACCOUNT_SELECT);
   if (!user?.isActive) return null;
   // A new password signs out every other device, and so does asking for it. `iat` is in whole
@@ -47,6 +50,8 @@ const findSignedInUser = async (req) => {
   if (issuedAt < validFrom - 1000) return null;
   return user;
 };
+
+const findSignedInUser = (req) => userFromToken(req.cookies[TOKEN_COOKIE]);
 
 export const authenticateToken = async (req, res, next) => {
   const user = await findSignedInUser(req);

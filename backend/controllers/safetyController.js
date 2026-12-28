@@ -5,6 +5,7 @@ import SignInCode from '../models/SignInCode.js';
 import User from '../models/User.js';
 import { exportAccount } from '../utils/exportAccount.js';
 import { badRequest } from '../utils/httpError.js';
+import { closeLive } from '../utils/live.js';
 import { notify } from '../utils/notify.js';
 import { rememberOnlyThisBrowser } from '../utils/signInSafety.js';
 
@@ -59,6 +60,7 @@ export const signOutOthers = async (req, res) => {
   );
   await SignInCode.deleteOne({ user: _id });
   await rememberOnlyThisBrowser(req, res, _id);
+  closeLive(_id);
   signIn(res, _id);
   res.json({ message: 'Every other device has been signed out' });
 };

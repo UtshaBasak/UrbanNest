@@ -8,6 +8,7 @@ import User from '../models/User.js';
 import { applyAdminAccess } from './adminAccess.js';
 import { sendEmailNow } from './email.js';
 import { HttpError, badRequest } from './httpError.js';
+import { closeLive } from './live.js';
 import { leaveNote, readNote, removeNote } from './notes.js';
 import { notify } from './notify.js';
 
@@ -249,6 +250,7 @@ export const passSecondStep = async (req, res) => {
 
 /** After a new password: codes on their way stop working, and the person hears about it. */
 export const announceNewPassword = async (user) => {
+  closeLive(user);
   await SignInCode.deleteOne({ user: String(user) });
   await notify({ user: String(user), type: 'password_changed', link: '/profile-settings' });
 };

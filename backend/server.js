@@ -5,6 +5,7 @@ import connectDB from './config/db.js';
 import { isMailOn } from './config/mailer.js';
 import logger from './config/logger.js';
 import { createApp } from './app.js';
+import { startLive, stopLive } from './utils/live.js';
 import { runJobs } from './utils/jobs.js';
 
 const JOBS_EVERY_MS = 10 * 60 * 1000;
@@ -26,9 +27,12 @@ export const start = async () => {
     logger.info({ port, environment: process.env.NODE_ENV || 'development' }, 'UrbanNest is up');
   });
 
+  startLive(server);
+
   const shutdown = (signal) => {
     logger.info({ signal }, 'Shutting down');
     clearInterval(timer);
+    stopLive();
     // Requests in progress get a moment to finish before the process is stopped
     setTimeout(() => process.exit(1), SHUTDOWN_GRACE_MS).unref();
     server.close(async () => {
