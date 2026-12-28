@@ -38,6 +38,15 @@ const ConfirmEmail = () => {
         >
           {t('Confirm my address')}
         </button>
+        {confirm.error?.status === 403 && (
+          <Link
+            className="btn btn-outline w-full"
+            to="/login"
+            state={{ from: `/confirm-email${hash}` }}
+          >
+            {t('Sign in')}
+          </Link>
+        )}
         {confirm.error && user && (
           <Link className="link" to="/profile-settings">
             {t('Get a new link in Settings')}

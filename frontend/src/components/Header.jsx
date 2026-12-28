@@ -18,7 +18,7 @@ const LINKS = [
 ];
 
 const accountLinks = (user) => [
-  ['/dashboard', t('Dashboard')],
+  ['/dashboard', user.role === 'admin' ? t('Admin panel') : t('Dashboard')],
   ...(user.role === 'owner' ? [['/properties/new', t('Add a listing')]] : []),
   ...(user.role === 'tenant'
     ? [
