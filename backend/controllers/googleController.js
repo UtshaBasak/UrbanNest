@@ -1,47 +1,19 @@
 import crypto from 'node:crypto';
-import jwt from 'jsonwebtoken';
 import { fetchGoogleProfile, googleAuthUrl, isGoogleOn } from '../config/google.js';
 import { turnstileSiteKey } from '../config/turnstile.js';
-import { signIn } from '../middleware/auth.js';
+import AccountSafety from '../models/AccountSafety.js';
 import AccountToken from '../models/AccountToken.js';
 import User from '../models/User.js';
-import { applyAdminAccess } from '../utils/adminAccess.js';
-import { badRequest, conflict } from '../utils/httpError.js';
+import { HttpError, badRequest, conflict } from '../utils/httpError.js';
+import { leaveNote, readNote, removeNote } from '../utils/notes.js';
+import { completeSignIn, passFirstStep } from '../utils/signInSafety.js';
 import { loadAccount } from './authController.js';
 
-// Two short-lived notes the browser carries, signed so nobody can change them: one for the trip to
-// Google, one for a new member who still has to give a phone number and choose a role. The audience
-// keeps them apart from each other and from the sign-in cookie.
-const TRIP = { cookie: 'googleTrip', audience: 'google-trip', seconds: 10 * 60 };
-const JOIN = { cookie: 'googleJoin', audience: 'google-join', seconds: 30 * 60 };
-
-const cookieOptions = () => ({
-  httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  // Not strict: the browser comes back from another site
-  sameSite: 'lax',
-  path: '/api/auth/google',
-});
-
-const leaveNote = (res, { cookie, audience, seconds }, content) => {
-  const note = jwt.sign(content, process.env.JWT_SECRET, {
-    algorithm: 'HS256',
-    audience,
-    expiresIn: seconds,
-  });
-  res.cookie(cookie, note, { ...cookieOptions(), maxAge: seconds * 1000 });
-};
-const readNote = (req, { cookie, audience }) => {
-  try {
-    return jwt.verify(req.cookies[cookie], process.env.JWT_SECRET, {
-      algorithms: ['HS256'],
-      audience,
-    });
-  } catch {
-    return null;
-  }
-};
-const removeNote = (res, { cookie }) => res.clearCookie(cookie, cookieOptions());
+// Two notes the browser carries (utils/notes.js): one for the trip to Google, one for a new member
+// who still has to give a phone number and choose a role.
+const PATH = '/api/auth/google';
+const TRIP = { cookie: 'googleTrip', audience: 'google-trip', seconds: 10 * 60, path: PATH };
+const JOIN = { cookie: 'googleJoin', audience: 'google-join', seconds: 30 * 60, path: PATH };
 
 // The page reads the outcome after the #, which no server or log sees
 const backToSignIn = (res, outcome) => res.redirect(303, `/login#google=${outcome}`);
@@ -81,7 +53,11 @@ const linkAccount = async (user, googleId) => {
     });
   }
   await user.save();
-  if (takeOver) await AccountToken.deleteMany({ user: user._id });
+  if (takeOver) {
+    await AccountToken.deleteMany({ user: user._id });
+    // Nor are the browsers of whoever made it known ones
+    await AccountSafety.deleteOne({ user: user._id });
+  }
   return takeOver;
 };
 
@@ -119,8 +95,12 @@ export const finishGoogle = async (req, res) => {
   if (user.googleId && user.googleId !== googleId) return backToSignIn(res, 'other');
 
   const tookOver = !user.googleId && (await linkAccount(user, googleId));
-  await applyAdminAccess(user._id);
-  signIn(res, user._id);
+  try {
+    if (await passFirstStep(req, res, user._id)) return backToSignIn(res, 'code');
+  } catch (err) {
+    if (err instanceof HttpError) return backToSignIn(res, 'no-code');
+    throw err;
+  }
   return backToSignIn(res, tookOver ? 'new-password' : 'done');
 };
 
@@ -156,8 +136,7 @@ export const joinWithGoogle = async (req, res) => {
     passwordSet: false,
   });
   removeNote(res, JOIN);
-  await applyAdminAccess(user._id);
-  signIn(res, user._id);
+  await completeSignIn(req, res, user._id);
   res.status(201).json({
     message: 'Welcome to UrbanNest',
     data: { user: await loadAccount(user._id) },

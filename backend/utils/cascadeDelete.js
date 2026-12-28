@@ -1,3 +1,5 @@
+import AccountSafety from '../models/AccountSafety.js';
+import SignInCode from '../models/SignInCode.js';
 import AccountToken from '../models/AccountToken.js';
 import User from '../models/User.js';
 import Property from '../models/Property.js';
@@ -103,6 +105,8 @@ const deleteUserCascade = async (user, session) => {
   await Review.deleteMany({ tenant: userId }).session(session);
   await Notification.deleteMany({ user: userId }).session(session);
   await AccountToken.deleteMany({ user: userId }).session(session);
+  await AccountSafety.deleteMany({ user: userId }).session(session);
+  await SignInCode.deleteMany({ user: userId }).session(session);
   await SavedSearch.deleteMany({ user: userId }).session(session);
   await VerificationRequest.deleteMany({ owner: userId }).session(session);
   await UserRating.deleteMany({ $or: [{ rater: userId }, { ratee: userId }] }).session(session);

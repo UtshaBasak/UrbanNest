@@ -38,7 +38,13 @@ export const AuthProvider = ({ children }) => {
     () => ({
       user,
       loading,
-      login: async (credentials) => switchTo((await http.post('/auth/login', credentials)).user),
+      // Answers whether a code is needed first
+      login: async (credentials) => {
+        const { user: account, needsCode = false } = await http.post('/auth/login', credentials);
+        if (!needsCode) switchTo(account);
+        return needsCode;
+      },
+      loginWithCode: async (code) => switchTo((await http.post('/auth/login/code', { code })).user),
       register: async (details) => switchTo((await http.post('/auth/register', details)).user),
       joinWithGoogle: async (details) =>
         switchTo((await http.post('/auth/google/new', details)).user),

@@ -21,12 +21,8 @@ ${paragraphs.map((text) => `<p style="margin:0 0 14px;line-height:1.6">${escapeH
 </body>
 </html>`;
 
-/**
- * Send one email, in the reader's language. `path` is an address on the site.
- * A message that cannot be sent is logged and nothing else fails, so nobody has to wait for it.
- */
-export const sendEmail = ({ to, language, title, paragraphs, button, path, footer }) => {
-  if (!isMailOn()) return undefined;
+/** One email, in the reader's language. `path` is an address on the site. */
+const send = ({ to, language, title, paragraphs, button, path, footer }) => {
   const say = (text) => translate(language, text);
   const content = {
     language,
@@ -37,7 +33,26 @@ export const sendEmail = ({ to, language, title, paragraphs, button, path, foote
     footer: say(footer),
   };
   const text = [title, ...paragraphs, `${content.button}: ${content.url}`, content.footer];
-  return mailer
-    .send({ to, subject: title, text: text.join('\n\n'), html: writeHtml(content) })
-    .catch((err) => logger.error({ err }, 'Could not send an email'));
+  return mailer.send({
+    to,
+    subject: title,
+    text: text.join('\n\n'),
+    html: writeHtml(content),
+  });
+};
+
+/** A message that cannot be sent is logged and nothing else fails, so nobody has to wait for it. */
+export const sendEmail = (mail) =>
+  isMailOn()
+    ? send(mail).catch((err) => logger.error({ err }, 'Could not send an email'))
+    : undefined;
+
+/** For an email the person is waiting for: it fails when the message cannot be sent. */
+export const sendEmailNow = async (mail) => {
+  try {
+    await send(mail);
+  } catch (err) {
+    logger.error({ err }, 'Could not send an email');
+    throw err;
+  }
 };

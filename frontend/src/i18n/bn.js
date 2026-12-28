@@ -1050,8 +1050,8 @@ export default {
   'We do not sell your data, show advertising, or use tracking or analytics services.':
     'আমরা আপনার তথ্য বিক্রি করি না, বিজ্ঞাপন দেখাই না, আর নজরদারি বা বিশ্লেষণের কোনো সেবা ব্যবহার করি না।',
   'In your browser': 'আপনার ব্রাউজারে',
-  'Two cookies are needed: one keeps you signed in for up to seven days, and one protects forms against forged requests. Signing in with Google adds one for a few minutes. Your browser also remembers your light or dark choice, the properties you looked at recently, and the ones you are comparing. Those never leave your device.':
-    'দুটি কুকি দরকার হয়: একটি আপনাকে সর্বোচ্চ সাত দিন সাইন ইন রাখে, অন্যটি জাল অনুরোধ থেকে ফর্ম রক্ষা করে। Google দিয়ে সাইন ইন করলে কয়েক মিনিটের জন্য আরেকটি যোগ হয়। আপনার ব্রাউজার হালকা বা গাঢ় রং, সম্প্রতি দেখা প্রপার্টি আর তুলনার প্রপার্টিও মনে রাখে। সেগুলো কখনো আপনার ডিভাইসের বাইরে যায় না।',
+  'Three cookies are needed: one keeps you signed in for up to seven days, one protects forms against forged requests, and one remembers for a year that you signed in with this browser, so that we can tell you about a sign-in from another. Signing in with Google or with a code adds one for a few minutes. Your browser also remembers your light or dark choice, the properties you looked at recently, and the ones you are comparing. Those never leave your device.':
+    'তিনটি কুকি দরকার হয়: একটি আপনাকে সর্বোচ্চ সাত দিন সাইন ইন রাখে, একটি জাল অনুরোধ থেকে ফর্ম রক্ষা করে, আর একটি এক বছর মনে রাখে যে আপনি এই ব্রাউজার দিয়ে সাইন ইন করেছেন, যাতে অন্য ব্রাউজার থেকে সাইন ইন হলে আপনাকে জানাতে পারি। Google বা কোড দিয়ে সাইন ইন করলে কয়েক মিনিটের জন্য আরেকটি যোগ হয়। আপনার ব্রাউজার হালকা বা গাঢ় রং, সম্প্রতি দেখা প্রপার্টি আর তুলনার প্রপার্টিও মনে রাখে। সেগুলো কখনো আপনার ডিভাইসের বাইরে যায় না।',
   'Photos you add are stored by Cloudinary, a photo hosting service, and removed there when you delete them. Your browser loads photos from there, or from another site that an owner linked to, and that site can see your network address.':
     'আপনার দেওয়া ছবি Cloudinary নামের একটি ছবি রাখার সেবায় থাকে, আর আপনি মুছলে সেখান থেকেও মুছে যায়। আপনার ব্রাউজার সেখান থেকে, অথবা মালিকের দেওয়া অন্য কোনো সাইটের লিংক থেকে ছবি আনে, আর সেই সাইট আপনার নেটওয়ার্ক ঠিকানা দেখতে পায়।',
   'Emails are sent through Gmail, so Google handles your address and the text of the email. You get notices only after you confirm your address, and you can switch them off in Settings.':
@@ -1160,4 +1160,36 @@ export default {
   'No conversation is reported.': 'কোনো কথোপকথন নিয়ে অভিযোগ নেই।',
   'Listings and reviews': 'বিজ্ঞাপন ও রিভিউ',
   Conversations: 'কথোপকথন',
+
+  // Safe accounts
+  'Your password': 'আপনার পাসওয়ার্ড',
+  'A new password is looked up in the known leaks of Have I Been Pwned. That service gets five letters of a scrambled form of it, and never the password or who you are.':
+    'নতুন পাসওয়ার্ড Have I Been Pwned-এর জানা ফাঁসের তালিকায় খোঁজা হয়। সেবাটি পাসওয়ার্ডের এলোমেলো রূপের পাঁচটি অক্ষর পায়, পাসওয়ার্ড বা আপনার পরিচয় কখনো পায় না।',
+  Code: 'কোড',
+  'We sent you a code with six digits. It works for ten minutes.':
+    'আপনাকে ছয় অঙ্কের একটি কোড পাঠিয়েছি। এটি দশ মিনিট কাজ করে।',
+  'Send another code': 'আরেকটি কোড পাঠান',
+  'We could not send the code. Please try again in a moment.':
+    'কোড পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।',
+  'Turn on two-step sign-in?': 'দুই ধাপে সাইন ইন চালু করবেন?',
+  'Turn off two-step sign-in?': 'দুই ধাপে সাইন ইন বন্ধ করবেন?',
+  'Each time you sign in, we send a code to {email}. Without that inbox you cannot sign in.':
+    'প্রতিবার সাইন ইনের সময় আমরা {email} ঠিকানায় একটি কোড পাঠাব। সেই ইনবক্স ছাড়া সাইন ইন করতে পারবেন না।',
+  'Your password alone is enough then.': 'তখন শুধু পাসওয়ার্ড দিয়েই সাইন ইন করা যাবে।',
+  'Safety and your data': 'নিরাপত্তা ও আপনার তথ্য',
+  'Two-step sign-in': 'দুই ধাপে সাইন ইন',
+  On: 'চালু',
+  'A code by email after your password, so a stolen password is not enough.':
+    'পাসওয়ার্ডের পরে ইমেইলে একটি কোড, যাতে শুধু চুরি করা পাসওয়ার্ড যথেষ্ট না হয়।',
+  'Other devices': 'অন্য ডিভাইস',
+  'Sign out everywhere else?': 'অন্য সব জায়গা থেকে সাইন আউট করবেন?',
+  'Every other phone and computer has to sign in again. This one stays signed in.':
+    'অন্য সব ফোন ও কম্পিউটারে আবার সাইন ইন করতে হবে। এটিতে সাইন ইন থাকবে।',
+  'Sign out the others': 'অন্যগুলো থেকে সাইন আউট',
+  'Every other device has been signed out': 'অন্য সব ডিভাইস থেকে সাইন আউট করা হয়েছে',
+  'For a lost phone, or a computer you share.': 'ফোন হারালে, বা কম্পিউটার অন্য কেউ ব্যবহার করলে।',
+  'A copy of your data': 'আপনার তথ্যের কপি',
+  Download: 'ডাউনলোড',
+  'Your profile, listings, bookings, messages and reviews in one file.':
+    'আপনার প্রোফাইল, বিজ্ঞাপন, বুকিং, বার্তা ও রিভিউ একটি ফাইলে।',
 };

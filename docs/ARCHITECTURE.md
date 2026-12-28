@@ -30,6 +30,9 @@ built site from the same address.
 | `agreements` | What both sides of a booking agreed on, copied in so it never changes | booking |
 | `rentpayments` | Periods of rent that were reminded of, marked as paid or confirmed | booking and period |
 | `conversations`, `messages` | What the two people of a booking write to each other | booking |
+| `accountsafeties` | Two-step sign-in and known browsers, as hashes | person |
+| `signincodes` | The code a person has to type, as a hash, for ten minutes | person |
+| `wrongpasswords` | Wrong tries for an address, under a hash, for 15 minutes | key |
 | `contentreports` | A request to look at a listing or review | one open per person and target |
 | `watches` | A tenant who waits for a listing to be free | listing and person |
 | `propertyviews` | One look at a listing, under a daily hash, for 90 days | key |
@@ -88,6 +91,24 @@ changes with the listing. `npm run migrate:images` moves such photos to Cloudina
 Signing in sets an HTTP-only, same-site cookie with a signed token that lasts seven days. Each
 request loads the account, so a deactivated account or a changed password takes effect at once.
 Changes also need the token from `/api/csrf-token` in the `X-CSRF-Token` header.
+
+## Safe accounts
+
+[`utils/signInSafety.js`](../backend/utils/signInSafety.js) is what happens between a right password and
+being signed in.
+
+- Five wrong passwords pause an address for 15 minutes, also one without an account. Google and a reset
+  link still work. A browser the person used before is counted by itself, so a stranger cannot keep
+  them out.
+- With two-step sign-in, a right password or Google leaves a signed note in the browser and emails a
+  code. Only both together sign in. Nobody becomes administrator before that. A reset link needs no
+  code, because it comes to the same inbox.
+- A cookie remembers the browser. The first one of an account is not news; the next ones are.
+- New passwords are looked up in the leaks of Have I Been Pwned by the first five letters of a hash.
+- All of it is kept in collections of its own, so that nothing that shows a person can show it.
+
+When the site cannot send email, accounts with two-step sign-in cannot sign in with a password.
+`npm run two-step:off -- <address>` helps one of them.
 
 ## Google sign-in
 

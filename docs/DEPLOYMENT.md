@@ -111,6 +111,8 @@ It shows how people find the site, and lets you hand in the sitemap.
 ## Good to know
 
 - A free service sleeps after 15 minutes without visitors. The next visit takes up to a minute.
+- If Gmail stops sending, people with two-step sign-in get no code. Renew the refresh token (step 3), or
+  run `npm run two-step:off -- <address>` with the live `MONGO_URI` in `backend/.env`.
 - Set `SITE_URL` when you use a domain of your own.
 - If you run the site at home on the live database, set `SITE_URL` there to the live address too. Links
   in emails you cause then open the live site.

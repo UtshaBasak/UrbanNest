@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { AvatarPicker } from '../../components/AvatarPicker';
 import { EmailSettings } from '../../components/EmailSettings';
 import { PasswordField } from '../../components/PasswordField';
+import { SafetySettings } from '../../components/SafetySettings';
 import { Seo } from '../../components/Seo';
 import { VerificationSettings } from '../../components/VerificationSettings';
 import { Alert, PageHeader } from '../../components/ui';
@@ -143,7 +144,7 @@ const PasswordForm = () => {
         required
         value={form.newPassword}
         hint={PASSWORD_HINT}
-        error={checked ? passwordProblem(form.newPassword) : ''}
+        error={(checked && passwordProblem(form.newPassword)) || change.error?.fields?.newPassword}
         onChange={set('newPassword')}
       />
       {change.error && <Alert>{change.error.message}</Alert>}
@@ -202,6 +203,7 @@ const Settings = () => {
         {user.role === 'owner' && <VerificationSettings />}
         <EmailSettings />
         <PasswordForm />
+        <SafetySettings />
         {user.role !== 'admin' && <DeleteAccount />}
       </div>
     </div>

@@ -37,6 +37,8 @@ const userSchema = new mongoose.Schema(
     googleId: { type: String },
     // Sign-ins from before this moment stop working
     passwordChangedAt: { type: Date },
+    // Sign-ins from before this no longer work
+    signedOutAt: { type: Date },
     role: {
       type: String,
       enum: ['admin', 'owner', 'tenant'],

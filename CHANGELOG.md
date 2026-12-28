@@ -9,6 +9,10 @@ The site was rebuilt, and is live at <https://urbannest-bd.onrender.com>.
 
 ### Added
 
+- Two-step sign-in with a code by email, also after Google
+- A pause of 15 minutes after five wrong passwords, and a check for passwords from known leaks
+- An email about a sign-in from a new browser and about a changed password
+- Signing out every other device, and a file with all your data
 - Members can report a listing or a review, and administrators keep it or take it down
 - Owners can answer reviews
 - Tenants hear when a listing they wait for is free again, and when one they saved costs less

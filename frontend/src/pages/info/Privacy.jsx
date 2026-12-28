@@ -64,7 +64,7 @@ const Privacy = () => (
       <h2>{t('In your browser')}</h2>
       <p>
         {t(
-          'Two cookies are needed: one keeps you signed in for up to seven days, and one protects forms against forged requests. Signing in with Google adds one for a few minutes. Your browser also remembers your light or dark choice, the properties you looked at recently, and the ones you are comparing. Those never leave your device.'
+          'Three cookies are needed: one keeps you signed in for up to seven days, one protects forms against forged requests, and one remembers for a year that you signed in with this browser, so that we can tell you about a sign-in from another. Signing in with Google or with a code adds one for a few minutes. Your browser also remembers your light or dark choice, the properties you looked at recently, and the ones you are comparing. Those never leave your device.'
         )}
       </p>
       <h2>{t('Photos')}</h2>
@@ -83,6 +83,12 @@ const Privacy = () => (
       <p>
         {t(
           'Only if you choose it: Google learns that you use UrbanNest, and tells us your name, your address and a number that stands for your Google account. We keep these with your account, and get no access to your mail, contacts or files.'
+        )}
+      </p>
+      <h2>{t('Your password')}</h2>
+      <p>
+        {t(
+          'A new password is looked up in the known leaks of Have I Been Pwned. That service gets five letters of a scrambled form of it, and never the password or who you are.'
         )}
       </p>
       <h2>{t('The security check')}</h2>

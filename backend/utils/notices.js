@@ -109,6 +109,26 @@ const NOTICES = {
     'reviews',
   ],
   // About the account itself: always emailed
+  new_browser: [
+    'A new sign-in to your account',
+    'With {browser}. If it was not you, choose a new password in Settings now.',
+    'account',
+  ],
+  password_changed: [
+    'Your password was changed',
+    'If it was not you, choose a new one with “Forgot your password?” now.',
+    'account',
+  ],
+  two_step_on: [
+    'Two-step sign-in is on',
+    'From now on we email you a code each time you sign in.',
+    'account',
+  ],
+  two_step_off: [
+    'Two-step sign-in is off',
+    'Your password alone is enough to sign in. If it was not you, change it now.',
+    'account',
+  ],
   listing_reported: [
     'A listing was reported',
     'Someone asks an administrator to look at {home}.',
