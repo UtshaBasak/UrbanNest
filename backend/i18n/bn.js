@@ -419,4 +419,7 @@ export default {
   'Have a look': 'দেখে নিন',
   'We write to you once only, and did not keep your address.':
     'আমরা আপনাকে একবারই লিখছি, আর আপনার ঠিকানা রাখিনি।',
+  'Something to look at': 'দেখার মতো কিছু আছে',
+  'The site noticed something in {home}. Please have a look.':
+    'সাইট {home}-এ কিছু লক্ষ করেছে। দয়া করে দেখুন।',
 };

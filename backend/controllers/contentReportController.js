@@ -104,7 +104,7 @@ export const listContentReports = async (req, res) => {
       const [content, reports] = await Promise.all([
         loadTarget(kind, target),
         ContentReport.find({ target, status: 'open' })
-          .select('reporter reason createdAt')
+          .select('source reporter reason findings createdAt')
           .populate('reporter', 'name')
           .sort({ createdAt: 1 })
           .limit(20)
