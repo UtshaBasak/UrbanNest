@@ -1,6 +1,7 @@
 import Booking from '../models/Booking.js';
 import LeaveRequest from '../models/LeaveRequest.js';
 import Property from '../models/Property.js';
+import Report from '../models/Report.js';
 import Review from '../models/Review.js';
 import User from '../models/User.js';
 import UserRating from '../models/UserRating.js';
@@ -126,6 +127,7 @@ export const getAdminStats = async (req, res) => {
     pendingBookings,
     pendingLeaveRequests,
     pendingVerifications,
+    openReports,
     propertyReviews,
     userRatings,
     bookingsByStatus,
@@ -140,6 +142,7 @@ export const getAdminStats = async (req, res) => {
     Booking.countDocuments({ status: 'pending' }),
     LeaveRequest.countDocuments({ status: 'pending' }),
     VerificationRequest.countDocuments({ status: 'pending' }),
+    Report.countDocuments({ status: 'open' }),
     Review.countDocuments(),
     UserRating.countDocuments(),
     Booking.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
@@ -158,6 +161,7 @@ export const getAdminStats = async (req, res) => {
         pendingBookings,
         pendingLeaveRequests,
         pendingVerifications,
+        openReports,
         totalReviews: propertyReviews + userRatings,
       },
       bookingsByStatus: Object.fromEntries(

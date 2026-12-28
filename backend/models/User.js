@@ -57,6 +57,8 @@ const userSchema = new mongoose.Schema(
         addedAt: { type: Date, default: Date.now },
       },
     ],
+    // People this person does not want to hear from
+    blocked: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     isActive: {
       type: Boolean,
       default: true,

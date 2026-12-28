@@ -26,6 +26,8 @@ built site from the same address.
 | `reviews` | A tenant's review of a home | tenant and home |
 | `userratings` | A rating of a person, as an owner or as a tenant | rater, person and role |
 | `notifications` | What a person should know about | |
+| `conversations`, `messages` | What the two people of a booking write to each other | booking |
+| `reports` | A request to an administrator to read one conversation | one open per person |
 | `viewings` | Times to see a home: open, or taken by a tenant | |
 | `savedsearches` | A tenant's filters. A new listing is checked against each with the query of the search page | |
 | `verificationrequests` | Owners asking to be checked: a note, never a document | one waiting per owner |

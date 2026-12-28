@@ -9,12 +9,29 @@ import SavedSearch from '../models/SavedSearch.js';
 import VerificationRequest from '../models/VerificationRequest.js';
 import LeaveRequest from '../models/LeaveRequest.js';
 import { removeUnusedImages } from './photoStorage.js';
+import Conversation from '../models/Conversation.js';
+import Message from '../models/Message.js';
+import Report from '../models/Report.js';
 import Viewing from '../models/Viewing.js';
 import { closeViewings, releaseViewings } from './viewings.js';
 import { runInTransaction } from './transaction.js';
 
 // All helpers below must be called inside a MongoDB transaction (session.withTransaction).
 // Operations run sequentially: a transaction session does not support parallel operations.
+
+// Hard-delete bookings with everything that hangs on them.
+const deleteBookingsCascade = async (bookingIds, session) => {
+  if (!bookingIds.length) return;
+  const booking = { $in: bookingIds };
+  const conversation = {
+    $in: await Conversation.find({ booking }).session(session).distinct('_id'),
+  };
+  await Report.deleteMany({ conversation }).session(session);
+  await Message.deleteMany({ conversation }).session(session);
+  await Conversation.deleteMany({ booking }).session(session);
+  await LeaveRequest.deleteMany({ booking }).session(session);
+  await Booking.deleteMany({ _id: booking }).session(session);
+};
 
 // Hard-delete properties together with their bookings, leave requests, reviews and favourites.
 const deletePropertiesCascade = async (propertyIds, session) => {
@@ -23,10 +40,7 @@ const deletePropertiesCascade = async (propertyIds, session) => {
   const bookingIds = await Booking.find({ property: { $in: propertyIds } })
     .session(session)
     .distinct('_id');
-  if (bookingIds.length) {
-    await LeaveRequest.deleteMany({ booking: { $in: bookingIds } }).session(session);
-    await Booking.deleteMany({ _id: { $in: bookingIds } }).session(session);
-  }
+  await deleteBookingsCascade(bookingIds, session);
   await Viewing.deleteMany({ property: { $in: propertyIds } }).session(session);
   await Review.deleteMany({ property: { $in: propertyIds } }).session(session);
   await User.updateMany(
@@ -61,10 +75,8 @@ const deleteUserCascade = async (user, session) => {
 
   // The user's own bookings as a tenant, plus any leave requests attached to them
   const tenantBookingIds = await Booking.find({ tenant: userId }).session(session).distinct('_id');
-  await LeaveRequest.deleteMany({
-    $or: [{ tenant: userId }, { owner: userId }, { booking: { $in: tenantBookingIds } }],
-  }).session(session);
-  await Booking.deleteMany({ tenant: userId }).session(session);
+  await deleteBookingsCascade(tenantBookingIds, session);
+  await LeaveRequest.deleteMany({ $or: [{ tenant: userId }, { owner: userId }] }).session(session);
 
   // Times this person had taken in the future are open again by now; see releaseViewings
   await Viewing.deleteMany({ $or: [{ owner: userId }, { tenant: userId }] }).session(session);
@@ -75,6 +87,7 @@ const deleteUserCascade = async (user, session) => {
   await VerificationRequest.deleteMany({ owner: userId }).session(session);
   await UserRating.deleteMany({ $or: [{ rater: userId }, { ratee: userId }] }).session(session);
 
+  await User.updateMany({ blocked: userId }, { $pull: { blocked: userId } }).session(session);
   // Remove this user from other users' favourites
   await User.updateMany(
     { 'favourites.itemId': userId },
@@ -95,6 +108,10 @@ export const deletePerson = async (userId) => {
   await runInTransaction((session) => deleteUserCascade({ _id: userId }, session));
   await removeUnusedImages([...images, profileImage], userId);
 };
+
+/** Erase one booking with its messages and requests. */
+export const eraseBooking = (bookingId) =>
+  runInTransaction((session) => deleteBookingsCascade([bookingId], session));
 
 /** Erase one listing with its bookings and reviews, then its stored photos. */
 export const deleteListing = async ({ _id, owner }) => {

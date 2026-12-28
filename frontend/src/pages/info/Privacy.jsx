@@ -19,7 +19,7 @@ const Privacy = () => (
         </li>
         <li>
           {t(
-            'What you do here: listings, bookings, messages in requests, reviews, ratings, favourites and saved searches.'
+            'What you do here: listings, bookings, viewings, messages, reviews, ratings, favourites and saved searches.'
           )}
         </li>
         <li>
@@ -42,6 +42,11 @@ const Privacy = () => (
           )}
         </li>
         <li>{t('The administrators, to help members and remove abuse.')}</li>
+        <li>
+          {t(
+            'Messages: you and the person you write to. An administrator can read the end of a conversation only after one of you reports it.'
+          )}
+        </li>
         <li>
           {t(
             'If you ask for the verified badge, the note you write is read by administrators only.'

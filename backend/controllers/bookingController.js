@@ -1,7 +1,8 @@
 import Booking from '../models/Booking.js';
-import LeaveRequest from '../models/LeaveRequest.js';
 import Property from '../models/Property.js';
 import { updatePropertyAvailability } from '../utils/bookingLifecycle.js';
+import { isBlockedBetween } from '../utils/blocks.js';
+import { eraseBooking } from '../utils/cascadeDelete.js';
 import { HttpError, badRequest, conflict, forbidden, notFound } from '../utils/httpError.js';
 import { PROPERTY_CARD_SELECT, presentProperty } from '../utils/images.js';
 import { withLock } from '../utils/keyedLock.js';
@@ -49,6 +50,7 @@ const assertFree = async (property, period, exceptId) => {
 
 const populateBooking = (query) =>
   query
+    .select('-hiddenFor')
     // By name only: contact details open up on the tenant's profile after a finished stay
     .populate('tenant', 'name')
     .populate({
@@ -75,6 +77,9 @@ export const createBooking = async (req, res) => {
     throw badRequest('This home is not taking bookings right now');
   }
   if (sameId(property.owner, req.user._id)) throw badRequest('You cannot book your own property');
+  if (await isBlockedBetween(property.owner, req.user._id)) {
+    throw forbidden('You and this owner cannot contact each other');
+  }
 
   // Dates are what matter: a home someone lives in today can still be booked for later
   await assertFree(property._id, { startDate, endDate });
@@ -104,7 +109,7 @@ export const createBooking = async (req, res) => {
 // GET /api/bookings/my: a tenant's own, those for an owner's listings, or all for an administrator
 export const getMyBookings = async (req, res) => {
   const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 10 });
-  const filter = {};
+  const filter = { hiddenFor: { $ne: req.user._id } };
   if (req.user.role === 'tenant') filter.tenant = req.user._id;
   if (req.user.role === 'owner') {
     filter.property = { $in: await Property.distinct('_id', { owner: req.user._id }) };
@@ -202,10 +207,15 @@ export const deleteBooking = async (req, res) => {
     throw badRequest('Cancel this booking before removing it');
   }
 
-  await LeaveRequest.deleteMany({ booking: booking._id });
-  await Booking.deleteOne({ _id: booking._id });
+  // Out of this person's list only. The messages and the record belong to the other side too.
+  if (!isAdmin) {
+    await Booking.updateOne({ _id: booking._id }, { $addToSet: { hiddenFor: req.user._id } });
+    return res.json({ message: 'Booking removed', data: { id: req.params.id } });
+  }
+
+  await eraseBooking(booking._id);
   if (booking.status === 'approved' && booking.property) {
     await updatePropertyAvailability(booking.property._id);
   }
-  res.json({ message: 'Booking removed', data: { id: req.params.id } });
+  return res.json({ message: 'Booking removed', data: { id: req.params.id } });
 };

@@ -34,6 +34,8 @@ const bookingSchema = new mongoose.Schema(
       type: String,
       maxlength: 500,
     },
+    // People who removed it from their own history. The other side still has it.
+    hiddenFor: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     rejectionReason: {
       type: String,
       maxlength: 500,

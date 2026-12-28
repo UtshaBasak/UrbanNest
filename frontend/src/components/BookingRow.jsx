@@ -174,6 +174,11 @@ export const BookingRow = ({ booking, role, canReview }) => {
           {role === 'tenant' && property && (
             <TenantActions booking={booking} canReview={canReview} />
           )}
+          {property && other && (
+            <Link to={`/messages/${booking._id}`} className="btn btn-outline btn-sm">
+              {t('Messages')}
+            </Link>
+          )}
           {FINISHED.includes(booking.status) && (
             <button
               type="button"

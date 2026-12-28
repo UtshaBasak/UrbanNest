@@ -22,7 +22,7 @@ const DEFAULTS = {
   'GET /properties/top-rated': { properties: [] },
   'GET /properties/suggested': [],
   'GET /saved-searches': { searches: [] },
-  'GET /notifications/my': { notifications: [], unread: 0, pagination: none },
+  'GET /notifications/my': { notifications: [], unread: 0, unreadMessages: 0, pagination: none },
   'GET /users/me/favourites': { favourites: [] },
   'GET /bookings/my': { bookings: [], pagination: none },
   'GET /reviews/my': { reviews: [], pagination: none },

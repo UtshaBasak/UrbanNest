@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, Heart, Languages, Menu, Moon, Scale, Sun, X } from 'lucide-react';
+import { Bell, Heart, Languages, Menu, MessageCircle, Moon, Scale, Sun, X } from 'lucide-react';
 import { useNotifications } from '../api/queries';
 import { useAuth } from '../context/AuthContext';
 import { useCompare } from '../hooks/useStoredIds';
@@ -26,7 +26,12 @@ const accountLinks = (user) => [
         ['/saved-searches', t('Saved searches')],
       ]
     : []),
-  ...(user.role === 'admin' ? [] : [['/viewings', t('Viewings')]]),
+  ...(user.role === 'admin'
+    ? []
+    : [
+        ['/messages', t('Messages')],
+        ['/viewings', t('Viewings')],
+      ]),
   ['/leave-requests', t('Leave requests')],
   ['/profile-status', t('My profile')],
   ['/profile-settings', t('Settings')],
@@ -140,6 +145,7 @@ export const Header = () => {
   const here = pathname + search;
   const [menuFor, setMenuFor] = useState(null);
   const menuOpen = menuFor === here;
+  const unreadMessages = user ? notifications?.unreadMessages || 0 : 0;
   const unread = user ? notifications?.unread || 0 : 0;
 
   const signOut = async () => {
@@ -188,6 +194,16 @@ export const Header = () => {
               aria-label={t('Favourites')}
             >
               <Heart className="size-5" />
+            </Link>
+          )}
+          {user && user.role !== 'admin' && (
+            <Link
+              to="/messages"
+              className="icon-btn hidden sm:inline-flex"
+              aria-label={t('Messages ({unread} unread)', { unread: unreadMessages })}
+            >
+              <MessageCircle className="size-5" />
+              <CountDot count={unreadMessages} />
             </Link>
           )}
           {user && (

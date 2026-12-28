@@ -9,6 +9,7 @@ import {
   getProperties,
   getTenants,
 } from '../controllers/adminController.js';
+import { closeReport, listReports } from '../controllers/messageController.js';
 import { deleteUser } from '../controllers/userController.js';
 import {
   decideVerification,
@@ -47,5 +48,8 @@ router.put(
   decideVerification
 );
 router.delete('/users/:id/verification', removeVerification);
+
+router.get('/reports', listReports);
+router.put('/reports/:id/close', closeReport);
 
 export default router;

@@ -18,6 +18,7 @@ import adminRoutes from './routes/adminRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import bookingRoutes from './routes/bookingRoutes.js';
 import leaveRequestRoutes from './routes/leaveRequestRoutes.js';
+import messageRoutes from './routes/messageRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import propertyRoutes from './routes/propertyRoutes.js';
 import ratingRoutes from './routes/ratingRoutes.js';
@@ -202,6 +203,7 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
   app.use('/api/leave-requests', leaveRequestRoutes);
   app.use('/api/saved-searches', savedSearchRoutes);
   app.use('/api/viewings', viewingRoutes);
+  app.use('/api/messages', messageRoutes);
   app.use('/api/verification', verificationRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/stats', statsRouter);
