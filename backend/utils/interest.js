@@ -1,18 +1,11 @@
-import crypto from 'node:crypto';
 import Property from '../models/Property.js';
 import PropertyView from '../models/PropertyView.js';
 import User from '../models/User.js';
 import Watch from '../models/Watch.js';
 import { notify } from './notify.js';
 
-const today = () => new Date().toISOString().slice(0, 10);
-
-/** Count a look at a listing, once per person and day. */
-export const countView = async (property, visitor) => {
-  const key = crypto
-    .createHmac('sha256', process.env.JWT_SECRET)
-    .update([today(), property, visitor].join('|'))
-    .digest('base64url');
+/** Count a look at a listing. `key` is the same for one person all day, see utils/visitor.js. */
+export const countView = async (property, key) => {
   try {
     await PropertyView.create({ key, property });
   } catch (err) {

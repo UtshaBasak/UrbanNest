@@ -97,3 +97,21 @@ export const toAreaPattern = (text) => {
   pattern += escape(query.slice(end));
   return [...new Set([pattern, ...started])].join('|');
 };
+
+const KINDS = ['Apartment', 'House', 'Shop', 'Land', 'Commercial Space'];
+const FIRST_NAME = new Map(
+  AREAS.filter(([first]) => !KINDS.includes(first)).flatMap((names) =>
+    names.map((name) => [tidy(name), names[0]])
+  )
+);
+// "Gulshan, Dhaka" is about Gulshan, whichever comes first
+const CITIES = ['Dhaka', 'Chattogram', 'Sylhet', 'Khulna', 'Rajshahi'];
+
+/** One name for the place in an address, however it is spelled, or else its first part. */
+export const areaName = (address) => {
+  const text = String(address || '');
+  const known = (tidy(text).match(ALL_NAMES) || [])
+    .map((name) => FIRST_NAME.get(name))
+    .filter(Boolean);
+  return known.find((name) => !CITIES.includes(name)) || known[0] || text.split(',')[0].trim();
+};

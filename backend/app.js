@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +29,7 @@ import rentRoutes from './routes/rentRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import savedSearchRoutes from './routes/savedSearchRoutes.js';
-import { discoveryRouter, statsRouter } from './routes/siteRoutes.js';
+import { discoveryRouter, signalRouter, statsRouter } from './routes/siteRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import verificationRoutes from './routes/verificationRoutes.js';
 import viewingRoutes from './routes/viewingRoutes.js';
@@ -201,7 +202,18 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
     next();
   });
   app.use(compression());
-  app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => !req.url.startsWith('/api') } }));
+  app.use(
+    pinoHttp({
+      logger,
+      autoLogging: { ignore: (req) => !req.url.startsWith('/api') },
+      // Every line about one request carries the same id, and the answer names it
+      genReqId: (req, res) => {
+        const id = randomUUID();
+        res.setHeader('X-Request-Id', id);
+        return id;
+      },
+    })
+  );
 
   // Photos have a limit of their own: one page of listings can load a dozen
   app.use('/api', limiter(1000, { skip: (req) => PHOTO_PATH.test(req.path) }));
@@ -215,6 +227,11 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
       '/api/auth/confirm-email',
     ],
     limiter(30, { skipSuccessfulRequests: true, skip: () => process.env.NODE_ENV === 'test' })
+  );
+
+  app.use(
+    ['/api/client-errors', '/api/searches'],
+    limiter(100, { skip: () => process.env.NODE_ENV === 'test' })
   );
 
   // Each of these can make the server ask Google something
@@ -265,6 +282,7 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
   app.use('/api/verification', verificationRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/stats', statsRouter);
+  app.use('/api', signalRouter);
   app.use(['/robots.txt', '/sitemap.xml', '/llms.txt', '/.well-known'], limiter(600));
   app.use(discoveryRouter);
 
