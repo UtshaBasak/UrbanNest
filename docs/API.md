@@ -130,7 +130,7 @@ Each booking has one conversation, open to its tenant and the owner of the prope
 | Endpoint | Who | What it does |
 | --- | --- | --- |
 | `GET /messages` | tenant, owner | Your conversations, the latest first |
-| `GET /messages/:bookingId` | its two people | The newest messages, `limit`; marks them as read |
+| `GET /messages/:bookingId` | its two people | The newest messages, `limit`; marks them as read. `seen` says whether the other person read yours |
 | `POST /messages/:bookingId` | its two people | `text` |
 | `PUT`, `DELETE /messages/:bookingId/block` | its two people | Blocks or unblocks the other person |
 | `POST /messages/:bookingId/report` | its two people | `reason`; asks an administrator to look |
@@ -217,6 +217,11 @@ All of these are for administrators. The lists take `search`.
 | `DELETE /admin/users/:id` | Deletes an account and its data |
 | `DELETE /admin/properties/:id` | Deletes a listing with its bookings and reviews |
 | `DELETE /admin/reviews/:id?type=` | Deletes a `property` review or a `user` rating |
+
+## Live updates
+
+A signed-in browser can open a Socket.IO connection (WebSocket only) at the site's own address. It gets
+`new` with `notifications` or `messages`, and fetches those from the API. The server accepts no messages.
 
 ## Site
 
