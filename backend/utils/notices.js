@@ -150,6 +150,11 @@ const NOTICES = {
     'Someone asks an administrator to look at a review of {home}.',
     'account',
   ],
+  content_flagged: [
+    'Something to look at',
+    'The site noticed something in {home}. Please have a look.',
+    'account',
+  ],
   listing_removed: [
     'Your listing was taken down',
     'An administrator took {home} off the site: {reason}',

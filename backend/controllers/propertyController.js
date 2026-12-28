@@ -19,6 +19,7 @@ import { buildFilter } from '../utils/propertyFilter.js';
 import { withPropertyRatings } from '../utils/ratings.js';
 import { buildPagination, parsePagination } from '../utils/request.js';
 import { dailyCode } from '../utils/visitor.js';
+import { checkListing } from '../utils/moderation.js';
 import { audit } from '../utils/audit.js';
 import { hideListing } from '../utils/hideListing.js';
 import { announceLowerRent, countSaves, countView } from '../utils/interest.js';
@@ -266,6 +267,7 @@ export const createProperty = async (req, res) => {
   await sendProperty(res, 201, 'Listing published', _id);
   // After the answer: the owner does not have to wait for everyone to be told
   notifyMatches(_id).catch((err) => req.log?.error({ err }, 'Could not match saved searches'));
+  checkListing(_id).catch((err) => req.log?.error({ err }, 'Could not check a listing'));
 };
 
 // PUT /api/properties/:id (its owner, admin)
@@ -296,6 +298,9 @@ export const updateProperty = async (req, res) => {
     });
   }
   await sendProperty(res, 200, 'Listing updated', id);
+  if (['title', 'description', 'price', 'type'].some((field) => field in changes)) {
+    checkListing(id).catch((err) => req.log?.error({ err }, 'Could not check a listing'));
+  }
   if (changes.price < stored.price) {
     announceLowerRent(id, stored.price).catch((err) =>
       req.log?.error({ err }, 'Could not announce a lower rent')

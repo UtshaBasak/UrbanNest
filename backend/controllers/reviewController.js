@@ -9,6 +9,7 @@ import {
   presentProperty,
   presentUser,
 } from '../utils/images.js';
+import { checkReview } from '../utils/moderation.js';
 import { notify } from '../utils/notify.js';
 import { buildPagination, parsePagination, requireId } from '../utils/request.js';
 
@@ -69,6 +70,7 @@ export const createReview = async (req, res) => {
   });
   const review = presentReview(await populateReview(Review.findById(_id)));
   res.status(201).json({ message: 'Thank you for your review', data: { review } });
+  checkReview(_id).catch((err) => req.log?.error({ err }, 'Could not check a review'));
 };
 
 // GET /api/reviews/can-review/check?propertyId= (tenant)
@@ -128,6 +130,7 @@ export const updateReview = async (req, res) => {
   await review.save();
   const updated = presentReview(await populateReview(Review.findById(review._id)));
   res.json({ message: 'Review updated', data: { review: updated } });
+  checkReview(review._id).catch((err) => req.log?.error({ err }, 'Could not check a review'));
 };
 
 // PUT and DELETE /api/reviews/:id/reply (the owner of the listing)

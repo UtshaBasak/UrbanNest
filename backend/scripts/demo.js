@@ -15,6 +15,7 @@ Object.assign(process.env, {
   GOOGLE_CLIENT_ID: '',
   ADMIN_EMAILS: '',
   PASSWORD_BREACH_CHECK: 'off',
+  GEMINI_API_KEY: '',
   MONGO_URI: database.getUri('urbannest-demo'),
   JWT_SECRET: crypto.randomBytes(48).toString('hex'),
 });

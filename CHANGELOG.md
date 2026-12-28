@@ -9,6 +9,8 @@ The site was rebuilt, and is live at <https://urbannest-bd.onrender.com>.
 
 ### Added
 
+- New listings and reviews are checked for fraud, insults and advertising, by rules and, with a key, by
+  Google's Gemini. An administrator decides.
 - Messages and notifications arrive at once, and a message shows when it was seen
 - Your last searches and popular places under the search box, and searching by voice
 - A welcome for new members, and invitations to friends

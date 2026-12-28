@@ -1156,7 +1156,7 @@ export default {
   'By {name}': '{name}-এর লেখা',
   'It is gone already.': 'এটি আগেই সরানো হয়েছে।',
   'Nothing is wrong': 'কোনো সমস্যা নেই',
-  'No listing or review is reported.': 'কোনো বিজ্ঞাপন বা রিভিউ নিয়ে অভিযোগ নেই।',
+  'No listing or review needs a look.': 'দেখার মতো কোনো বিজ্ঞাপন বা রিভিউ নেই।',
   'No conversation is reported.': 'কোনো কথোপকথন নিয়ে অভিযোগ নেই।',
   'Listings and reviews': 'বিজ্ঞাপন ও রিভিউ',
   Conversations: 'কথোপকথন',
@@ -1253,4 +1253,22 @@ export default {
   'When a member invites you, we write to you once. We keep your address only in a scrambled form, so that we do not write again.':
     'কোনো সদস্য আপনাকে আমন্ত্রণ জানালে আমরা একবার লিখি। আপনার ঠিকানা শুধু এলোমেলো রূপে রাখি, যাতে আবার না লিখি।',
   Seen: 'দেখেছেন',
+
+  // Automatic checks
+  'Strong or insulting words': 'কড়া বা অপমানজনক কথা',
+  'Many reviews within an hour': 'এক ঘণ্টায় অনেক রিভিউ',
+  'A phone number or an email address': 'ফোন নম্বর বা ইমেইল ঠিকানা',
+  'Almost the same text as somebody else’s': 'অন্য কারও লেখার প্রায় হুবহু নকল',
+  'A link to another website': 'অন্য ওয়েবসাইটের লিংক',
+  'Asks for money before a visit': 'দেখার আগেই টাকা চায়',
+  'A rent far from others of this type': 'এই ধরনের অন্যগুলোর তুলনায় ভাড়া অনেক আলাদা',
+  'Reads like advertising': 'প্রচারণার মতো শোনায়',
+  'Gemini: advertising or nonsense': 'Gemini: প্রচারণা বা অর্থহীন কথা',
+  'Gemini: insults or threats': 'Gemini: অপমান বা হুমকি',
+  'Gemini: could be a fraud': 'Gemini: প্রতারণা হতে পারে',
+  'Gemini: not about a place to rent': 'Gemini: ভাড়ার জায়গা নিয়ে নয়',
+  'Noticed by the site': 'সাইট লক্ষ করেছে',
+  'Automatic checks': 'স্বয়ংক্রিয় যাচাই',
+  'New listings and reviews are checked for fraud, insults and advertising. The text may go to Google’s Gemini for that, without phone numbers and email addresses, and Google may use it to improve its products. Only an administrator decides, and nothing is hidden by itself. Private messages are never checked.':
+    'নতুন বিজ্ঞাপন ও রিভিউতে প্রতারণা, অপমান ও প্রচারণা আছে কি না দেখা হয়। এজন্য লেখাটি ফোন নম্বর ও ইমেইল ঠিকানা ছাড়া Google-এর Gemini-তে যেতে পারে, আর Google তা নিজের পণ্য উন্নত করতে ব্যবহার করতে পারে। সিদ্ধান্ত শুধু অ্যাডমিন নেন, নিজে থেকে কিছু লুকানো হয় না। ব্যক্তিগত বার্তা কখনো যাচাই করা হয় না।',
 };

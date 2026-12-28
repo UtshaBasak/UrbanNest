@@ -168,6 +168,8 @@ which takes a few minutes.
 - Edit a member or change their role, switch an account off, give or take the verified badge
 - Edit any listing, change its status, hide it and bring it back; approve, decline or cancel a booking
 - Write to one member, all owners, all tenants or everyone, by notification and by email
+- New listings and reviews are checked for fraud, insults and advertising. What the site notices joins the
+  reports, and only an administrator decides.
 - Look at listings and reviews that members reported, and keep them or take them down with a reason
 - Read a conversation that someone reported, and no other
 - A log of what every administrator did, kept for a year
@@ -250,6 +252,9 @@ Settings go in `backend/.env`. [`backend/.env.example`](backend/.env.example) ex
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for Google sign-in | | An OAuth client. Without it the button is not shown. |
 | `GOOGLE_REDIRECT_URI` | | the site's address and `/api/auth/google/callback` | Where Google sends people back to |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | for the bot check | | Cloudflare Turnstile keys. Without them the forms have no check. |
+| `GEMINI_API_KEY` | | | A free key from Google AI Studio. Gemini then also looks at new listings and reviews. |
+| `GEMINI_MODEL`, `GEMINI_RPD`, `GEMINI_RPM` | | `gemini-3.5-flash-lite`, `400`, `10` | The model, and the most questions a day and a minute |
+| `MODERATION`, `MODERATION_AI` | | on | `off` stops every automatic check, or only the one by Gemini |
 | `ADMIN_EMAILS` | for the admin panel | | Addresses of the administrators, separated by commas |
 | `PASSWORD_BREACH_CHECK` | | `on` | `off` stops looking up new passwords in known leaks |
 | `PORT` | | `5000` | Port of the API |

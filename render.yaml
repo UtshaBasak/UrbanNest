@@ -56,6 +56,9 @@ services:
       # Addresses that get the admin panel, separated by commas
       - key: ADMIN_EMAILS
         sync: false
+      # Google's Gemini, with a free key: see docs/DEPLOYMENT.md
+      - key: GEMINI_API_KEY
+        sync: false
       # Google Search Console: the content of its verification tag
       - key: GOOGLE_SITE_VERIFICATION
         sync: false
