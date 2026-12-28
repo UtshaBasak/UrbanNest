@@ -183,6 +183,9 @@ which takes a few minutes.
 - A bot check by Cloudflare Turnstile on the forms anyone can send, for sites that set it up
 - A link by email to confirm an address, or to replace a forgotten password
 - A shared listing shows its photo, rent and area in WhatsApp, Facebook and other apps
+- Safe accounts: a pause after five wrong passwords, a check for leaked ones, news of a sign-in from a
+  new browser, signing out other devices, and a code by email for those who want a second step
+- A file with everything you put on the site, from Settings
 - Light and dark, following the device or chosen by hand
 - Pages that work on a phone, with a keyboard and with a screen reader
 
@@ -241,6 +244,7 @@ Settings go in `backend/.env`. [`backend/.env.example`](backend/.env.example) ex
 | `GOOGLE_REDIRECT_URI` | | the site's address and `/api/auth/google/callback` | Where Google sends people back to |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | for the bot check | | Cloudflare Turnstile keys. Without them the forms have no check. |
 | `ADMIN_EMAILS` | for the admin panel | | Addresses of the administrators, separated by commas |
+| `PASSWORD_BREACH_CHECK` | | `on` | `off` stops looking up new passwords in known leaks |
 | `PORT` | | `5000` | Port of the API |
 | `NODE_ENV` | | `development` | `production` turns on HTTPS-only cookies and origin checks |
 | `LOG_LEVEL` | | `info` | `fatal`, `error`, `warn`, `info` or `debug` |
@@ -267,6 +271,7 @@ Run these in the project folder.
 | `npm run seed` | Fills an empty database with demo data; refuses one in use, and production |
 | `npm run create-admin` | Creates the administrator |
 | `npm run migrate:images` | Moves photos from the database to Cloudinary; add `-- --dry-run` to only count them |
+| `npm run two-step:off -- <address>` | Turns two-step sign-in off for someone who cannot get their code |
 | `npm test` | Runs all tests |
 | `npm run lint` | Runs ESLint |
 | `npm run format` | Formats the code; `format:check` only checks |

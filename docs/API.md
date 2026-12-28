@@ -21,17 +21,23 @@ token Cloudflare's widget gave. Each works once.
 | Endpoint | Who | What it does |
 | --- | --- | --- |
 | `POST /auth/register` | everyone | Creates an account: `name`, `email`, `password`, `phone`, `role`, `profileImage` |
-| `POST /auth/login` | everyone | Signs in with `email` and `password` |
+| `POST /auth/login` | everyone | Signs in with `email` and `password`, or answers `needsCode: true` |
 | `GET /auth/options` | everyone | What this site has set up: `google`, and the public key of the bot check as `turnstile` or `null` |
 | `GET /auth/google` | everyone | Opened in the browser: goes to Google |
 | `GET /auth/google/callback` | everyone | Where Google sends the browser back to; ends on a page of the site |
 | `GET /auth/google/new` | someone Google just confirmed | The `name` and `email` Google gave |
 | `POST /auth/google/new` | someone Google just confirmed | Creates the account: `name`, `phone`, `role` |
+| `POST /auth/login/code` | everyone, after `login` or Google | `code`, for accounts with two-step sign-in |
+| `POST /auth/login/code/again` | the same | Sends another code, once a minute |
 | `POST /auth/logout` | everyone | Signs out |
 | `GET /auth/session` | everyone | The signed-in account, or `null` |
 | `GET /auth/me` | member | The signed-in account |
 | `PUT /auth/me` | member | Changes `name`, `phone`, `profileImage`, `language` (`en`, `bn`) or `mutedEmails` (`announcements`, `bookings`, `messages`, `rent`, `reviews`, `searches`, `viewings`) |
 | `PUT /auth/password` | member | `currentPassword`, `newPassword`; signs out other devices. `currentPassword` is not needed when there is none yet |
+| `GET /auth/safety` | member | `twoStep`, and `canTurnOn` |
+| `PUT /auth/two-step` | member | `on`, `password` |
+| `POST /auth/sign-out-others` | member | Signs out every other device |
+| `GET /auth/me/export` | member | A JSON file with what this person put on the site |
 | `POST /auth/confirmation` | member | Sends the link that confirms the address again |
 | `POST /auth/confirm-email` | everyone | `token` from that link |
 | `POST /auth/forgot-password` | everyone | `email`; sends a reset link, and never says whether there is an account |
