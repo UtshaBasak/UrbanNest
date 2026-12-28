@@ -15,6 +15,7 @@ import VerificationRequest from '../models/VerificationRequest.js';
 import Viewing from '../models/Viewing.js';
 import Watch from '../models/Watch.js';
 import { PROPERTY_SELECT, presentProperty } from './images.js';
+import { openPhone } from './sealedPhone.js';
 import { siteUrl } from '../config/env.js';
 
 const list = (query, fields) => query.select(`${fields} -_id`).lean();
@@ -35,15 +36,14 @@ export const exportAccount = async (id) => {
   const conversations = await Conversation.distinct('_id', {
     $or: [{ tenant: id }, { owner: id }],
   });
+  const account = await User.findById(id)
+    .select('-_id name email phone role language emailConfirmedAt mutedEmails createdAt favourites')
+    .lean();
   const site = siteUrl();
   return {
     about: 'Your data at UrbanNest. Dates are in UTC and amounts in Bangladeshi taka.',
     made: new Date(),
-    account: await User.findById(id)
-      .select(
-        '-_id name email phone role language emailConfirmedAt mutedEmails createdAt favourites'
-      )
-      .lean(),
+    account: { ...account, phone: openPhone(account.phone) },
     listings: listings.map((listing) => {
       const { _id, owner: _owner, images, ...rest } = presentProperty(listing);
       return {

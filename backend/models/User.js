@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { LANGUAGES } from '../i18n/index.js';
 import { EMAIL_GROUPS } from '../utils/notices.js';
+import { isSealed, openPhone, sealPhone } from '../utils/sealedPhone.js';
 
 // Tests create many accounts, so they use the cheapest hash
 const HASH_ROUNDS = process.env.NODE_ENV === 'test' ? 4 : 12;
@@ -29,7 +30,16 @@ const userSchema = new mongoose.Schema(
     phone: {
       type: String,
       required: [true, 'Phone number is required'],
-      match: [/^\+?\d{1,16}$/, 'Please enter a valid phone number'],
+      // Encrypted when the site has a key for it, see utils/sealedPhone.js. Reading a document opens
+      // it; whatever reads with lean() goes through presentUser().
+      set: sealPhone,
+      get: openPhone,
+      validate: {
+        // The check may get the number or its encrypted form. One that cannot be opened is left alone.
+        validator: (value) =>
+          /^\+?\d{1,16}$/.test(openPhone(value)) || (isSealed(value) && !openPhone(value)),
+        message: 'Please enter a valid phone number',
+      },
     },
     // False for someone who joined with Google and has not chosen a password. Missing means true.
     passwordSet: { type: Boolean },
