@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => {
       port: Number(env.VITE_PORT) || 5173,
       // The API answers on the site's own address in development too, as it does in production
       proxy: {
+        '/socket.io': { target: env.VITE_PROXY_TARGET || 'http://localhost:5000', ws: true },
         '/api': { target: env.VITE_PROXY_TARGET || 'http://localhost:5000', changeOrigin: true },
       },
     },
@@ -20,6 +21,8 @@ export default defineConfig(({ mode }) => {
       setupFiles: './src/test/setup.js',
       css: false,
       restoreMocks: true,
+      // The first test that opens a page also loads its code
+      testTimeout: 15_000,
     },
   };
 });

@@ -45,6 +45,7 @@
 [![Leaflet](https://img.shields.io/badge/maps-Leaflet-199900?logo=leaflet&logoColor=white)](https://leafletjs.com)
 [![OpenStreetMap](https://img.shields.io/badge/map%20data-OpenStreetMap-7EBC6F?logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org/copyright)
 [![Turnstile](https://img.shields.io/badge/bot%20check-Turnstile-F38020?logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/turnstile/)
+[![Socket.IO](https://img.shields.io/badge/live-Socket.IO-010101?logo=socketdotio&logoColor=white)](https://socket.io)
 [![PDFKit](https://img.shields.io/badge/PDF-PDFKit-B91C1C)](https://pdfkit.org)
 [![Nodemailer](https://img.shields.io/badge/email-Nodemailer-0F9DCE?logo=nodemailer&logoColor=white)](https://nodemailer.com)
 [![Languages](https://img.shields.io/badge/languages-English%20%7C%20%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-006A4E)](docs/ARCHITECTURE.md#languages)
@@ -177,7 +178,8 @@ which takes a few minutes.
   confirm it and download it as a PDF.
 - A record of the rent: the owner marks it as paid, the tenant confirms, and both can download a
   receipt. Tenants are reminded before rent is due.
-- Messages between the two people of a booking, with a way to block or report someone
+- Messages between the two people of a booking, which arrive at once and show when they were seen, with a
+  way to block or report someone
 - News when a place you wait for is free again, or one you saved costs less
 - Notifications about bookings, reviews and leave requests, and the same by email for those who want
   it

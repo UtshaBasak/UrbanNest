@@ -1252,4 +1252,5 @@ export default {
   Invitations: 'আমন্ত্রণ',
   'When a member invites you, we write to you once. We keep your address only in a scrambled form, so that we do not write again.':
     'কোনো সদস্য আপনাকে আমন্ত্রণ জানালে আমরা একবার লিখি। আপনার ঠিকানা শুধু এলোমেলো রূপে রাখি, যাতে আবার না লিখি।',
+  Seen: 'দেখেছেন',
 };

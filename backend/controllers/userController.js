@@ -6,6 +6,7 @@ import { storeImages } from '../config/cloudinary.js';
 import { LANGUAGES } from '../i18n/index.js';
 import { deletePerson } from '../utils/cascadeDelete.js';
 import { EMAIL_GROUPS } from '../utils/notices.js';
+import { closeLive } from '../utils/live.js';
 import { audit } from '../utils/audit.js';
 import { removeUnusedImages } from '../utils/photoStorage.js';
 import { conflict, forbidden, notFound, badRequest } from '../utils/httpError.js';
@@ -294,6 +295,7 @@ export const updateUserStatus = async (req, res) => {
   if (!user) throw notFound('User');
   if (user.role === 'admin') throw forbidden('Admin accounts cannot be deactivated');
   await User.updateOne({ _id: user._id }, { $set: { isActive } });
+  if (!isActive) closeLive(user._id);
   await audit(req, isActive ? 'member_on' : 'member_off', { target: user._id, label: user.name });
   res.json({
     message: isActive ? 'Account activated' : 'Account deactivated',

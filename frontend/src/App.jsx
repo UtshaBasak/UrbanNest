@@ -8,6 +8,7 @@ import { Header } from './components/Header';
 import { RequireRole } from './components/RequireRole';
 import { Spinner } from './components/ui';
 import { useAuth } from './context/AuthContext';
+import { useLive } from './hooks/useLive';
 import { useTheme } from './hooks/useTheme';
 import { t } from './i18n';
 import Home from './pages/Home';
@@ -63,6 +64,8 @@ const only = (page, ...roles) => <RequireRole roles={roles}>{page}</RequireRole>
 const App = () => {
   const { pathname } = useLocation();
   const { theme } = useTheme();
+  const { user } = useAuth();
+  useLive(user?.id);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);

@@ -9,6 +9,7 @@ The site was rebuilt, and is live at <https://urbannest-bd.onrender.com>.
 
 ### Added
 
+- Messages and notifications arrive at once, and a message shows when it was seen
 - Your last searches and popular places under the search box, and searching by voice
 - A welcome for new members, and invitations to friends
 - A list of what a new password needs, and a button back to the top of long pages

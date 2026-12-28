@@ -152,6 +152,20 @@ policy allow Cloudflare's script and frame.
   It is a file because the content policy blocks inline scripts.
 - Every page except the home page is loaded when it is opened.
 
+## Live updates
+
+While someone is signed in and looking at the site, their page keeps a WebSocket open
+([`utils/live.js`](../backend/utils/live.js), [`useLive.js`](../frontend/src/hooks/useLive.js)). A message
+over it only names what is new, and the page fetches that from the API, with all its checks. The server
+accepts nothing from the browser.
+
+- The handshake needs the sign-in cookie and the site's own origin. A new password, signing out other
+  devices or a deleted account closes the connections.
+- A page in the background lets go after a minute, because open connections keep a free server awake.
+- Without a connection the pages ask every 15 or 60 seconds.
+- Several copies of the server would each reach their own visitors only. That needs an adapter for
+  Socket.IO.
+
 ## Knowing what happens
 
 - Each request has an id, in every line of the log about it and in the `X-Request-Id` of the answer.

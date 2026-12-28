@@ -22,6 +22,7 @@ import Watch from '../models/Watch.js';
 import Invite from '../models/Invite.js';
 import Report from '../models/Report.js';
 import Viewing from '../models/Viewing.js';
+import { closeLive } from './live.js';
 import { closeViewings, releaseViewings } from './viewings.js';
 import { runInTransaction } from './transaction.js';
 
@@ -134,6 +135,7 @@ export const deletePerson = async (userId) => {
   await releaseViewings(userId);
   await closeViewings(await Property.distinct('_id', { owner: userId }));
   await runInTransaction((session) => deleteUserCascade({ _id: userId }, session));
+  closeLive(userId);
   await removeUnusedImages([...images, profileImage], userId);
 };
 
