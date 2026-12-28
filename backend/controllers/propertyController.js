@@ -2,6 +2,7 @@ import { storeImages } from '../config/cloudinary.js';
 import Booking from '../models/Booking.js';
 import Property from '../models/Property.js';
 import User from '../models/User.js';
+import Watch from '../models/Watch.js';
 import { badRequest, conflict, notFound } from '../utils/httpError.js';
 import {
   MAX_TOTAL_IMAGES_LENGTH,
@@ -18,7 +19,8 @@ import { buildFilter } from '../utils/propertyFilter.js';
 import { withPropertyRatings } from '../utils/ratings.js';
 import { buildPagination, parsePagination } from '../utils/request.js';
 import { audit } from '../utils/audit.js';
-import { closeViewings } from '../utils/viewings.js';
+import { hideListing } from '../utils/hideListing.js';
+import { announceLowerRent, countSaves, countView } from '../utils/interest.js';
 import { notifyMatches } from '../utils/savedSearches.js';
 
 // What an owner may set. The server controls the rest: owner, propertyId, isActive and dates.
@@ -188,6 +190,12 @@ const sendDetails = async (req, res, filter) => {
   property.bookedPeriods = bookings.map(({ startDate, endDate }) => ({ startDate, endDate }));
   const managesListing =
     req.user && (req.user.role === 'admin' || String(doc.owner?._id) === String(req.user._id));
+  const [interest, saves, watching] = await Promise.all([
+    Property.findById(doc._id).select('views').lean(),
+    countSaves(doc._id),
+    req.user?.role === 'tenant' && Watch.exists({ user: req.user._id, property: doc._id }),
+  ]);
+  Object.assign(property, { views: interest?.views || 0, saves, watching: Boolean(watching) });
   if (managesListing && bookings[0]?.tenant) {
     property.currentTenant = { id: bookings[0].tenant._id, name: bookings[0].tenant.name };
   }
@@ -200,6 +208,35 @@ export const getProperty = (req, res) => sendDetails(req, res, { _id: req.params
 // GET /api/properties/property-id/:propertyId (public)
 export const getPropertyByPropertyId = (req, res) =>
   sendDetails(req, res, { propertyId: String(req.params.propertyId).toUpperCase() });
+
+// POST /api/properties/:id/view (public): someone opened its page
+export const viewProperty = async (req, res) => {
+  const listing = await Property.findOne({ _id: req.params.id, isActive: true })
+    .select('owner')
+    .lean();
+  if (!listing) throw notFound('Property');
+  const { user } = req;
+  const isInterested =
+    user?.role !== 'admin' && (!user || String(user._id) !== String(listing.owner));
+  if (isInterested) await countView(listing._id, String(user?._id || req.ip));
+  res.status(204).end();
+};
+
+// PUT and DELETE /api/properties/:id/watch (tenant): to hear when it is free again
+export const watchProperty = async (req, res) => {
+  const listing = await Property.findOne({ _id: req.params.id, isActive: true })
+    .select('availabilityStatus')
+    .lean();
+  if (!listing) throw notFound('Property');
+  if (listing.availabilityStatus === 'Available') throw conflict('This property is free now');
+  const mine = { user: req.user._id, property: listing._id };
+  await Watch.updateOne(mine, { $setOnInsert: mine }, { upsert: true });
+  res.json({ message: 'We will tell you when it is free' });
+};
+export const unwatchProperty = async (req, res) => {
+  await Watch.deleteOne({ user: req.user._id, property: req.params.id });
+  res.json({ message: 'You will not be told' });
+};
 
 // GET /api/properties/:id/images/:index (public)
 export const getPropertyImage = async (req, res) => {
@@ -234,7 +271,7 @@ export const createProperty = async (req, res) => {
 export const updateProperty = async (req, res) => {
   const { id } = req.params;
   const changes = pickEditableFields(req.body);
-  const stored = await Property.findById(id).select('owner images title').lean();
+  const stored = await Property.findById(id).select('owner images title price').lean();
   if (changes.images) {
     changes.images = restoreStoredImages(changes.images, stored.images, id);
     if (!changes.images) throw badRequest('One of the photos is no longer part of this listing');
@@ -258,23 +295,17 @@ export const updateProperty = async (req, res) => {
     });
   }
   await sendProperty(res, 200, 'Listing updated', id);
+  if (changes.price < stored.price) {
+    announceLowerRent(id, stored.price).catch((err) =>
+      req.log?.error({ err }, 'Could not announce a lower rent')
+    );
+  }
 };
 
 // DELETE /api/properties/:id (its owner, admin): hidden, not erased, so past stays keep their record
 export const deleteProperty = async (req, res) => {
   const { id } = req.params;
-  if (await Booking.exists({ property: id, status: 'approved', endDate: { $gt: new Date() } })) {
-    throw conflict(
-      'This listing has a current or upcoming booking. End or cancel it before removing the listing.'
-    );
-  }
-  await Property.updateOne({ _id: id }, { $set: { isActive: false } });
-  // Requests for a removed listing can no longer be accepted
-  await Booking.updateMany(
-    { property: id, status: 'pending' },
-    { $set: { status: 'rejected', rejectionReason: 'The listing was removed by the owner' } }
-  );
-  await closeViewings([id]);
+  await hideListing(id);
   const { title } = await Property.findById(id).select('title').lean();
   await audit(req, 'listing_hidden', { target: id, label: title });
   res.json({ message: 'Listing removed' });

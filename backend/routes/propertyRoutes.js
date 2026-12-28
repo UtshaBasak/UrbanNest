@@ -12,7 +12,10 @@ import {
   getPropertyImage,
   getSuggestedProperties,
   getTopRatedProperties,
+  unwatchProperty,
   updateProperty,
+  viewProperty,
+  watchProperty,
 } from '../controllers/propertyController.js';
 import { authenticateToken, authorize, checkOwnership, optionalAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
@@ -114,6 +117,9 @@ router.get('/owner/:ownerId', getPropertiesByOwner);
 router.get('/property-id/:propertyId', optionalAuth, getPropertyByPropertyId);
 router.get('/:id/images/:index', getPropertyImage);
 router.get('/:id', optionalAuth, getProperty);
+router.post('/:id/view', optionalAuth, viewProperty);
+router.put('/:id/watch', authenticateToken, authorize('tenant'), watchProperty);
+router.delete('/:id/watch', authenticateToken, authorize('tenant'), unwatchProperty);
 
 const mayList = [authenticateToken, authorize('owner', 'admin')];
 const ownsListing = checkOwnership(Property, 'Property');

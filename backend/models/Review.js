@@ -24,6 +24,11 @@ const reviewSchema = new mongoose.Schema(
       minlength: [10, 'Comment must be at least 10 characters long'],
       maxlength: [500, 'Comment cannot exceed 500 characters'],
     },
+    // The owner's answer, for everyone to read
+    reply: {
+      text: { type: String, maxlength: 500 },
+      at: { type: Date },
+    },
     isPublic: {
       type: Boolean,
       default: true,

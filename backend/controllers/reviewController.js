@@ -1,4 +1,5 @@
 import Booking from '../models/Booking.js';
+import ContentReport from '../models/ContentReport.js';
 import Property from '../models/Property.js';
 import Review from '../models/Review.js';
 import { conflict, forbidden, notFound } from '../utils/httpError.js';
@@ -129,6 +130,37 @@ export const updateReview = async (req, res) => {
   res.json({ message: 'Review updated', data: { review: updated } });
 };
 
+// PUT and DELETE /api/reviews/:id/reply (the owner of the listing)
+const loadForOwner = async (req) => {
+  const review = await Review.findById(req.params.id).populate('property', 'owner title');
+  if (!review) throw notFound('Review');
+  if (String(review.property?.owner) !== String(req.user._id)) throw forbidden();
+  return review;
+};
+export const replyToReview = async (req, res) => {
+  const review = await loadForOwner(req);
+  const isNew = !review.reply?.text;
+  review.reply = { text: req.body.text, at: new Date() };
+  await review.save();
+  // Correcting an answer is not news
+  if (isNew) {
+    await notify({
+      user: review.tenant,
+      type: 'review_answered',
+      params: { name: req.user.name, home: review.property.title },
+      link: `/properties/${review.property._id}/reviews`,
+      meta: { propertyId: review.property._id },
+    });
+  }
+  res.json({ message: 'Your answer is on the site', data: { reply: review.reply } });
+};
+export const removeReply = async (req, res) => {
+  const review = await loadForOwner(req);
+  review.reply = undefined;
+  await review.save();
+  res.json({ message: 'Your answer was removed' });
+};
+
 // DELETE /api/reviews/:id (its author, admin)
 export const deleteReview = async (req, res) => {
   const review = await Review.findById(req.params.id).select('tenant').lean();
@@ -136,5 +168,6 @@ export const deleteReview = async (req, res) => {
   if (req.user.role !== 'admin' && String(review.tenant) !== String(req.user._id))
     throw forbidden();
   await Review.deleteOne({ _id: review._id });
+  await ContentReport.deleteMany({ target: review._id });
   res.json({ message: 'Review removed' });
 };

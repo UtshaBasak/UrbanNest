@@ -1,4 +1,5 @@
 import Booking from '../models/Booking.js';
+import ContentReport from '../models/ContentReport.js';
 import LeaveRequest from '../models/LeaveRequest.js';
 import Property from '../models/Property.js';
 import Report from '../models/Report.js';
@@ -6,6 +7,7 @@ import Review from '../models/Review.js';
 import User from '../models/User.js';
 import UserRating from '../models/UserRating.js';
 import VerificationRequest from '../models/VerificationRequest.js';
+import { countReported } from './contentReportController.js';
 import { deleteListing } from '../utils/cascadeDelete.js';
 import { notFound } from '../utils/httpError.js';
 import { ACCOUNT_SELECT, PROPERTY_SELECT, presentProperty, presentUser } from '../utils/images.js';
@@ -131,6 +133,7 @@ export const getAdminStats = async (req, res) => {
     pendingLeaveRequests,
     pendingVerifications,
     openReports,
+    reportedContent,
     propertyReviews,
     userRatings,
     bookingsByStatus,
@@ -146,6 +149,7 @@ export const getAdminStats = async (req, res) => {
     LeaveRequest.countDocuments({ status: 'pending' }),
     VerificationRequest.countDocuments({ status: 'pending' }),
     Report.countDocuments({ status: 'open' }),
+    countReported(),
     Review.countDocuments(),
     UserRating.countDocuments(),
     Booking.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
@@ -164,7 +168,7 @@ export const getAdminStats = async (req, res) => {
         pendingBookings,
         pendingLeaveRequests,
         pendingVerifications,
-        openReports,
+        openReports: openReports + reportedContent,
         totalReviews: propertyReviews + userRatings,
       },
       bookingsByStatus: Object.fromEntries(
@@ -254,6 +258,7 @@ export const deleteReviewById = async (req, res) => {
   for (const Model of models) {
     const { deletedCount } = await Model.deleteOne({ _id: req.params.id });
     if (deletedCount) {
+      await ContentReport.deleteMany({ target: req.params.id });
       await audit(req, 'review_deleted', { target: req.params.id });
       return res.json({ message: 'Review removed', data: { id: req.params.id } });
     }
