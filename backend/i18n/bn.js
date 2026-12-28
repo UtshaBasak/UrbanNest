@@ -165,6 +165,50 @@ export default {
     'UrbanNest মালিক ও ভাড়াটিয়ার জন্য এই হিসাব রাখে। টাকার লেনদেনে UrbanNest অংশ নেয় না, তা যাচাইও করেনি।',
   'Page {page} of {pages}': '{pages} পাতার মধ্যে {page}',
 
+  // The rental agreement
+  Agreement: 'চুক্তি',
+  'An agreement is written for an approved booking': 'চুক্তি শুধু অনুমোদিত বুকিংয়ের জন্য লেখা যায়',
+  'You have both agreed, so the text can no longer change':
+    'দুজনেই রাজি হয়েছেন, তাই লেখা আর বদলানো যায় না',
+  'The text has changed since you opened it. Please read it again.':
+    'আপনি খোলার পর লেখা বদলেছে। আবার পড়ে নিন।',
+  'Please read the text again': 'লেখাটি আবার পড়ুন',
+  'Deposit must be 0 or more': 'জামানত শূন্য বা তার বেশি হতে হবে',
+  'Notice must be 0 to 365 days': 'নোটিশ ০ থেকে ৩৬৫ দিনের হতে হবে',
+  'House rules can be up to 4000 characters': 'বাসার নিয়ম সর্বোচ্চ ৪০০০ অক্ষরের হতে পারে',
+  'An agreement to read': 'একটি চুক্তি পড়ুন',
+  '{name} sent you the rental agreement for {home}.': '{name} {home}-এর ভাড়ার চুক্তি পাঠিয়েছেন।',
+  'You have both agreed': 'দুজনেই রাজি হয়েছেন',
+  '{name} confirmed the rental agreement for {home}.': '{name} {home}-এর ভাড়ার চুক্তিতে রাজি হয়েছেন।',
+  'Rental agreement': 'বাসা ভাড়ার চুক্তি',
+  'This is a draft. It counts once both sides have confirmed it.':
+    'এটি খসড়া। দুই পক্ষ নিশ্চিত করলে তবেই এটি কার্যকর।',
+  Time: 'সময়কাল',
+  'Rent for thirty days': 'ত্রিশ দিনের ভাড়া',
+  Deposit: 'জামানত',
+  'Notice before leaving': 'ছাড়ার আগে নোটিশ',
+  '{days} days': '{days} দিন',
+  Rent: 'ভাড়া',
+  'The tenant pays the rent at the start of every thirty days. A shorter last period is charged by the day.':
+    'ভাড়াটিয়া প্রতি ত্রিশ দিনের শুরুতে ভাড়া দেবেন। শেষের সময় ত্রিশ দিনের কম হলে দিন হিসাবে ভাড়া হবে।',
+  'The owner holds the deposit and gives it back when the tenant leaves, less unpaid rent and the cost of damage beyond normal use.':
+    'জামানত মালিকের কাছে থাকবে। ভাড়াটিয়া বাসা ছাড়লে বকেয়া ভাড়া ও স্বাভাবিক ব্যবহারের বাইরের ক্ষতির খরচ বাদে তা ফেরত দেবেন।',
+  'Leaving early': 'আগে ছাড়া',
+  'Whoever wants to end the stay early tells the other in writing, with the notice above. Both can agree on another day.':
+    'যিনি আগে শেষ করতে চান, তিনি ওপরের নোটিশ দিয়ে অন্যজনকে লিখিতভাবে জানাবেন। দুজনে রাজি হলে অন্য দিনও ঠিক করা যায়।',
+  'Care of the home': 'বাসার যত্ন',
+  'The tenant keeps the home clean and in good order, and does not let it to others without the owner’s consent. The owner keeps the building, water and electricity in working order.':
+    'ভাড়াটিয়া বাসা পরিষ্কার ও ভালো অবস্থায় রাখবেন, আর মালিকের অনুমতি ছাড়া অন্যকে ভাড়া দেবেন না। মালিক ভবন, পানি ও বিদ্যুৎ সচল রাখবেন।',
+  Bills: 'বিল',
+  'House rules': 'বাসার নিয়ম',
+  'Confirmed on UrbanNest': 'UrbanNest-এ নিশ্চিত',
+  'Confirmed on {date}': 'নিশ্চিত করেছেন {date}',
+  'Not confirmed yet': 'এখনো নিশ্চিত করেননি',
+  'Owner’s signature': 'মালিকের সই',
+  'Tenant’s signature': 'ভাড়াটিয়ার সই',
+  'UrbanNest is not a party to this agreement and gives no legal advice. For a long stay, have it checked and put it on stamped paper.':
+    'UrbanNest এই চুক্তির পক্ষ নয়, আইনি পরামর্শও দেয় না। দীর্ঘ সময়ের জন্য হলে চুক্তিটি যাচাই করিয়ে স্ট্যাম্প কাগজে করে নিন।',
+
   // Emails
   'Confirm your email address': 'আপনার ইমেইল ঠিকানা নিশ্চিত করুন',
   'Open the link below to confirm that this address is yours. It works for two days.':

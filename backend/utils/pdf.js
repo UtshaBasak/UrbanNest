@@ -64,6 +64,24 @@ export const createPdf = ({ language, title: heading }) => {
         doc.y += 3;
       }
     },
+    /** Two lines to sign on, side by side. */
+    signatures: (labels) => {
+      if (doc.y > doc.page.height - 190) doc.addPage();
+      const top = doc.y + 52;
+      const gap = 40;
+      const each = (width - gap) / 2;
+      labels.forEach((label, index) => {
+        const left = MARGIN + index * (each + gap);
+        doc
+          .moveTo(left, top)
+          .lineTo(left + each, top)
+          .lineWidth(0.7)
+          .strokeColor(MUTED)
+          .stroke();
+        style(REGULAR, 9.5, MUTED).text(label, left, top + 5, { width: each });
+      });
+      doc.moveDown(1.5);
+    },
     /** Send it to the browser as a file. */
     send: (res, fileName) => {
       const { start, count } = doc.bufferedPageRange();

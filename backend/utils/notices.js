@@ -52,6 +52,16 @@ const NOTICES = {
     'rent',
   ],
   rent_confirmed: ['Payment confirmed', '{name} confirmed ৳{amount} for {home}.', 'rent'],
+  agreement_sent: [
+    'An agreement to read',
+    '{name} sent you the rental agreement for {home}.',
+    'bookings',
+  ],
+  agreement_agreed: [
+    'You have both agreed',
+    '{name} confirmed the rental agreement for {home}.',
+    'bookings',
+  ],
   viewing_booked: [
     'Someone wants to see your home',
     '{name} will come to see {home} on {time}.',

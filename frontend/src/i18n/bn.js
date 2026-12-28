@@ -410,6 +410,49 @@ export default {
     'ভাড়া পেলে এখানে জানান। ভাড়াটিয়া নিশ্চিত করলে দুজনেই রসিদ নামাতে পারবেন।',
   'The money itself never goes through UrbanNest.': 'টাকা কখনো UrbanNest-এর মাধ্যমে যায় না।',
 
+  // Rental agreement
+  Agreement: 'চুক্তি',
+  'Rental agreement': 'ভাড়ার চুক্তি',
+  'You have both agreed': 'দুজনেই রাজি হয়েছেন',
+  'Draft, only you can see it': 'খসড়া, শুধু আপনি দেখছেন',
+  'Waiting for the tenant': 'ভাড়াটিয়ার অপেক্ষায়',
+  'Agreed by both': 'দুজনেই রাজি',
+  Time: 'সময়কাল',
+  'From the booking': 'বুকিং থেকে',
+  'What you decide': 'যা আপনি ঠিক করবেন',
+  'Deposit (৳)': 'জামানত (৳)',
+  Deposit: 'জামানত',
+  'Notice before leaving (days)': 'ছাড়ার আগে নোটিশ (দিন)',
+  'Notice before leaving': 'ছাড়ার আগে নোটিশ',
+  Bills: 'বিল',
+  'Who pays for gas, water, electricity and the service charge?':
+    'গ্যাস, পানি, বিদ্যুৎ ও সার্ভিস চার্জ কে দেবেন?',
+  'House rules': 'বাসার নিয়ম',
+  'One on each line: guests, pets, smoking, the gate at night…':
+    'প্রতি লাইনে একটি: অতিথি, পোষা প্রাণী, ধূমপান, রাতে গেট বন্ধের সময়…',
+  'We remember these for your next agreement.': 'পরের চুক্তির জন্য এগুলো মনে রাখা হবে।',
+  'Sending it means that you agree to this text. You can still change it until the tenant agrees too.':
+    'পাঠালে ধরে নেওয়া হবে আপনি এই লেখায় রাজি। ভাড়াটিয়া রাজি হওয়ার আগে পর্যন্ত বদলাতে পারবেন।',
+  'Save as a draft': 'খসড়া রাখুন',
+  'Agree and send': 'রাজি, পাঠান',
+  'Agreed on {time}': 'রাজি হয়েছেন {time}',
+  'Not yet': 'এখনো নয়',
+  'Agree to this text?': 'এই লেখায় রাজি?',
+  'After that neither of you can change it. Download it and read all of it first.':
+    'এরপর কেউই আর বদলাতে পারবেন না। আগে নামিয়ে পুরোটা পড়ে নিন।',
+  'I agree': 'আমি রাজি',
+  'Download as a PDF': 'PDF নামান',
+  'The owner': 'মালিক',
+  'The tenant': 'ভাড়াটিয়া',
+  'The PDF also has the usual clauses about rent, the deposit, leaving early and care of the home. UrbanNest gives no legal advice: for a long stay, have it checked and put it on stamped paper.':
+    'PDF-এ ভাড়া, জামানত, আগে ছাড়া ও বাসার যত্ন নিয়ে সাধারণ শর্তগুলোও আছে। UrbanNest আইনি পরামর্শ দেয় না: দীর্ঘ সময়ের জন্য হলে চুক্তিটি যাচাই করিয়ে স্ট্যাম্প কাগজে করে নিন।',
+  'Change it': 'বদলান',
+  'Ask for a change': 'বদলাতে বলুন',
+  'No agreement yet': 'এখনো চুক্তি নেই',
+  'The owner writes it, and you get a notification when it is there to read.':
+    'মালিক চুক্তি লেখেন, পড়ার জন্য তৈরি হলে নোটিফিকেশন পাবেন।',
+  'An agreement can be written while a booking is approved.': 'বুকিং অনুমোদিত থাকলে চুক্তি লেখা যায়।',
+
   // Messages
   'Report sent. Thank you for telling us.': 'অভিযোগ পাঠানো হয়েছে। জানানোর জন্য ধন্যবাদ।',
   'Report closed': 'অভিযোগ বন্ধ করা হয়েছে',
@@ -786,8 +829,8 @@ export default {
   '<strong>Private by default.</strong> Tenants’ contact details are not shown to the public.':
     '<strong>গোপনীয়তা আগে।</strong> ভাড়াটিয়ার যোগাযোগের তথ্য সবাইকে দেখানো হয় না।',
   'What it is not': 'যা UrbanNest নয়',
-  'UrbanNest does not own or inspect the homes, handle payments, or write rental agreements. See a place yourself before you agree to anything.':
-    'UrbanNest বাসার মালিক নয়, বাসা যাচাই করে না, টাকার লেনদেন করে না, ভাড়ার চুক্তিও লেখে না। কিছুতে রাজি হওয়ার আগে জায়গাটি নিজে দেখে নিন।',
+  'UrbanNest does not own or inspect the homes, handle payments, or give legal advice. See a place yourself before you agree to anything.':
+    'UrbanNest বাসার মালিক নয়, বাসা যাচাই করে না, টাকার লেনদেন করে না, আইনি পরামর্শও দেয় না। কিছুতে রাজি হওয়ার আগে জায়গাটি নিজে দেখে নিন।',
   'Who makes it': 'কে বানিয়েছেন',
   'UrbanNest is built and looked after by Utsha Basak. The code is public under the MIT licence on <github>GitHub</github>. Questions are welcome on the <contact>contact page</contact>.':
     'UrbanNest বানিয়েছেন ও দেখাশোনা করেন Utsha Basak। MIT লাইসেন্সে এর কোড <github>GitHub</github>-এ সবার জন্য উন্মুক্ত। প্রশ্ন থাকলে <contact>যোগাযোগের পাতায়</contact> লিখুন।',
@@ -848,6 +891,9 @@ export default {
   'How is the total worked out?': 'মোট ভাড়া কীভাবে হিসাব হয়?',
   'The rent is for 30 days. A stay of 45 days at ৳30,000 a month comes to ৳45,000.':
     'ভাড়া ৩০ দিনের জন্য। মাসে ৳৩০,০০০ হলে ৪৫ দিনের ভাড়া ৳৪৫,০০০।',
+  'Is there a rental agreement?': 'ভাড়ার চুক্তি কি আছে?',
+  'Yes, if the two of you want one. For an approved booking the owner adds the deposit and the house rules, you both agree on the site, and each can download it. It is a starting point and not legal advice.':
+    'হ্যাঁ, দুজনে চাইলে। বুকিং অনুমোদিত হলে মালিক জামানত ও বাসার নিয়ম লেখেন, দুজনে সাইটেই রাজি হন, আর দুজনেই তা নামাতে পারেন। এটি একটি শুরু, আইনি পরামর্শ নয়।',
   'Can I be a tenant and an owner?': 'আমি কি একসঙ্গে ভাড়াটিয়া ও মালিক হতে পারি?',
   'One account has one role at a time. You can switch in Settings once you have no live listings.':
     'এক অ্যাকাউন্টে একবারে একটিই ভূমিকা। কোনো চালু বিজ্ঞাপন না থাকলে সেটিংস থেকে বদলাতে পারবেন।',
@@ -869,8 +915,8 @@ export default {
     'আপনার নাম, ইমেইল, ফোন নম্বর, ভূমিকা, আর দিলে একটি ছবি।',
   'Your password, only as a one-way bcrypt hash that cannot be turned back into it.':
     'আপনার পাসওয়ার্ড, শুধু একমুখী bcrypt হ্যাশ হিসেবে, যা থেকে আসল পাসওয়ার্ড ফেরত পাওয়া যায় না।',
-  'What you do here: listings, bookings, viewings, messages, rent records, reviews, ratings, favourites and saved searches.':
-    'আপনি এখানে যা করেন: বিজ্ঞাপন, বুকিং, বাসা দেখা, বার্তা, ভাড়ার হিসাব, রিভিউ, রেটিং, পছন্দের তালিকা ও রাখা খোঁজ।',
+  'What you do here: listings, bookings, viewings, messages, rent records, rental agreements, reviews, ratings, favourites and saved searches.':
+    'আপনি এখানে যা করেন: বিজ্ঞাপন, বুকিং, বাসা দেখা, বার্তা, ভাড়ার হিসাব, চুক্তি, রিভিউ, রেটিং, পছন্দের তালিকা ও রাখা খোঁজ।',
   'Short-lived technical logs of requests, including the network address, to keep the site safe.':
     'সাইট নিরাপদ রাখতে অল্প সময়ের কারিগরি লগ, যাতে নেটওয়ার্ক ঠিকানাও থাকে।',
   'Who can see it': 'কে দেখতে পায়',

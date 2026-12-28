@@ -175,9 +175,14 @@ export const BookingRow = ({ booking, role, canReview }) => {
             <TenantActions booking={booking} canReview={canReview} />
           )}
           {property && ['approved', 'completed'].includes(booking.status) && (
-            <Link to={`/bookings/${booking._id}/rent`} className="btn btn-outline btn-sm">
-              {t('Rent')}
-            </Link>
+            <>
+              <Link to={`/bookings/${booking._id}/rent`} className="btn btn-outline btn-sm">
+                {t('Rent')}
+              </Link>
+              <Link to={`/bookings/${booking._id}/agreement`} className="btn btn-outline btn-sm">
+                {t('Agreement')}
+              </Link>
+            </>
           )}
           {property && other && (
             <Link to={`/messages/${booking._id}`} className="btn btn-outline btn-sm">

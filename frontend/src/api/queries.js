@@ -269,6 +269,29 @@ export const useConfirmRent = (bookingId) =>
     success: t('Confirmed. The receipt is ready.'),
   });
 
+// --- Rental agreement ---
+export const useAgreement = (bookingId) =>
+  useQuery({
+    queryKey: ['agreement', bookingId],
+    queryFn: () => http.get(`/agreements/${bookingId}`),
+  });
+export const useSaveAgreement = (bookingId) =>
+  useChange((terms) => http.put(`/agreements/${bookingId}`, terms), {
+    refresh: ['agreement'],
+    settle: true,
+    success: t('Saved'),
+    ...quiet,
+  });
+// Refreshed after a refusal too: the text may have changed while it was being read
+export const useConfirmAgreement = (bookingId) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (version) => http.put(`/agreements/${bookingId}/confirm`, { version }),
+    onSuccess: () => toast.success(t('You have both agreed')),
+    onSettled: () => client.invalidateQueries({ queryKey: ['agreement'] }),
+  });
+};
+
 // --- Viewings ---
 export const usePropertyViewings = (id) =>
   useQuery({

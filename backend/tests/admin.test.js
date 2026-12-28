@@ -11,6 +11,7 @@ import UserRating from '../models/UserRating.js';
 import Viewing from '../models/Viewing.js';
 import Conversation from '../models/Conversation.js';
 import Message from '../models/Message.js';
+import Agreement from '../models/Agreement.js';
 import RentPayment from '../models/RentPayment.js';
 import Report from '../models/Report.js';
 import SavedSearch from '../models/SavedSearch.js';
@@ -115,6 +116,15 @@ describe('deleting a person', () => {
       reported: _id,
       reason: 'Rude',
     });
+    await Agreement.create({
+      booking: booking._id,
+      ownerName: 'a',
+      tenantName: 'b',
+      home: 'c',
+      startDate: booking.startDate,
+      endDate: booking.endDate,
+      monthlyRent: 1,
+    });
     await RentPayment.create({
       booking: booking._id,
       index: 0,
@@ -150,6 +160,7 @@ describe('deleting a person', () => {
         Message,
         Report,
         RentPayment,
+        Agreement,
       ].map((model) => model.countDocuments())
     );
     expect(left).toEqual(left.map(() => 0));

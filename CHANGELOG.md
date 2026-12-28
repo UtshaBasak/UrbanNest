@@ -9,6 +9,8 @@ The site was rebuilt and prepared for its first deployment.
 
 ### Added
 
+- A rental agreement for each approved booking, with house rules and a deposit, which both sides confirm
+  and download as a PDF
 - Rent records with a PDF receipt in Bangla or English, and a reminder before rent is due
 - Messages for each booking, with unread counts, blocking and reporting
 - Viewing appointments: owners offer times, a tenant takes one, either side can cancel, and both are

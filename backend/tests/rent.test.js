@@ -83,9 +83,9 @@ describe('recording rent', () => {
 
   it('is between the two of them, for a stay that was approved', async () => {
     const { address } = await scene();
-    await (await signedIn('owner')).get(address).expect(404);
+    expect((await (await signedIn('owner')).get(address)).status).toBe(404);
     const waiting = await scene({ status: 'pending' });
-    await waiting.owner.get(waiting.address).expect(400);
+    expect((await waiting.owner.get(waiting.address)).status).toBe(400);
   });
 
   it('keeps what was paid when the stay is shortened', async () => {

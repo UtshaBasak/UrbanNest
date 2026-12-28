@@ -26,6 +26,7 @@ built site from the same address.
 | `reviews` | A tenant's review of a home | tenant and home |
 | `userratings` | A rating of a person, as an owner or as a tenant | rater, person and role |
 | `notifications` | What a person should know about | |
+| `agreements` | What both sides of a booking agreed on, copied in so it never changes | booking |
 | `rentpayments` | Periods of rent that were reminded of, marked as paid or confirmed | booking and period |
 | `conversations`, `messages` | What the two people of a booking write to each other | booking |
 | `reports` | A request to an administrator to read one conversation | one open per person |

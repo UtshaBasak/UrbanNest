@@ -45,7 +45,7 @@ const About = () => (
       <h2>{t('What it is not')}</h2>
       <p>
         {t(
-          'UrbanNest does not own or inspect the homes, handle payments, or write rental agreements. See a place yourself before you agree to anything.'
+          'UrbanNest does not own or inspect the homes, handle payments, or give legal advice. See a place yourself before you agree to anything.'
         )}
       </p>
       <h2>{t('Who makes it')}</h2>

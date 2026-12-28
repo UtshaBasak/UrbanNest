@@ -66,6 +66,12 @@ const QUESTIONS = [
     t('The rent is for 30 days. A stay of 45 days at ৳30,000 a month comes to ৳45,000.'),
   ],
   [
+    t('Is there a rental agreement?'),
+    t(
+      'Yes, if the two of you want one. For an approved booking the owner adds the deposit and the house rules, you both agree on the site, and each can download it. It is a starting point and not legal advice.'
+    ),
+  ],
+  [
     t('Can I be a tenant and an owner?'),
     t(
       'One account has one role at a time. You can switch in Settings once you have no live listings.'
