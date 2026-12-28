@@ -3,6 +3,7 @@ import User from '../models/User.js';
 import VerificationRequest from '../models/VerificationRequest.js';
 import { conflict, notFound } from '../utils/httpError.js';
 import { ACCOUNT_SELECT, presentUser } from '../utils/images.js';
+import { audit } from '../utils/audit.js';
 import { notify } from '../utils/notify.js';
 import { buildPagination, parsePagination, pickFilter } from '../utils/request.js';
 
@@ -93,15 +94,40 @@ export const decideVerification = async (req, res) => {
     params: { note },
     link: '/profile-settings',
   });
+  const owner = await User.findById(request.owner).select('name').lean();
+  await audit(req, approved ? 'badge_given' : 'check_declined', {
+    target: request.owner,
+    label: owner?.name,
+    details: note,
+  });
   res.json({ message: approved ? 'Owner verified' : 'Request declined' });
 };
 
 // DELETE /api/admin/users/:id/verification: takes the badge away again
 export const removeVerification = async (req, res) => {
-  const { matchedCount } = await User.updateOne(
+  const user = await User.findOneAndUpdate(
     { _id: req.params.id },
-    { $set: { verifiedAt: null } }
-  );
-  if (!matchedCount) throw notFound('User');
+    { $set: { verifiedAt: null } },
+    { projection: 'name' }
+  ).lean();
+  if (!user) throw notFound('User');
+  await audit(req, 'badge_removed', { target: user._id, label: user.name });
   res.json({ message: 'Badge removed' });
+};
+
+// PUT /api/admin/users/:id/verification: gives it without a request, to an owner who was checked
+export const giveVerification = async (req, res) => {
+  const user = await User.findOneAndUpdate(
+    { _id: req.params.id, role: 'owner' },
+    { $set: { verifiedAt: new Date() } },
+    { projection: 'name' }
+  ).lean();
+  if (!user) throw notFound('Owner');
+  await VerificationRequest.updateMany(
+    { owner: user._id, status: 'pending' },
+    { $set: { status: 'approved', decidedBy: req.user._id } }
+  );
+  await notify({ user: user._id, type: 'verification_approved', link: '/profile-settings' });
+  await audit(req, 'badge_given', { target: user._id, label: user.name });
+  res.json({ message: 'Owner verified' });
 };

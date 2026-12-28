@@ -9,10 +9,23 @@ import {
   getProperties,
   getTenants,
 } from '../controllers/adminController.js';
+import {
+  cancelBookingByAdmin,
+  cancelViewingByAdmin,
+  countAudience,
+  listActivity,
+  listAdmins,
+  listBookings,
+  listViewings,
+  removeAdmin,
+  restoreProperty,
+  sendAnnouncement,
+} from '../controllers/adminPanelController.js';
 import { closeReport, listReports } from '../controllers/messageController.js';
 import { deleteUser } from '../controllers/userController.js';
 import {
   decideVerification,
+  giveVerification,
   listVerifications,
   removeVerification,
 } from '../controllers/verificationController.js';
@@ -51,5 +64,55 @@ router.delete('/users/:id/verification', removeVerification);
 
 router.get('/reports', listReports);
 router.put('/reports/:id/close', closeReport);
+
+router.put('/users/:id/verification', giveVerification);
+router.get('/admins', listAdmins);
+router.delete('/admins/:id', removeAdmin);
+router.put('/properties/:id/restore', restoreProperty);
+router.get('/bookings', listBookings);
+router.put(
+  '/bookings/:id/cancel',
+  validate([
+    body('reason')
+      .isString()
+      .trim()
+      .isLength({ min: 3, max: 500 })
+      .withMessage('Give a reason of 3 to 500 characters'),
+  ]),
+  cancelBookingByAdmin
+);
+router.get('/viewings', listViewings);
+router.put('/viewings/:id/cancel', cancelViewingByAdmin);
+router.get('/announcements/audience', countAudience);
+router.post(
+  '/announcements',
+  validate([
+    body('audience')
+      .isIn(['everyone', 'owners', 'tenants', 'one'])
+      .withMessage('Choose who should get this'),
+    body('title')
+      .isString()
+      .trim()
+      .isLength({ min: 3, max: 120 })
+      .withMessage('Title must be 3 to 120 characters'),
+    body('message')
+      .isString()
+      .trim()
+      .isLength({ min: 3, max: 2000 })
+      .withMessage('Write 3 to 2000 characters'),
+    body('link')
+      .optional()
+      .isString()
+      .trim()
+      .matches(/^(\/(?!\/)\S*)?$/)
+      .withMessage('The link must be a page of this site, such as /properties'),
+    body('byEmail')
+      .optional()
+      .isBoolean({ strict: true })
+      .withMessage('Choose whether to send emails'),
+  ]),
+  sendAnnouncement
+);
+router.get('/activity', listActivity);
 
 export default router;

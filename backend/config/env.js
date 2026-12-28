@@ -39,6 +39,10 @@ export const allowedOrigins = () => [
   ...splitList(process.env.RENDER_EXTERNAL_URL),
 ];
 
+// Accounts with these addresses are administrators, once the address is confirmed
+export const adminEmails = () =>
+  splitList(process.env.ADMIN_EMAILS).map((email) => email.toLowerCase());
+
 // Public address of the site, used in the sitemap, robots.txt and security.txt
 export const siteUrl = () =>
   splitList(process.env.SITE_URL)[0] ||

@@ -17,6 +17,7 @@ import { removeUnusedImages } from '../utils/photoStorage.js';
 import { buildFilter } from '../utils/propertyFilter.js';
 import { withPropertyRatings } from '../utils/ratings.js';
 import { buildPagination, parsePagination } from '../utils/request.js';
+import { audit } from '../utils/audit.js';
 import { closeViewings } from '../utils/viewings.js';
 import { notifyMatches } from '../utils/savedSearches.js';
 
@@ -233,7 +234,7 @@ export const createProperty = async (req, res) => {
 export const updateProperty = async (req, res) => {
   const { id } = req.params;
   const changes = pickEditableFields(req.body);
-  const stored = await Property.findById(id).select('owner images').lean();
+  const stored = await Property.findById(id).select('owner images title').lean();
   if (changes.images) {
     changes.images = restoreStoredImages(changes.images, stored.images, id);
     if (!changes.images) throw badRequest('One of the photos is no longer part of this listing');
@@ -249,6 +250,13 @@ export const updateProperty = async (req, res) => {
   );
   if (!updated) throw notFound('Property');
   if (changes.images) await removeUnusedImages(stored.images, stored.owner);
+  if (String(stored.owner) !== String(req.user._id)) {
+    await audit(req, 'listing_edited', {
+      target: stored._id,
+      label: stored.title,
+      details: Object.keys(changes).join(', '),
+    });
+  }
   await sendProperty(res, 200, 'Listing updated', id);
 };
 
@@ -267,6 +275,8 @@ export const deleteProperty = async (req, res) => {
     { $set: { status: 'rejected', rejectionReason: 'The listing was removed by the owner' } }
   );
   await closeViewings([id]);
+  const { title } = await Property.findById(id).select('title').lean();
+  await audit(req, 'listing_hidden', { target: id, label: title });
   res.json({ message: 'Listing removed' });
 };
 

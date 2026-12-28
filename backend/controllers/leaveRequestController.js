@@ -2,6 +2,7 @@ import Booking from '../models/Booking.js';
 import LeaveRequest from '../models/LeaveRequest.js';
 import { updatePropertyAvailability } from '../utils/bookingLifecycle.js';
 import { badRequest, conflict, forbidden, notFound } from '../utils/httpError.js';
+import { audit } from '../utils/audit.js';
 import { notify } from '../utils/notify.js';
 import { pickFilter, requireId } from '../utils/request.js';
 
@@ -92,6 +93,7 @@ export const decideLeaveRequest = async (req, res) => {
       link: LINK,
       meta,
     });
+    await audit(req, 'leave_decided', { target: leaveRequest._id, details: 'declined' });
     return res.json({ message: 'Request declined', data: { leaveRequest } });
   }
 
@@ -122,5 +124,6 @@ export const decideLeaveRequest = async (req, res) => {
     link: LINK,
     meta,
   });
+  await audit(req, 'leave_decided', { target: leaveRequest._id, details: condition });
   return res.json({ message: 'Request approved', data: { leaveRequest } });
 };

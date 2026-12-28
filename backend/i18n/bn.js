@@ -210,6 +210,25 @@ export default {
   'UrbanNest is not a party to this agreement and gives no legal advice. For a long rental or a lease, have it checked and put it on stamped paper.':
     'UrbanNest এই চুক্তির পক্ষ নয়, আইনি পরামর্শও দেয় না। দীর্ঘ সময়ের ভাড়া বা লিজ হলে চুক্তিটি যাচাই করিয়ে স্ট্যাম্প কাগজে করে নিন।',
 
+  // Administration
+  'Sign in to this account first, then open the link again':
+    'আগে এই অ্যাকাউন্টে সাইন ইন করুন, তারপর লিংকটি আবার খুলুন',
+  'Its owner is a tenant now. Change their role first.':
+    'এর মালিক এখন ভাড়াটিয়া। আগে তাঁর ভূমিকা বদলান।',
+  'You cannot take away your own access': 'নিজের অ্যাডমিন অধিকার নিজে সরানো যায় না',
+  'Take this address out of ADMIN_EMAILS first': 'আগে ঠিকানাটি ADMIN_EMAILS থেকে সরান',
+  'There is nobody to send this to': 'পাঠানোর মতো কেউ নেই',
+  'Give a reason of 3 to 500 characters': '৩ থেকে ৫০০ অক্ষরে কারণ লিখুন',
+  'Choose who should get this': 'কারা এটি পাবেন বেছে নিন',
+  'Write 3 to 2000 characters': '৩ থেকে ২০০০ অক্ষরের মধ্যে লিখুন',
+  'The link must be a page of this site, such as /properties':
+    'লিংকটি এই সাইটের কোনো পাতা হতে হবে, যেমন /properties',
+  'Choose whether to send emails': 'ইমেইল পাঠাবেন কি না বেছে নিন',
+  'An administrator cancelled the booking for {home}: {reason}':
+    'একজন অ্যাডমিন {home}-এর বুকিং বাতিল করেছেন: {reason}',
+  'An administrator cancelled the visit to {home} on {time}.':
+    'একজন অ্যাডমিন {home} দেখার সময় বাতিল করেছেন: {time}।',
+
   // Emails
   'Confirm your email address': 'আপনার ইমেইল ঠিকানা নিশ্চিত করুন',
   'Open the link below to confirm that this address is yours. It works for two days.':

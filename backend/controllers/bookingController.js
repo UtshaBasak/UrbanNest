@@ -1,6 +1,7 @@
 import Booking from '../models/Booking.js';
 import Property from '../models/Property.js';
 import { updatePropertyAvailability } from '../utils/bookingLifecycle.js';
+import { audit } from '../utils/audit.js';
 import { isBlockedBetween } from '../utils/blocks.js';
 import { eraseBooking } from '../utils/cascadeDelete.js';
 import { HttpError, badRequest, conflict, forbidden, notFound } from '../utils/httpError.js';
@@ -160,6 +161,11 @@ export const updateBookingStatus = async (req, res) => {
     link: BOOKINGS_LINK,
     meta: { bookingId: booking._id, propertyId: property._id },
   });
+  await audit(req, approved ? 'booking_approved' : 'booking_declined', {
+    target: booking._id,
+    label: property.title,
+    details: rejectionReason,
+  });
   res.json({
     message: approved ? 'Booking approved' : 'Booking declined',
     data: { booking: await loadBooking(booking._id) },
@@ -212,6 +218,7 @@ export const deleteBooking = async (req, res) => {
   }
 
   await eraseBooking(booking._id);
+  await audit(req, 'booking_deleted', { target: booking._id });
   if (booking.status === 'approved' && booking.property) {
     await updatePropertyAvailability(booking.property._id);
   }

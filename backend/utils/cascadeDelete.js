@@ -11,6 +11,7 @@ import LeaveRequest from '../models/LeaveRequest.js';
 import { removeUnusedImages } from './photoStorage.js';
 import Conversation from '../models/Conversation.js';
 import Message from '../models/Message.js';
+import AuditLog from '../models/AuditLog.js';
 import Agreement from '../models/Agreement.js';
 import RentPayment from '../models/RentPayment.js';
 import Report from '../models/Report.js';
@@ -91,6 +92,8 @@ const deleteUserCascade = async (user, session) => {
   await VerificationRequest.deleteMany({ owner: userId }).session(session);
   await UserRating.deleteMany({ $or: [{ rater: userId }, { ratee: userId }] }).session(session);
 
+  // The activity log keeps what was done, without the name of someone who is gone
+  await AuditLog.updateMany({ target: userId }, { $unset: { label: 1 } }).session(session);
   await User.updateMany({ blocked: userId }, { $pull: { blocked: userId } }).session(session);
   // Remove this user from other users' favourites
   await User.updateMany(

@@ -4,7 +4,8 @@ import User from '../models/User.js';
 import { signIn, signOut } from '../middleware/auth.js';
 import { isMailOn } from '../config/mailer.js';
 import { translate } from '../i18n/index.js';
-import { issueToken, useToken } from '../utils/accountTokens.js';
+import { applyAdminAccess, isAdminEmail } from '../utils/adminAccess.js';
+import { issueToken, peekToken, useToken } from '../utils/accountTokens.js';
 import { sendEmail } from '../utils/email.js';
 import { storeImages } from '../config/cloudinary.js';
 import { deletePerson } from '../utils/cascadeDelete.js';
@@ -63,7 +64,7 @@ export const register = async (req, res) => {
   if (await User.exists({ email: String(email) })) {
     throw conflict('An account with this email already exists. Try signing in instead.');
   }
-  // Administrators are created with `npm run create-admin`, never here
+  // Never an administrator: see utils/adminAccess.js
   const user = new User({
     name,
     email,
@@ -90,6 +91,7 @@ export const login = async (req, res) => {
   const matches = await bcrypt.compare(password, user?.password || DECOY_HASH);
   if (!user?.isActive || !matches) throw new HttpError(401, 'Wrong email or password');
 
+  await applyAdminAccess(user._id);
   signIn(res, user._id);
   res.json({ message: 'Signed in', data: { user: await loadAccount(user._id) } });
 };
@@ -144,10 +146,19 @@ export const resendConfirmation = async (req, res) => {
 
 // POST /api/auth/confirm-email (public)
 export const confirmEmail = async (req, res) => {
+  // Someone else may have joined with the address of an administrator. The link then lands in the
+  // administrator's inbox, and confirming it there must not open the other person's account.
+  const waiting = await peekToken(req.body.token, 'confirm');
+  const owner = waiting && (await User.findById(waiting).select('email').lean());
+  if (!owner) throw badRequest(DEAD_LINK);
+  if (isAdminEmail(owner.email) && String(req.user?._id) !== String(waiting)) {
+    throw forbidden('Sign in to this account first, then open the link again');
+  }
   const userId = await useToken(req.body.token, 'confirm');
   if (!userId) throw badRequest(DEAD_LINK);
   await User.updateOne({ _id: userId }, { $set: { emailConfirmedAt: new Date() } });
-  res.json({ message: 'Address confirmed' });
+  const isAdmin = await applyAdminAccess(userId);
+  res.json({ message: 'Address confirmed', data: { isAdmin } });
 };
 
 const sendResetLink = async (email) => {
@@ -188,6 +199,7 @@ export const resetPassword = async (req, res) => {
   user.set({ password: req.body.newPassword, passwordChangedAt: now, emailConfirmedAt: now });
   await user.save();
   await AccountToken.deleteMany({ user: user._id });
+  await applyAdminAccess(user._id);
   signIn(res, user._id);
   res.json({ message: 'Password changed', data: { user: await loadAccount(user._id) } });
 };

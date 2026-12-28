@@ -21,6 +21,17 @@ export const issueToken = async (user, purpose, now = Date.now()) => {
   return secret;
 };
 
+/** Whose link this is, or null, without using it up. */
+export const peekToken = async (secret, purpose, now = new Date()) => {
+  if (typeof secret !== 'string') return null;
+  const token = await AccountToken.findOne({
+    hash: hashOf(secret),
+    purpose,
+    expiresAt: { $gt: now },
+  }).lean();
+  return token?.user ?? null;
+};
+
 /** Whose link this is, or null. A link works once: finding it and removing it are one step. */
 export const useToken = async (secret, purpose, now = new Date()) => {
   if (typeof secret !== 'string') return null;

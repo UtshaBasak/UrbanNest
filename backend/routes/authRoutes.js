@@ -86,7 +86,7 @@ router.put(
 );
 
 router.post('/confirmation', authenticateToken, resendConfirmation);
-router.post('/confirm-email', confirmEmail);
+router.post('/confirm-email', optionalAuth, confirmEmail);
 router.post('/forgot-password', validate([emailRule]), forgotPassword);
 router.post('/reset-password', validate([newPasswordRule('newPassword')]), resetPassword);
 
