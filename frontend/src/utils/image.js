@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '../api/client';
+import { t } from '../i18n';
 
 export const PLACEHOLDER = '/placeholder.svg';
 export const MAX_IMAGES = 10;
@@ -25,7 +26,7 @@ const compress = async (file, { maxSide, quality }) => {
   try {
     bitmap = await createImageBitmap(file);
   } catch {
-    throw new Error(`"${file.name}" is not a photo this browser can read`);
+    throw new Error(t('“{name}” is not a photo this browser can read', { name: file.name }));
   }
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
@@ -38,7 +39,8 @@ const compress = async (file, { maxSide, quality }) => {
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   const data = canvas.toDataURL('image/jpeg', quality);
-  if (data.length > MAX_IMAGE_CHARS) throw new Error(`"${file.name}" is too large`);
+  if (data.length > MAX_IMAGE_CHARS)
+    throw new Error(t('“{name}” is too large', { name: file.name }));
   return data;
 };
 
@@ -47,7 +49,8 @@ export const compressAvatar = (file) => compress(file, AVATAR);
 // Keeps every photo that works and explains the ones that do not
 export const compressPhotos = async (files, existing = []) => {
   const room = MAX_IMAGES - existing.length;
-  const problems = files.length > room ? [`A listing holds up to ${MAX_IMAGES} photos`] : [];
+  const problems =
+    files.length > room ? [t('A listing holds up to {MAX_IMAGES} photos', { MAX_IMAGES })] : [];
   const images = [...existing];
   for (const file of files.slice(0, room)) {
     try {
@@ -57,7 +60,7 @@ export const compressPhotos = async (files, existing = []) => {
     }
   }
   if (images.reduce((sum, image) => sum + image.length, 0) > MAX_TOTAL_CHARS) {
-    return { images: existing, problems: ['Together these photos are too large'] };
+    return { images: existing, problems: [t('Together these photos are too large')] };
   }
   return { images, problems };
 };

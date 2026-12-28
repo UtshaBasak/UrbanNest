@@ -238,6 +238,9 @@ Run these in the project folder.
                            └─────────────────────────────────┘
 ```
 
+The site, its notifications and its error messages are in English and Bangla, and a search finds an
+area in either spelling: ধানমন্ডি finds homes in Dhanmondi.
+
 One server answers for both the site and the API, so the sign-in cookie stays first-party. Photos
 are stored on [Cloudinary](https://cloudinary.com), which sends each visitor a fitting size. Every
 few minutes the server completes the stays that have ended and frees their homes.
@@ -273,7 +276,7 @@ few minutes the server completes the stays that have ended and frees their homes
   (512 MB) after a few hundred listings.
 - The check against overlapping stays works within one server process. Running several copies side by
   side would need a lock in the database.
-- The site is in English only.
+- What members write, such as titles and reviews, is shown as they wrote it. It is not translated.
 
 ## Roadmap
 

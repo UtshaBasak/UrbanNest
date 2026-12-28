@@ -8,6 +8,7 @@ import { RequireRole } from './components/RequireRole';
 import { Spinner } from './components/ui';
 import { useAuth } from './context/AuthContext';
 import { useTheme } from './hooks/useTheme';
+import { t } from './i18n';
 import Home from './pages/Home';
 
 // Home is in the first download; every other page is fetched when it is opened
@@ -61,7 +62,7 @@ const App = () => {
         href="#main"
         className="btn btn-primary fixed top-3 left-3 z-50 -translate-y-20 focus:translate-y-0"
       >
-        Skip to content
+        {t('Skip to content')}
       </a>
       <Header />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">

@@ -14,8 +14,8 @@ const DECOY_HASH = bcrypt.hashSync(
 
 // What an account sees of itself
 const toAccount = (doc) => {
-  const { _id, name, email, phone, role, profileImage, createdAt } = presentUser(doc);
-  return { id: _id, name, email, phone, role, profileImage, createdAt };
+  const { _id, name, email, phone, role, language, profileImage, createdAt } = presentUser(doc);
+  return { id: _id, name, email, phone, role, language, profileImage, createdAt };
 };
 const loadAccount = async (id) => toAccount(await User.findById(id).select(ACCOUNT_SELECT));
 
@@ -32,6 +32,7 @@ export const register = async (req, res) => {
     password,
     phone,
     role: role === 'owner' ? 'owner' : 'tenant',
+    language: req.language,
   });
   await user.validate();
   [user.profileImage] = await storeImages([profileImage || ''], user._id);

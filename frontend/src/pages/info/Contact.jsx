@@ -2,46 +2,47 @@ import { Bug, Lightbulb, Mail, ShieldAlert } from 'lucide-react';
 import { Seo } from '../../components/Seo';
 import { PageHeader } from '../../components/ui';
 import { CONTACT_EMAIL, REPOSITORY } from '../../utils/options';
+import { t } from '../../i18n';
 
 const WAYS = [
   [
     Mail,
-    'Write to us',
-    'Questions about your account, a listing or another member.',
+    t('Write to us'),
+    t('Questions about your account, a listing or another member.'),
     `mailto:${CONTACT_EMAIL}`,
     CONTACT_EMAIL,
   ],
   [
     Bug,
-    'Report a problem',
-    'Something on the site does not work as it should.',
+    t('Report a problem'),
+    t('Something on the site does not work as it should.'),
     `${REPOSITORY}/issues/new/choose`,
-    'Open an issue on GitHub',
+    t('Open an issue on GitHub'),
   ],
   [
     Lightbulb,
-    'Share an idea',
-    'Tell us what would make renting easier.',
+    t('Share an idea'),
+    t('Tell us what would make renting easier.'),
     `${REPOSITORY}/discussions/categories/ideas`,
-    'Join the discussion',
+    t('Join the discussion'),
   ],
   [
     ShieldAlert,
-    'Report a security problem',
-    'Please tell us privately, so it can be fixed first.',
+    t('Report a security problem'),
+    t('Please tell us privately, so it can be fixed first.'),
     `${REPOSITORY}/security/advisories/new`,
-    'Send a private report',
+    t('Send a private report'),
   ],
 ];
 
 const Contact = () => (
   <div className="wrap max-w-4xl py-10">
     <Seo
-      title="Contact"
-      description="How to reach UrbanNest with a question, a problem or an idea."
+      title={t('Contact')}
+      description={t('How to reach UrbanNest with a question, a problem or an idea.')}
     />
-    <PageHeader title="Contact">
-      One person looks after UrbanNest, so an answer can take a few days.
+    <PageHeader title={t('Contact')}>
+      {t('One person looks after UrbanNest, so an answer can take a few days.')}
     </PageHeader>
     <ul className="grid gap-5 sm:grid-cols-2">
       {WAYS.map(([Icon, title, text, href, label]) => (

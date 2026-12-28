@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { http } from './client';
+import { t } from '../i18n';
 
 // Every read and write the pages make. The first part of a key names the data, so a change can
 // refresh everything it touches by name.
@@ -69,13 +70,13 @@ export const useOwnerProperties = (ownerId, params) =>
 export const useSaveProperty = (id) =>
   useChange((data) => (id ? http.put(`/properties/${id}`, data) : http.post('/properties', data)), {
     refresh: ['properties', 'stats', 'admin'],
-    success: id ? 'Listing updated' : 'Your listing is live',
+    success: id ? t('Listing updated') : t('Your listing is live'),
     ...quiet,
   });
 export const useDeleteProperty = () =>
   useChange((id) => http.delete(`/properties/${id}`), {
     refresh: ['properties', 'bookings', 'stats'],
-    success: 'Listing removed',
+    success: t('Listing removed'),
   });
 
 // --- Bookings ---
@@ -84,7 +85,7 @@ export const useMyBookings = (params, options) =>
 export const useCreateBooking = () =>
   useChange((data) => http.post('/bookings', data), {
     refresh: ['bookings'],
-    success: 'Request sent. The owner has been told.',
+    success: t('Request sent. The owner has been told.'),
     ...quiet,
   });
 const bookingChange = { refresh: ['bookings', 'properties', 'users'] };
@@ -93,12 +94,12 @@ export const useDecideBooking = () =>
 export const useCancelBooking = () =>
   useChange((id) => http.put(`/bookings/${id}/cancel`), {
     ...bookingChange,
-    success: 'Booking cancelled',
+    success: t('Booking cancelled'),
   });
 export const useDeleteBooking = () =>
   useChange((id) => http.delete(`/bookings/${id}`), {
     refresh: ['bookings'],
-    success: 'Removed from your history',
+    success: t('Removed from your history'),
   });
 
 // --- Leaving early ---
@@ -107,13 +108,13 @@ export const useLeaveRequests = () =>
 export const useCreateLeaveRequest = () =>
   useChange((data) => http.post('/leave-requests', data), {
     refresh: ['leave-requests'],
-    success: 'Request sent. The owner has been told.',
+    success: t('Request sent. The owner has been told.'),
     ...quiet,
   });
 export const useDecideLeaveRequest = () =>
   useChange(({ id, ...decision }) => http.put(`/leave-requests/${id}/decision`, decision), {
     refresh: ['leave-requests', 'bookings', 'properties'],
-    success: 'Your decision was sent',
+    success: t('Your decision was sent'),
   });
 
 // --- Reviews of homes ---
@@ -130,13 +131,13 @@ export const useCanReview = (propertyId, enabled) =>
 export const useCreateReview = () =>
   useChange((data) => http.post('/reviews', data), {
     refresh: ['reviews', 'properties', 'stats'],
-    success: 'Thank you for your review',
+    success: t('Thank you for your review'),
     ...quiet,
   });
 export const useDeleteReview = () =>
   useChange((id) => http.delete(`/reviews/${id}`), {
     refresh: ['reviews', 'properties', 'stats'],
-    success: 'Review removed',
+    success: t('Review removed'),
   });
 
 // --- People ---
@@ -158,7 +159,7 @@ export const useCanRate = (rateeId, context, enabled) =>
 export const useRateUser = () =>
   useChange((data) => http.post('/ratings', data), {
     refresh: ['users'],
-    success: 'Your rating was saved',
+    success: t('Your rating was saved'),
     ...quiet,
   });
 
@@ -208,6 +209,6 @@ export const useAdminStats = () =>
 export const useAdminList = (name, params) => useList(['admin', name], `/admin/${name}`, params);
 const adminChange = { refresh: ['admin', 'properties', 'users', 'stats'] };
 export const useAdminDelete = () =>
-  useChange((path) => http.delete(`/admin/${path}`), { ...adminChange, success: 'Deleted' });
+  useChange((path) => http.delete(`/admin/${path}`), { ...adminChange, success: t('Deleted') });
 export const useSetAccountStatus = () =>
   useChange(({ id, isActive }) => http.put(`/users/${id}/status`, { isActive }), adminChange);

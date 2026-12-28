@@ -40,6 +40,8 @@ CI runs the same checks. If you like them before every commit, install
 - Prettier decides the formatting.
 - Comments explain why, not what.
 - A new behaviour comes with a test. A fixed bug comes with a test that failed before.
+- Text that people see goes through `t()` and gets a Bangla entry in `i18n/bn.js`. A test names the ones
+  that are missing.
 
 ### API (`backend/`)
 

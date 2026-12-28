@@ -21,13 +21,14 @@ import { useAuth } from '../context/AuthContext';
 import { useRecentlyViewed } from '../hooks/useStoredIds';
 import { formatNumber, plural } from '../utils/format';
 import { PROPERTY_TYPES } from '../utils/options';
+import { t } from '../i18n';
 
 const RENTS = [
-  { value: '', label: 'Any rent' },
-  { value: '15000', label: 'Up to ৳15,000' },
-  { value: '30000', label: 'Up to ৳30,000' },
-  { value: '50000', label: 'Up to ৳50,000' },
-  { value: '100000', label: 'Up to ৳1,00,000' },
+  { value: '', label: t('Any rent') },
+  { value: '15000', label: t('Up to ৳15,000') },
+  { value: '30000', label: t('Up to ৳30,000') },
+  { value: '50000', label: t('Up to ৳50,000') },
+  { value: '100000', label: t('Up to ৳1,00,000') },
 ];
 const TYPE_ICONS = {
   Apartment: Building2,
@@ -37,16 +38,16 @@ const TYPE_ICONS = {
   Land: LandPlot,
 };
 const STEPS = [
-  [Search, 'Find a place', 'Search by area, rent and size, then put two homes side by side.'],
+  [Search, t('Find a place'), t('Search by area, rent and size, then put two homes side by side.')],
   [
     MessagesSquare,
-    'Ask to book',
-    'Pick your dates and send the owner a message. You see the full cost first.',
+    t('Ask to book'),
+    t('Pick your dates and send the owner a message. You see the full cost first.'),
   ],
   [
     KeyRound,
-    'Move in',
-    'The owner answers, and you both keep track of the stay from your dashboards.',
+    t('Move in'),
+    t('The owner answers, and you both keep track of the stay from your dashboards.'),
   ],
 ];
 
@@ -62,30 +63,30 @@ const HeroSearch = () => {
   return (
     <form
       onSubmit={submit}
-      aria-label="Find a home"
+      aria-label={t('Find a home')}
       className="grid gap-4 rounded-3xl bg-surface p-5 shadow-lift sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_auto] lg:items-end"
     >
       <Field
-        label="Where"
-        placeholder="Dhanmondi, Sylhet…"
+        label={t('Where')}
+        placeholder={t('Dhanmondi, Sylhet…')}
         value={form.search}
         onChange={set('search')}
         className="sm:col-span-2 lg:col-span-1"
       />
       <SelectField
-        label="Type"
-        options={[{ value: '', label: 'Any type' }, ...PROPERTY_TYPES]}
+        label={t('Type')}
+        options={[{ value: '', label: t('Any type') }, ...PROPERTY_TYPES]}
         value={form.type}
         onChange={set('type')}
       />
       <SelectField
-        label="Rent a month"
+        label={t('Rent a month')}
         options={RENTS}
         value={form.maxPrice}
         onChange={set('maxPrice')}
       />
       <button type="submit" className="btn btn-accent sm:col-span-2 lg:col-span-1">
-        <Search className="size-4" aria-hidden="true" /> Search
+        <Search className="size-4" aria-hidden="true" /> {t('Search')}
       </button>
     </form>
   );
@@ -108,11 +109,12 @@ const Hero = () => {
       />
       <div className="wrap relative pt-14 pb-40 sm:pt-20 sm:pb-52">
         <h1 className="max-w-3xl text-4xl leading-[1.08] text-white sm:text-6xl">
-          Rent a home from the person who owns it
+          {t('Rent a home from the person who owns it')}
         </h1>
         <p className="mt-5 max-w-xl text-lg text-white/85">
-          Flats, houses, shops and land across Bangladesh, with reviews from people who have lived
-          there.
+          {t(
+            'Flats, houses, shops and land across Bangladesh, with reviews from people who have lived there.'
+          )}
         </p>
         <div className="mt-8">
           <HeroSearch />
@@ -138,7 +140,7 @@ const Shelf = ({ title, note, to, children }) => (
       </div>
       {to && (
         <Link to={to} className="link inline-flex items-center gap-1.5">
-          See all <ArrowRight className="size-4" aria-hidden="true" />
+          {t('See all')} <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       )}
     </div>
@@ -150,7 +152,7 @@ const Browse = () => {
   const { data } = useFacets();
   if (!data?.types.length) return null;
   return (
-    <Shelf title="Browse by type and area">
+    <Shelf title={t('Browse by type and area')}>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {data.types.map(({ name, count }) => {
           const Icon = TYPE_ICONS[name] || House;
@@ -164,8 +166,10 @@ const Browse = () => {
                 <Icon className="size-5" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block truncate font-semibold">{name}</span>
-                <span className="text-sm text-ink-muted">{formatNumber(count)} to see</span>
+                <span className="block truncate font-semibold">{t(name)}</span>
+                <span className="text-sm text-ink-muted">
+                  {t('{count} to see', { count: formatNumber(count) })}
+                </span>
               </span>
             </Link>
           );
@@ -195,7 +199,7 @@ const RecentlyViewed = () => {
   const properties = results.map((result) => result.data).filter(Boolean);
   if (!properties.length) return null;
   return (
-    <Shelf title="Seen recently">
+    <Shelf title={t('Seen recently')}>
       <PropertyGrid properties={properties} />
     </Shelf>
   );
@@ -213,13 +217,13 @@ const Home = () => {
       <Hero />
       {suggested.data?.length > 0 && (
         <Shelf
-          title={`Picked for you, ${user.name.split(' ')[0]}`}
-          note="Like the homes you saved and booked"
+          title={t('Picked for you, {name}', { name: user.name.split(' ')[0] })}
+          note={t('Like the homes you saved and booked')}
         >
           <PropertyGrid properties={suggested.data.slice(0, 4)} />
         </Shelf>
       )}
-      <Shelf title="New on UrbanNest" to="/properties">
+      <Shelf title={t('New on UrbanNest')} to="/properties">
         <PropertyGrid
           properties={latest.data?.properties || []}
           loading={latest.isPending}
@@ -228,12 +232,12 @@ const Home = () => {
       </Shelf>
       <Browse />
       {topRated.data?.properties.length > 0 && (
-        <Shelf title="Loved by tenants" note="Rated by people who have lived there">
+        <Shelf title={t('Loved by tenants')} note={t('Rated by people who have lived there')}>
           <PropertyGrid properties={topRated.data.properties.slice(0, 4)} />
         </Shelf>
       )}
       <RecentlyViewed />
-      <Shelf title="How renting works here" to="/how-it-works">
+      <Shelf title={t('How renting works here')} to="/how-it-works">
         <ol className="grid gap-8 md:grid-cols-3">
           {STEPS.map(([Icon, title, text]) => (
             <li key={title}>
@@ -248,13 +252,13 @@ const Home = () => {
         <section className="wrap mt-20">
           <div className="flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-brick-tint p-8 sm:p-12">
             <div className="max-w-xl">
-              <h2 className="text-2xl sm:text-3xl">Have a place to let?</h2>
+              <h2 className="text-2xl sm:text-3xl">{t('Have a place to let?')}</h2>
               <p className="mt-2 text-ink-soft">
-                Listing is free. Add photos, set your rent, and approve the tenants you want.
+                {t('Listing is free. Add photos, set your rent, and approve the tenants you want.')}
               </p>
             </div>
             <Link to={user ? '/properties/new' : '/register?role=owner'} className="btn btn-accent">
-              Add your listing
+              {t('Add your listing')}
             </Link>
           </div>
         </section>

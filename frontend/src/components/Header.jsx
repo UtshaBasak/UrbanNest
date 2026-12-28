@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, Heart, Menu, Moon, Scale, Sun, X } from 'lucide-react';
+import { Bell, Heart, Languages, Menu, Moon, Scale, Sun, X } from 'lucide-react';
 import { useNotifications } from '../api/queries';
 import { useAuth } from '../context/AuthContext';
 import { useCompare } from '../hooks/useStoredIds';
@@ -8,27 +8,28 @@ import { useTheme } from '../hooks/useTheme';
 import { Logo } from './Logo';
 import { SearchBox } from './SearchBox';
 import { Avatar } from './ui';
+import { LANGUAGES, getLanguage, localNumber, setLanguage, t } from '../i18n';
 
 const LINKS = [
-  ['/properties', 'Homes'],
-  ['/owners', 'Owners'],
-  ['/tenants', 'Tenants'],
-  ['/how-it-works', 'How it works'],
+  ['/properties', t('Homes')],
+  ['/owners', t('Owners')],
+  ['/tenants', t('Tenants')],
+  ['/how-it-works', t('How it works')],
 ];
 
 const accountLinks = (user) => [
-  ['/dashboard', 'Dashboard'],
-  ...(user.role === 'owner' ? [['/properties/new', 'Add a listing']] : []),
-  ...(user.role === 'tenant' ? [['/favourites', 'Favourites']] : []),
-  ['/leave-requests', 'Leave requests'],
-  ['/profile-status', 'My profile'],
-  ['/profile-settings', 'Settings'],
+  ['/dashboard', t('Dashboard')],
+  ...(user.role === 'owner' ? [['/properties/new', t('Add a listing')]] : []),
+  ...(user.role === 'tenant' ? [['/favourites', t('Favourites')]] : []),
+  ['/leave-requests', t('Leave requests')],
+  ['/profile-status', t('My profile')],
+  ['/profile-settings', t('Settings')],
 ];
 
 const CountDot = ({ count }) =>
   count > 0 ? (
     <span className="absolute top-0.5 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c2410c] px-1 text-[0.7rem] font-bold text-white">
-      {count > 9 ? '9+' : count}
+      {count > 9 ? `${localNumber(9)}+` : localNumber(count)}
     </span>
   ) : null;
 
@@ -40,9 +41,24 @@ const ThemeButton = () => {
       type="button"
       className="icon-btn"
       onClick={toggleTheme}
-      aria-label={theme === 'dark' ? 'Use light colours' : 'Use dark colours'}
+      aria-label={theme === 'dark' ? t('Use light colours') : t('Use dark colours')}
     >
       <Icon className="size-5" />
+    </button>
+  );
+};
+
+const LanguageButton = () => {
+  const other = LANGUAGES.find(({ id }) => id !== getLanguage());
+  return (
+    <button
+      type="button"
+      lang={other.id}
+      className="btn btn-quiet btn-sm gap-1.5 px-2.5"
+      onClick={() => setLanguage(other.id)}
+    >
+      <Languages className="size-4" aria-hidden="true" />
+      <span className="max-sm:sr-only">{other.name}</span>
     </button>
   );
 };
@@ -74,7 +90,7 @@ const AccountMenu = ({ user, onSignOut }) => {
         type="button"
         className="flex size-11 items-center justify-center rounded-full"
         aria-expanded={open}
-        aria-label="Your account"
+        aria-label={t('Your account')}
         onClick={() => setOpen(!open)}
       >
         <Avatar person={user} />
@@ -100,7 +116,7 @@ const AccountMenu = ({ user, onSignOut }) => {
             onClick={onSignOut}
             className="block w-full border-t px-4 py-2.5 text-left text-sm font-medium text-bad hover:bg-bad-tint"
           >
-            Sign out
+            {t('Sign out')}
           </button>
         </div>
       )}
@@ -129,10 +145,10 @@ export const Header = () => {
   return (
     <header className="sticky top-0 z-40 border-b bg-page/90 backdrop-blur-md">
       <div className="wrap flex h-16 items-center gap-3 sm:h-[4.5rem]">
-        <Link to="/" aria-label="UrbanNest home" className="shrink-0">
+        <Link to="/" aria-label={t('UrbanNest home')} className="shrink-0">
           <Logo />
         </Link>
-        <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Main">
+        <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label={t('Main')}>
           {LINKS.map(([to, name]) => (
             <NavLink
               key={to}
@@ -154,7 +170,7 @@ export const Header = () => {
           <Link
             to="/compare"
             className="icon-btn hidden sm:inline-flex"
-            aria-label={`Compare homes (${compared.length} chosen)`}
+            aria-label={t('Compare homes ({n} chosen)', { n: compared.length })}
           >
             <Scale className="size-5" />
             <CountDot count={compared.length} />
@@ -163,7 +179,7 @@ export const Header = () => {
             <Link
               to="/favourites"
               className="icon-btn hidden sm:inline-flex"
-              aria-label="Favourites"
+              aria-label={t('Favourites')}
             >
               <Heart className="size-5" />
             </Link>
@@ -172,21 +188,22 @@ export const Header = () => {
             <Link
               to="/notifications"
               className="icon-btn"
-              aria-label={`Notifications (${unread} unread)`}
+              aria-label={t('Notifications ({unread} unread)', { unread })}
             >
               <Bell className="size-5" />
               <CountDot count={unread} />
             </Link>
           )}
+          <LanguageButton />
           <ThemeButton />
           {user && <AccountMenu key={here} user={user} onSignOut={signOut} />}
           {!user && !loading && (
             <div className="ml-2 hidden items-center gap-2 lg:flex">
               <Link to="/login" className="btn btn-quiet btn-sm">
-                Sign in
+                {t('Sign in')}
               </Link>
               <Link to="/register" className="btn btn-primary btn-sm">
-                Join
+                {t('Join')}
               </Link>
             </div>
           )}
@@ -195,7 +212,7 @@ export const Header = () => {
             className="icon-btn lg:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-label={menuOpen ? t('Close menu') : t('Open menu')}
             onClick={() => setMenuFor(menuOpen ? null : here)}
           >
             {menuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
@@ -209,30 +226,32 @@ export const Header = () => {
         >
           <div className="wrap space-y-1 pt-4">
             <SearchBox />
-            <nav aria-label="Menu" className="grid pt-3">
-              {[...LINKS, ['/compare', 'Compare homes'], ...(user ? accountLinks(user) : [])].map(
-                ([to, name]) => (
-                  <Link
-                    key={to}
-                    to={to}
-                    className="rounded-xl px-3 py-3 font-semibold hover:bg-brand-tint"
-                  >
-                    {name}
-                  </Link>
-                )
-              )}
+            <nav aria-label={t('Menu')} className="grid pt-3">
+              {[
+                ...LINKS,
+                ['/compare', t('Compare homes')],
+                ...(user ? accountLinks(user) : []),
+              ].map(([to, name]) => (
+                <Link
+                  key={to}
+                  to={to}
+                  className="rounded-xl px-3 py-3 font-semibold hover:bg-brand-tint"
+                >
+                  {name}
+                </Link>
+              ))}
             </nav>
             {user ? (
               <button type="button" className="btn btn-danger mt-3 w-full" onClick={signOut}>
-                Sign out
+                {t('Sign out')}
               </button>
             ) : (
               <div className="grid grid-cols-2 gap-3 pt-3">
                 <Link to="/login" className="btn btn-outline">
-                  Sign in
+                  {t('Sign in')}
                 </Link>
                 <Link to="/register" className="btn btn-primary">
-                  Join
+                  {t('Join')}
                 </Link>
               </div>
             )}

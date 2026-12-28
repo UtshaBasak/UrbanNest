@@ -9,6 +9,8 @@ The site was rebuilt and prepared for its first deployment.
 
 ### Added
 
+- The whole site in Bangla, with a language button; notifications and errors follow the choice
+- Search finds an area in Bangla or English, in its common spellings
 - New design in light and dark, for phones first, with shared components and illustrations
 - Home page with search, areas, types, best rated, picked for you and seen recently
 - Live totals and taken dates on listings, a photo viewer, amenities and a map link

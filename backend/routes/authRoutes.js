@@ -13,7 +13,7 @@ import { updateCurrentUser } from '../controllers/userController.js';
 import { authenticateToken, optionalAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { passwordProblem } from '../utils/passwordPolicy.js';
-import { avatarRule, nameRule, phoneRule } from './rules.js';
+import { avatarRule, languageRule, nameRule, phoneRule } from './rules.js';
 
 const router = express.Router();
 
@@ -61,7 +61,7 @@ router.get('/me', authenticateToken, getCurrentUser);
 router.put(
   '/me',
   authenticateToken,
-  validate([nameRule().optional(), phoneRule().optional(), avatarRule()]),
+  validate([nameRule().optional(), phoneRule().optional(), avatarRule(), languageRule()]),
   updateCurrentUser
 );
 router.delete('/me', authenticateToken, deleteCurrentUser);

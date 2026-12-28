@@ -1,33 +1,34 @@
 import { Link } from 'react-router-dom';
 import { CONTACT_EMAIL, REPOSITORY } from '../utils/options';
 import { Logo } from './Logo';
+import { localNumber, t } from '../i18n';
 
 const COLUMNS = [
   [
-    'Rent',
+    t('Rent'),
     [
-      ['/properties', 'All homes'],
-      ['/compare', 'Compare homes'],
-      ['/owners', 'Owners'],
-      ['/how-it-works', 'How it works'],
+      ['/properties', t('All homes')],
+      ['/compare', t('Compare homes')],
+      ['/owners', t('Owners')],
+      ['/how-it-works', t('How it works')],
     ],
   ],
   [
-    'Owners',
+    t('Owners'),
     [
-      ['/properties/new', 'Add a listing'],
-      ['/dashboard', 'Dashboard'],
-      ['/leave-requests', 'Leave requests'],
-      ['/tenants', 'Tenants'],
+      ['/properties/new', t('Add a listing')],
+      ['/dashboard', t('Dashboard')],
+      ['/leave-requests', t('Leave requests')],
+      ['/tenants', t('Tenants')],
     ],
   ],
   [
     'UrbanNest',
     [
-      ['/about', 'About'],
-      ['/contact', 'Contact'],
-      ['/privacy', 'Privacy'],
-      ['/terms', 'Terms'],
+      ['/about', t('About')],
+      ['/contact', t('Contact')],
+      ['/privacy', t('Privacy')],
+      ['/terms', t('Terms')],
     ],
   ],
 ];
@@ -38,7 +39,7 @@ export const Footer = () => (
       <div>
         <Logo light />
         <p className="mt-4 max-w-xs">
-          Homes to rent across Bangladesh, straight from the people who own them.
+          {t('Homes to rent across Bangladesh, straight from the people who own them.')}
         </p>
         <p className="mt-4">
           <a className="font-semibold text-white hover:underline" href={`mailto:${CONTACT_EMAIL}`}>
@@ -63,9 +64,13 @@ export const Footer = () => (
     </div>
     <div className="border-t border-white/15">
       <div className="wrap flex flex-wrap justify-between gap-2 py-5 text-sm">
-        <p>© {new Date().getFullYear()} UrbanNest</p>
+        <p>
+          {t('© {year} UrbanNest', {
+            year: localNumber(new Date().getFullYear(), { useGrouping: false }),
+          })}
+        </p>
         <a className="hover:text-white hover:underline" href={REPOSITORY}>
-          Source code on GitHub
+          {t('Source code on GitHub')}
         </a>
       </div>
     </div>

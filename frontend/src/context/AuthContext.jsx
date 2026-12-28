@@ -1,6 +1,7 @@
-import { createContext, use, useCallback, useMemo } from 'react';
+import { createContext, use, useCallback, useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { http } from '../api/client';
+import { getLanguage } from '../i18n';
 
 const AuthContext = createContext(null);
 const KEY = ['account'];
@@ -24,6 +25,14 @@ export const AuthProvider = ({ children }) => {
     },
     [client]
   );
+
+  // The server writes notices and emails in the language this person uses the site in
+  const { id, language = 'en' } = user || {};
+  useEffect(() => {
+    if (id && language !== getLanguage()) {
+      http.put('/auth/me', { language: getLanguage() }).catch(() => {});
+    }
+  }, [id, language]);
 
   const value = useMemo(
     () => ({

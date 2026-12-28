@@ -9,12 +9,16 @@ import { Field } from '../components/ui/Field';
 import { RatingLine } from '../components/ui/Stars';
 import { useDebounced } from '../hooks/useDebounced';
 import { formatDate, plural } from '../utils/format';
+import { t } from '../i18n';
 
 const COPY = {
-  owner: ['Owners', 'People who let their own homes, rated by the tenants who stayed with them.'],
+  owner: [
+    t('Owners'),
+    t('People who let their own homes, rated by the tenants who stayed with them.'),
+  ],
   tenant: [
-    'Tenants',
-    'People who rent here, rated by the owners they stayed with. Contact details stay private.',
+    t('Tenants'),
+    t('People who rent here, rated by the owners they stayed with. Contact details stay private.'),
   ],
 };
 
@@ -33,7 +37,7 @@ const People = ({ role }) => {
         title={title}
         actions={
           <Field
-            label="Find by name"
+            label={t('Find by name')}
             type="search"
             className="w-64"
             value={text}
@@ -49,7 +53,7 @@ const People = ({ role }) => {
       {isPending && <ListSkeleton />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {data?.users.length === 0 && (
-        <EmptyState icon={Users} title={`No ${title.toLowerCase()} found`} />
+        <EmptyState icon={Users} title={isOwner ? t('No owners found') : t('No tenants found')} />
       )}
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {data?.users.map((person) => (
@@ -68,12 +72,12 @@ const People = ({ role }) => {
               <RatingLine
                 value={isOwner ? person.avgRatingOwner : person.avgRatingTenant}
                 count={isOwner ? person.ratingCountOwner : person.ratingCountTenant}
-                empty="No ratings yet"
+                empty={t('No ratings yet')}
               />
               <p className="text-sm text-ink-muted">
                 {isOwner
                   ? plural(person.listingCount, 'listing')
-                  : `Joined ${formatDate(person.createdAt)}`}
+                  : t('Joined {date}', { date: formatDate(person.createdAt) })}
               </p>
             </div>
             {isOwner && (

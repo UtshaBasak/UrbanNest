@@ -6,6 +6,7 @@ import { PasswordField } from '../../components/PasswordField';
 import { Alert } from '../../components/ui';
 import { Field } from '../../components/ui/Field';
 import { useAuth } from '../../context/AuthContext';
+import { rich, t } from '../../i18n';
 
 const Login = () => {
   const { user, login } = useAuth();
@@ -17,7 +18,10 @@ const Login = () => {
   // Also what happens after signing in: back to the page that asked for it
   if (user) return <Navigate to={state?.from || '/dashboard'} replace />;
   return (
-    <AuthLayout title="Welcome back" intro="Sign in to book, list and keep track of your stays.">
+    <AuthLayout
+      title={t('Welcome back')}
+      intro={t('Sign in to book, list and keep track of your stays.')}
+    >
       <form
         className="space-y-5"
         onSubmit={(event) => {
@@ -27,7 +31,7 @@ const Login = () => {
       >
         {signIn.error && <Alert>{signIn.error.message}</Alert>}
         <Field
-          label="Email"
+          label={t('Email')}
           type="email"
           autoComplete="email"
           required
@@ -35,21 +39,24 @@ const Login = () => {
           onChange={set('email')}
         />
         <PasswordField
-          label="Password"
+          label={t('Password')}
           autoComplete="current-password"
           required
           value={form.password}
           onChange={set('password')}
         />
         <button type="submit" className="btn btn-primary w-full" disabled={signIn.isPending}>
-          {signIn.isPending ? 'Signing in…' : 'Sign in'}
+          {signIn.isPending ? t('Signing in…') : t('Sign in')}
         </button>
       </form>
       <p className="mt-6 text-ink-muted">
-        New here?{' '}
-        <Link className="link" to="/register" state={state}>
-          Create an account
-        </Link>
+        {rich('New here? <a>Create an account</a>', {
+          a: (text) => (
+            <Link className="link" to="/register" state={state}>
+              {text}
+            </Link>
+          ),
+        })}
       </p>
     </AuthLayout>
   );

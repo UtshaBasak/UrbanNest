@@ -5,11 +5,12 @@ import { useProperties, useUsers } from '../api/queries';
 import { useDebounced } from '../hooks/useDebounced';
 import { formatTaka } from '../utils/format';
 import { Avatar, Photo } from './ui';
+import { t } from '../i18n';
 
 const MIN_LETTERS = 2;
 
 /** Search with suggestions: homes first, then people. Arrow keys, Enter and Escape work. */
-export const SearchBox = ({ placeholder = 'Search by area, title or ID' }) => {
+export const SearchBox = ({ placeholder = t('Search by area, title or ID') }) => {
   const navigate = useNavigate();
   const listId = useId();
   const [text, setText] = useState('');
@@ -26,14 +27,14 @@ export const SearchBox = ({ placeholder = 'Search by area, title or ID' }) => {
           id: home._id,
           to: `/properties/${home._id}`,
           title: home.title,
-          note: `${home.location} · ${formatTaka(home.price)} a month`,
+          note: `${home.location} · ${formatTaka(home.price)}${t('/month')}`,
           picture: <Photo src={home.images[0]} className="size-11 rounded-lg" />,
         })),
         ...(people?.users || []).map((person) => ({
           id: person._id,
           to: `/users/${person._id}`,
           title: person.name,
-          note: person.role === 'owner' ? 'Owner' : 'Tenant',
+          note: person.role === 'owner' ? t('Owner') : t('Tenant'),
           picture: <Avatar person={person} className="size-11 text-sm" />,
         })),
       ]
@@ -72,7 +73,7 @@ export const SearchBox = ({ placeholder = 'Search by area, title or ID' }) => {
       <input
         type="search"
         role="combobox"
-        aria-label="Search homes and people"
+        aria-label={t('Search homes and people')}
         aria-expanded={options.length > 0}
         aria-controls={listId}
         aria-autocomplete="list"
@@ -93,7 +94,7 @@ export const SearchBox = ({ placeholder = 'Search by area, title or ID' }) => {
         <ul
           id={listId}
           role="listbox"
-          aria-label="Suggestions"
+          aria-label={t('Suggestions')}
           className="card absolute inset-x-0 z-50 mt-2 max-h-96 overflow-y-auto p-2 shadow-lift"
         >
           {options.map((option, index) => (

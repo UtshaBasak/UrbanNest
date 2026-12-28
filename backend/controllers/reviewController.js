@@ -61,8 +61,8 @@ export const createReview = async (req, res) => {
   });
   await notify({
     user: property.owner,
-    title: 'New review',
-    message: `${req.user.name} gave ${property.title} ${rating} out of 5.`,
+    type: 'review_received',
+    params: { name: req.user.name, home: property.title, rating },
     link: `/properties/${propertyId}/reviews`,
     meta: { propertyId },
   });

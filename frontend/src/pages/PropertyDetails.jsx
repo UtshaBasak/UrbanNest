@@ -31,6 +31,7 @@ import { RatingLine } from '../components/ui/Stars';
 import { useAuth } from '../context/AuthContext';
 import { rememberViewed, useCompare } from '../hooks/useStoredIds';
 import { formatTaka } from '../utils/format';
+import { t } from '../i18n';
 
 const Actions = ({ property }) => {
   const { ids, add, remove } = useCompare();
@@ -40,10 +41,10 @@ const Actions = ({ property }) => {
     try {
       if (navigator.share) return await navigator.share(link);
       await navigator.clipboard.writeText(link.url);
-      return toast.success('Link copied');
+      return toast.success(t('Link copied'));
     } catch (error) {
       // Closing the share sheet is a choice, not a failure
-      return error.name === 'AbortError' ? null : toast.error('Could not share this page');
+      return error.name === 'AbortError' ? null : toast.error(t('Could not share this page'));
     }
   };
   return (
@@ -59,10 +60,10 @@ const Actions = ({ property }) => {
         ) : (
           <Scale className="size-4" aria-hidden="true" />
         )}
-        {compared ? 'Comparing' : 'Compare'}
+        {compared ? t('Comparing') : t('Compare')}
       </button>
       <button type="button" className="btn btn-outline btn-sm" onClick={share}>
-        <Share2 className="size-4" aria-hidden="true" /> Share
+        <Share2 className="size-4" aria-hidden="true" /> {t('Share')}
       </button>
       <FavouriteButton itemType="property" itemId={property._id} />
     </div>
@@ -75,25 +76,26 @@ const ManagePanel = ({ property }) => {
   const removeListing = useDeleteProperty();
   const onRemove = async () => {
     const agreed = await confirm({
-      title: 'Remove this listing?',
-      message:
-        'It disappears from the site, and requests still waiting are declined. Past stays keep their record.',
-      action: 'Remove listing',
+      title: t('Remove this listing?'),
+      message: t(
+        'It disappears from the site, and requests still waiting are declined. Past stays keep their record.'
+      ),
+      action: t('Remove listing'),
     });
     if (agreed) removeListing.mutate(property._id, { onSuccess: () => navigate('/dashboard') });
   };
   return (
-    <section className="card p-6" aria-label="Manage this listing">
+    <section className="card p-6" aria-label={t('Manage this listing')}>
       <h2 className="font-sans text-sm font-semibold tracking-normal text-ink-muted">
-        Manage this listing
+        {t('Manage this listing')}
       </h2>
       <p className="mt-1 font-display text-3xl font-bold">
         {formatTaka(property.price)}
-        <span className="font-sans text-base font-medium text-ink-muted"> /month</span>
+        <span className="font-sans text-base font-medium text-ink-muted"> {t('/month')}</span>
       </p>
       {property.currentTenant && (
         <p className="mt-2 text-ink-soft">
-          Booked by{' '}
+          {t('Booked by')}{' '}
           <Link className="link" to={`/users/${property.currentTenant.id}`}>
             {property.currentTenant.name}
           </Link>
@@ -101,7 +103,7 @@ const ManagePanel = ({ property }) => {
       )}
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Link to={`/properties/${property._id}/edit`} className="btn btn-primary">
-          <Pencil className="size-4" aria-hidden="true" /> Edit
+          <Pencil className="size-4" aria-hidden="true" /> {t('Edit')}
         </Link>
         <button
           type="button"
@@ -109,7 +111,7 @@ const ManagePanel = ({ property }) => {
           disabled={removeListing.isPending}
           onClick={onRemove}
         >
-          <Trash2 className="size-4" aria-hidden="true" /> Remove
+          <Trash2 className="size-4" aria-hidden="true" /> {t('Remove')}
         </button>
       </div>
     </section>
@@ -117,11 +119,11 @@ const ManagePanel = ({ property }) => {
 };
 
 const OwnerPanel = ({ owner }) => (
-  <section className="card p-6" aria-label="Owner">
+  <section className="card p-6" aria-label={t('Owner')}>
     <div className="flex items-center gap-4">
       <Avatar person={owner} className="size-14 text-lg" />
       <div className="min-w-0">
-        <p className="text-sm text-ink-muted">Owner</p>
+        <p className="text-sm text-ink-muted">{t('Owner')}</p>
         <Link
           to={`/users/${owner._id}`}
           className="font-display text-lg font-bold hover:text-brand"
@@ -157,7 +159,7 @@ const Reviews = ({ property }) => {
   return (
     <section className="mt-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl">Reviews</h2>
+        <h2 className="text-2xl">{t('Reviews')}</h2>
         <RatingLine value={data?.stats.averageRating} count={data?.stats.totalReviews} />
       </div>
       {reviews.length > 0 && (
@@ -170,12 +172,12 @@ const Reviews = ({ property }) => {
       <div className="mt-4 flex flex-wrap gap-3">
         {eligibility?.canReview && (
           <Link to={`/properties/${property._id}/reviews/new`} className="btn btn-primary btn-sm">
-            Write a review
+            {t('Write a review')}
           </Link>
         )}
         {data?.stats.totalReviews > 3 && (
           <Link to={`/properties/${property._id}/reviews`} className="btn btn-outline btn-sm">
-            Read all {data.stats.totalReviews} reviews
+            {t('Read all {total} reviews', { total: data.stats.totalReviews })}
           </Link>
         )}
       </div>
@@ -184,18 +186,18 @@ const Reviews = ({ property }) => {
 };
 
 const Related = ({ property }) => {
-  const { data } = useProperties({ type: property.type, limit: 5 });
+  const { data } = useProperties({ type: t(property.type || 'Home'), limit: 5 });
   const others = (data?.properties || []).filter(({ _id }) => _id !== property._id).slice(0, 4);
   if (!others.length) return null;
   return (
     <section className="mt-16">
       <div className="mb-6 flex items-end justify-between gap-3">
-        <h2 className="text-2xl">More like this</h2>
+        <h2 className="text-2xl">{t('More like this')}</h2>
         <Link
           to={`/properties?type=${encodeURIComponent(property.type)}`}
           className="link inline-flex items-center gap-1.5"
         >
-          See all <ArrowRight className="size-4" aria-hidden="true" />
+          {t('See all')} <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
       <PropertyGrid properties={others} />
@@ -212,11 +214,11 @@ const PropertyDetails = () => {
     if (found) rememberViewed(id);
   }, [found, id]);
 
-  if (isPending) return <Spinner label="Loading this home" />;
+  if (isPending) return <Spinner label={t('Loading this home')} />;
   if (error) {
     return (
       <div className="wrap py-16">
-        <Seo title="Home not found" noIndex />
+        <Seo title={t('Home not found')} noIndex />
         <ErrorState heading="h1" error={error} onRetry={refetch} />
       </div>
     );
@@ -229,7 +231,7 @@ const PropertyDetails = () => {
     <div className="wrap py-8">
       <Seo
         title={property.title}
-        description={`${formatTaka(property.price)} a month in ${property.location}. ${property.description}`.slice(
+        description={`${formatTaka(property.price)}${t('/month')}, ${property.location}. ${property.description}`.slice(
           0,
           160
         )}
@@ -239,7 +241,10 @@ const PropertyDetails = () => {
           <div className="mb-2 flex flex-wrap items-center gap-2.5">
             <StatusBadge status={property.availabilityStatus} />
             <span className="text-sm text-ink-muted">
-              {property.type} · ID {property.propertyId}
+              {t('{type} · ID {propertyId}', {
+                type: property.type,
+                propertyId: property.propertyId,
+              })}
             </span>
           </div>
           <h1 className="text-3xl sm:text-4xl">{property.title}</h1>
@@ -254,7 +259,7 @@ const PropertyDetails = () => {
                 rel="noreferrer"
                 href={`https://www.openstreetmap.org/?mlat=${property.latitude}&mlon=${property.longitude}#map=16/${property.latitude}/${property.longitude}`}
               >
-                See it on a map
+                {t('See it on a map')}
               </a>
             )}
           </p>
@@ -267,18 +272,18 @@ const PropertyDetails = () => {
         <div className="min-w-0">
           <PropertyFacts property={property} className="border-b pb-6 text-base" />
           <section className="mt-8">
-            <h2 className="text-2xl">About this place</h2>
+            <h2 className="text-2xl">{t('About this place')}</h2>
             <p className="mt-3 max-w-prose leading-relaxed break-words whitespace-pre-line text-ink-soft">
               {property.description}
             </p>
           </section>
           {property.amenities?.length > 0 && (
             <section className="mt-10">
-              <h2 className="text-2xl">What it offers</h2>
+              <h2 className="text-2xl">{t('What it offers')}</h2>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
                 {property.amenities.map((amenity) => (
                   <li key={amenity} className="flex items-center gap-2.5 text-ink-soft">
-                    <Check className="size-5 text-brand" aria-hidden="true" /> {amenity}
+                    <Check className="size-5 text-brand" aria-hidden="true" /> {t(amenity)}
                   </li>
                 ))}
               </ul>

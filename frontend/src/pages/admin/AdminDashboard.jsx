@@ -35,15 +35,16 @@ import { useConfirm } from '../../components/ui/ConfirmProvider';
 import { Field } from '../../components/ui/Field';
 import { RatingLine, Stars } from '../../components/ui/Stars';
 import { useDebounced } from '../../hooks/useDebounced';
-import { formatDate, formatTaka } from '../../utils/format';
+import { formatDate, formatNumber, formatTaka } from '../../utils/format';
 import { TrendChart } from './TrendChart';
+import { t } from '../../i18n';
 
 const TABS = [
-  { id: 'overview', name: 'Overview' },
-  { id: 'owners', name: 'Owners' },
-  { id: 'tenants', name: 'Tenants' },
-  { id: 'properties', name: 'Listings' },
-  { id: 'reviews', name: 'Reviews' },
+  { id: 'overview', name: t('Overview') },
+  { id: 'owners', name: t('Owners') },
+  { id: 'tenants', name: t('Tenants') },
+  { id: 'properties', name: t('Listings') },
+  { id: 'reviews', name: t('Reviews') },
 ];
 const STATUS_ORDER = ['pending', 'approved', 'completed', 'cancelled', 'rejected'];
 
@@ -57,30 +58,35 @@ const Overview = () => {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatTile
           icon={Users}
-          label="Members"
+          label={t('Members')}
           value={stats.totalUsers}
-          note={`${stats.totalOwners} owners, ${stats.totalTenants} tenants`}
+          note={t('{owners} owners, {tenants} tenants', {
+            owners: stats.totalOwners,
+            tenants: stats.totalTenants,
+          })}
         />
-        <StatTile icon={House} label="Live listings" value={stats.totalProperties} />
-        <StatTile icon={CalendarCheck2} label="Approved stays" value={stats.totalBookings} />
-        <StatTile icon={Hourglass} label="Requests waiting" value={stats.pendingBookings} />
+        <StatTile icon={House} label={t('Live listings')} value={stats.totalProperties} />
+        <StatTile icon={CalendarCheck2} label={t('Approved stays')} value={stats.totalBookings} />
+        <StatTile icon={Hourglass} label={t('Requests waiting')} value={stats.pendingBookings} />
         <StatTile
           icon={DoorOpen}
-          label="Leave requests waiting"
+          label={t('Leave requests waiting')}
           value={stats.pendingLeaveRequests}
         />
-        <StatTile icon={Star} label="Reviews and ratings" value={stats.totalReviews} />
+        <StatTile icon={Star} label={t('Reviews and ratings')} value={stats.totalReviews} />
       </div>
       <TrendChart trend={trend} />
       <section className="card p-6">
-        <h2 className="text-xl">Bookings by status</h2>
+        <h2 className="text-xl">{t('Bookings by status')}</h2>
         <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-5">
           {STATUS_ORDER.map((status) => (
             <div key={status}>
               <dt>
                 <StatusBadge status={status} />
               </dt>
-              <dd className="mt-1.5 font-display text-2xl font-bold">{bookingsByStatus[status]}</dd>
+              <dd className="mt-1.5 font-display text-2xl font-bold">
+                {formatNumber(bookingsByStatus[status])}
+              </dd>
             </div>
           ))}
         </dl>
@@ -117,7 +123,7 @@ const AdminList = ({ name, placeholder, children }) => {
   return (
     <>
       <Field
-        label="Search"
+        label={t('Search')}
         type="search"
         className="mb-5 max-w-md"
         placeholder={placeholder}
@@ -129,7 +135,7 @@ const AdminList = ({ name, placeholder, children }) => {
       />
       {isPending && <ListSkeleton />}
       {error && <ErrorState error={error} onRetry={refetch} />}
-      {data && !rows.length && <EmptyState icon={SearchX} title="Nothing found" />}
+      {data && !rows.length && <EmptyState icon={SearchX} title={t('Nothing found')} />}
       {rows.length > 0 && children(rows)}
       <Pager pagination={data?.pagination} onChange={setPage} />
     </>
@@ -140,7 +146,7 @@ const useDeleteWithConfirm = () => {
   const confirm = useConfirm();
   const remove = useAdminDelete();
   return async (path, title, message) => {
-    if (await confirm({ title, message, action: 'Delete' })) remove.mutate(path);
+    if (await confirm({ title, message, action: t('Delete') })) remove.mutate(path);
   };
 };
 
@@ -160,18 +166,18 @@ const Accounts = ({ role }) => {
   const setStatus = useSetAccountStatus();
   const isOwner = role === 'owner';
   const columns = [
-    'Name',
-    'Contact',
-    ...(isOwner ? ['Listings'] : []),
-    'Rating',
-    'Joined',
-    'Account',
-    'Actions',
+    t('Name'),
+    t('Contact'),
+    ...(isOwner ? [t('Listings')] : []),
+    t('Rating'),
+    t('Joined'),
+    t('Account'),
+    t('Actions'),
   ];
   return (
-    <AdminList name={`${role}s`} placeholder="Name, email or phone">
+    <AdminList name={`${role}s`} placeholder={t('Name, email or phone')}>
       {(accounts) => (
-        <Table caption={`${role}s`} columns={columns}>
+        <Table caption={isOwner ? t('Owners') : t('Tenants')} columns={columns}>
           {accounts.map((account) => (
             <tr key={account._id}>
               <td className="px-4 py-3">
@@ -187,14 +193,20 @@ const Accounts = ({ role }) => {
                 <br />
                 <span className="text-ink-muted">{account.phone}</span>
               </td>
-              {isOwner && <td className="px-4 py-3 tabular-nums">{account.propertyCount}</td>}
+              {isOwner && (
+                <td className="px-4 py-3 tabular-nums">{formatNumber(account.propertyCount)}</td>
+              )}
               <td className="px-4 py-3">
-                <RatingLine value={account.avgRating} count={account.ratingCount} empty="None" />
+                <RatingLine
+                  value={account.avgRating}
+                  count={account.ratingCount}
+                  empty={t('None')}
+                />
               </td>
               <td className="px-4 py-3 whitespace-nowrap">{formatDate(account.createdAt)}</td>
               <td className="px-4 py-3">
                 <Badge tone={account.isActive ? 'good' : 'bad'}>
-                  {account.isActive ? 'Active' : 'Off'}
+                  {account.isActive ? t('Active') : t('Off')}
                 </Badge>
               </td>
               <td className="px-4 py-3">
@@ -209,21 +221,25 @@ const Accounts = ({ role }) => {
                         {
                           onSuccess: () =>
                             toast.success(
-                              `${account.name} can ${account.isActive ? 'no longer' : 'now'} sign in`
+                              account.isActive
+                                ? t('{name} can no longer sign in', { name: account.name })
+                                : t('{name} can now sign in', { name: account.name })
                             ),
                         }
                       )
                     }
                   >
-                    {account.isActive ? 'Turn off' : 'Turn on'}
+                    {account.isActive ? t('Turn off') : t('Turn on')}
                   </button>
                   <DeleteButton
-                    label={`Delete ${account.name}`}
+                    label={t('Delete {name}', { name: account.name })}
                     onClick={() =>
                       remove(
                         `users/${account._id}`,
-                        `Delete ${account.name}?`,
-                        'Everything attached to this account goes too: listings, bookings, reviews and ratings. This cannot be undone.'
+                        t('Delete {name}?', { name: account.name }),
+                        t(
+                          'Everything attached to this account goes too: listings, bookings, reviews and ratings. This cannot be undone.'
+                        )
                       )
                     }
                   />
@@ -240,11 +256,11 @@ const Accounts = ({ role }) => {
 const Listings = () => {
   const remove = useDeleteWithConfirm();
   return (
-    <AdminList name="properties" placeholder="Title, location, type, status or ID">
+    <AdminList name="properties" placeholder={t('Title, location, type, status or ID')}>
       {(properties) => (
         <Table
-          caption="Listings"
-          columns={['Listing', 'Owner', 'Type', 'Rent', 'Status', 'Actions']}
+          caption={t('Listings')}
+          columns={[t('Listing'), t('Owner'), t('Type'), t('Rent'), t('Status'), t('Actions')]}
         >
           {properties.map((property) => (
             <tr key={property._id}>
@@ -263,19 +279,19 @@ const Listings = () => {
                 </Link>
               </td>
               <td className="px-4 py-3">{property.owner?.name || '–'}</td>
-              <td className="px-4 py-3">{property.type}</td>
+              <td className="px-4 py-3">{t(property.type)}</td>
               <td className="px-4 py-3 tabular-nums">{formatTaka(property.price)}</td>
               <td className="px-4 py-3">
                 <StatusBadge status={property.availabilityStatus} />
               </td>
               <td className="px-4 py-3">
                 <DeleteButton
-                  label={`Delete ${property.title}`}
+                  label={t('Delete {title}', { title: property.title })}
                   onClick={() =>
                     remove(
                       `properties/${property._id}`,
-                      `Delete “${property.title}”?`,
-                      'Its bookings and reviews go too. This cannot be undone.'
+                      t('Delete “{title}”?', { title: property.title }),
+                      t('Its bookings and reviews go too. This cannot be undone.')
                     )
                   }
                 />
@@ -291,21 +307,21 @@ const Listings = () => {
 const Reviews = () => {
   const remove = useDeleteWithConfirm();
   return (
-    <AdminList name="reviews" placeholder="Name, email, listing or words">
+    <AdminList name="reviews" placeholder={t('Name, email, listing or words')}>
       {(reviews) => (
         <Table
-          caption="Reviews and ratings"
-          columns={['About', 'By', 'Stars', 'Comment', 'Date', 'Actions']}
+          caption={t('Reviews and ratings')}
+          columns={[t('About'), t('By'), t('Stars'), t('Comment'), t('Date'), t('Actions')]}
         >
           {reviews.map((review) => (
             <tr key={review._id}>
               <td className="px-4 py-3">
                 <span className="font-semibold">
-                  {review.target?.title || review.target?.name || 'Deleted'}
+                  {review.target?.title || review.target?.name || t('Deleted')}
                 </span>
-                <span className="block text-ink-muted">{review.targetType}</span>
+                <span className="block text-ink-muted">{t(review.targetType)}</span>
               </td>
-              <td className="px-4 py-3">{review.reviewer?.name || 'Former member'}</td>
+              <td className="px-4 py-3">{review.reviewer?.name || t('Former member')}</td>
               <td className="px-4 py-3">
                 <Stars value={review.rating} />
               </td>
@@ -315,12 +331,12 @@ const Reviews = () => {
               <td className="px-4 py-3 whitespace-nowrap">{formatDate(review.createdAt)}</td>
               <td className="px-4 py-3">
                 <DeleteButton
-                  label="Delete this review"
+                  label={t('Delete this review')}
                   onClick={() =>
                     remove(
                       `reviews/${review._id}?type=${review.type}`,
-                      'Delete this review?',
-                      'This cannot be undone.'
+                      t('Delete this review?'),
+                      t('This cannot be undone.')
                     )
                   }
                 />
@@ -338,10 +354,10 @@ const AdminDashboard = () => {
   const tab = TABS.some(({ id }) => id === params.get('tab')) ? params.get('tab') : 'overview';
   return (
     <div className="wrap py-10">
-      <Seo title="Administration" noIndex />
-      <PageHeader title="Administration" />
+      <Seo title={t('Administration')} noIndex />
+      <PageHeader title={t('Administration')} />
       <Tabs
-        label="Administration sections"
+        label={t('Administration sections')}
         tabs={TABS}
         active={tab}
         onChange={(id) => setParams({ tab: id })}

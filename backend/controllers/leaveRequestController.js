@@ -1,7 +1,6 @@
 import Booking from '../models/Booking.js';
 import LeaveRequest from '../models/LeaveRequest.js';
 import { updatePropertyAvailability } from '../utils/bookingLifecycle.js';
-import { formatDate } from '../utils/dates.js';
 import { badRequest, conflict, forbidden, notFound } from '../utils/httpError.js';
 import { notify } from '../utils/notify.js';
 import { pickFilter, requireId } from '../utils/request.js';
@@ -45,8 +44,8 @@ export const createLeaveRequest = async (req, res) => {
   });
   await notify({
     user: booking.property.owner,
-    title: 'New leave request',
-    message: `${req.user.name} asked to leave ${booking.property.title} early.`,
+    type: 'leave_requested',
+    params: { name: req.user.name, home: booking.property.title },
     link: LINK,
     meta: { bookingId: booking._id, leaveRequestId: leaveRequest._id },
   });
@@ -88,8 +87,8 @@ export const decideLeaveRequest = async (req, res) => {
     await leaveRequest.save();
     await notify({
       user: leaveRequest.tenant,
-      title: 'Leave request declined',
-      message: `Your leave request was declined.${note ? ` Note: ${note}` : ''}`,
+      type: note ? 'leave_declined_note' : 'leave_declined',
+      params: { note },
       link: LINK,
       meta,
     });
@@ -99,7 +98,7 @@ export const decideLeaveRequest = async (req, res) => {
   const booking = await Booking.findById(leaveRequest.booking);
   if (!booking) throw conflict('The booking for this request no longer exists');
   if (booking.status !== 'approved') {
-    throw conflict(`This booking is ${booking.status}, so there is nothing left to end`);
+    throw conflict('This booking is not under way any more, so there is nothing left to end');
   }
 
   // Change the booking first: if that fails, the request must not read as approved
@@ -118,8 +117,8 @@ export const decideLeaveRequest = async (req, res) => {
   await leaveRequest.save();
   await notify({
     user: leaveRequest.tenant,
-    title: 'Leave request approved',
-    message: `Your leave was approved. Your stay ends on ${formatDate(effectiveEndDate)}.`,
+    type: 'leave_approved',
+    params: { end: effectiveEndDate },
     link: LINK,
     meta,
   });

@@ -14,20 +14,15 @@ const router = express.Router();
 registerObjectIdParams(router, ['id']);
 router.use(authenticateToken);
 
-const optionalText = (field, label) =>
+const optionalText = (field) =>
   body(field)
     .optional()
     .isString()
     .trim()
     .isLength({ max: 1000 })
-    .withMessage(`${label} can be up to 1000 characters`);
+    .withMessage('Text can be up to 1000 characters');
 
-router.post(
-  '/',
-  authorize('tenant'),
-  validate([optionalText('message', 'Message')]),
-  createLeaveRequest
-);
+router.post('/', authorize('tenant'), validate([optionalText('message')]), createLeaveRequest);
 router.get('/my', listMyLeaveRequests);
 router.put(
   '/:id/decision',
@@ -35,7 +30,7 @@ router.put(
   validate([
     body('decision').isIn(['approve', 'reject']).withMessage('Approve or decline the request'),
     body('condition').optional().isIn(CONDITIONS).withMessage('Choose when the stay should end'),
-    optionalText('note', 'Note'),
+    optionalText('note'),
   ]),
   decideLeaveRequest
 );

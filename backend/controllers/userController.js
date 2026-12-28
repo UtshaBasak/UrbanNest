@@ -3,6 +3,7 @@ import Property from '../models/Property.js';
 import Review from '../models/Review.js';
 import User from '../models/User.js';
 import { storeImages } from '../config/cloudinary.js';
+import { LANGUAGES } from '../i18n/index.js';
 import { deletePerson } from '../utils/cascadeDelete.js';
 import { removeUnusedImages } from '../utils/photoStorage.js';
 import { conflict, forbidden, notFound, badRequest } from '../utils/httpError.js';
@@ -51,6 +52,8 @@ const saveProfile = async (target, body) => {
   for (const field of ['name', 'phone', 'profileImage']) {
     if (typeof body[field] === 'string') updates[field] = body[field];
   }
+  const language = pickAllowed(body.language, LANGUAGES);
+  if (language) updates.language = language;
   const role = pickAllowed(body.role, DIRECTORY_ROLES);
   if (role && role !== target.role) {
     // Administrators are managed with `npm run create-admin` only

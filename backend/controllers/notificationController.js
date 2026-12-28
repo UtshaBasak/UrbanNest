@@ -1,5 +1,6 @@
 import Notification from '../models/Notification.js';
 import { notFound } from '../utils/httpError.js';
+import { writeNotice } from '../utils/notices.js';
 import { buildPagination, parsePagination } from '../utils/request.js';
 
 // GET /api/notifications/my
@@ -13,7 +14,11 @@ export const getMyNotifications = async (req, res) => {
     Notification.countDocuments({ ...mine, read: false }),
   ]);
   res.json({
-    data: { notifications, unread, pagination: buildPagination(total, page, limit) },
+    data: {
+      notifications: notifications.map((item) => ({ ...item, ...writeNotice(item, req.language) })),
+      unread,
+      pagination: buildPagination(total, page, limit),
+    },
   });
 };
 

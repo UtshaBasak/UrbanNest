@@ -6,21 +6,22 @@ import { Seo } from '../components/Seo';
 import { EmptyState, PageHeader, Photo, Spinner, StatusBadge } from '../components/ui';
 import { RatingLine } from '../components/ui/Stars';
 import { useCompare } from '../hooks/useStoredIds';
-import { formatNumber, formatTaka } from '../utils/format';
+import { formatNumber, formatRating, formatTaka } from '../utils/format';
+import { t } from '../i18n';
 
-const perSquareFoot = ({ price, size }) => (size ? `৳${(price / size).toFixed(1)}` : '–');
+const perSquareFoot = ({ price, size }) => (size ? `৳${formatRating(price / size)}` : '–');
 const ROWS = [
-  ['Rent a month', ({ price }) => <strong>{formatTaka(price)}</strong>],
-  ['Rent per sq ft', perSquareFoot],
-  ['Status', ({ availabilityStatus }) => <StatusBadge status={availabilityStatus} />],
-  ['Location', ({ location }) => location],
-  ['Type', ({ type }) => type],
-  ['Size', ({ size }) => (size ? `${formatNumber(size)} sq ft` : '–')],
-  ['Bedrooms', ({ bedrooms }) => bedrooms || '–'],
-  ['Bathrooms', ({ bathrooms }) => bathrooms || '–'],
-  ['Reviews', (home) => <RatingLine value={home.averageRating} count={home.totalReviews} />],
+  [t('Rent a month'), ({ price }) => <strong>{formatTaka(price)}</strong>],
+  [t('Rent per sq ft'), perSquareFoot],
+  [t('Status'), ({ availabilityStatus }) => <StatusBadge status={availabilityStatus} />],
+  [t('Location'), ({ location }) => location],
+  [t('Type'), ({ type }) => t(type)],
+  [t('Size'), ({ size }) => (size ? t('{size} sq ft', { size: formatNumber(size) }) : '–')],
+  [t('Bedrooms'), ({ bedrooms }) => (bedrooms ? formatNumber(bedrooms) : '–')],
+  [t('Bathrooms'), ({ bathrooms }) => (bathrooms ? formatNumber(bathrooms) : '–')],
+  [t('Reviews'), (home) => <RatingLine value={home.averageRating} count={home.totalReviews} />],
   [
-    'Owner',
+    t('Owner'),
     ({ owner }) =>
       owner ? (
         <Link className="link" to={`/users/${owner._id}`}>
@@ -30,7 +31,7 @@ const ROWS = [
         '–'
       ),
   ],
-  ['Offers', ({ amenities }) => amenities?.join(', ') || '–'],
+  [t('Offers'), ({ amenities }) => amenities?.map((name) => t(name)).join(', ') || '–'],
 ];
 
 const Compare = () => {
@@ -47,13 +48,15 @@ const Compare = () => {
 
   return (
     <div className="wrap max-w-5xl py-10">
-      <Seo title="Compare homes" />
-      <PageHeader title="Compare homes">Put two places side by side before you decide.</PageHeader>
+      <Seo title={t('Compare homes')} />
+      <PageHeader title={t('Compare homes')}>
+        {t('Put two places side by side before you decide.')}
+      </PageHeader>
       {missing.length > 0 && (
         <p className="mb-6 text-ink-muted">
-          A home you chose is no longer listed.{' '}
+          {t('A home you chose is no longer listed.')}{' '}
           <button type="button" className="link" onClick={() => missing.forEach(remove)}>
-            Clear it
+            {t('Clear it')}
           </button>
         </p>
       )}
@@ -61,24 +64,24 @@ const Compare = () => {
       {!homes.length && !results.some((result) => result.isPending) && (
         <EmptyState
           icon={Scale}
-          title="Nothing to compare yet"
+          title={t('Nothing to compare yet')}
           action={
             <Link to="/properties" className="btn btn-primary">
-              Find homes
+              {t('Find homes')}
             </Link>
           }
         >
-          Open a home and choose Compare. It waits here while you look for a second one.
+          {t('Open a home and choose Compare. It waits here while you look for a second one.')}
         </EmptyState>
       )}
       {homes.length > 0 && (
         <div className="card overflow-x-auto">
           <table className="w-full min-w-xl table-fixed text-left">
-            <caption className="sr-only">The homes you chose, side by side</caption>
+            <caption className="sr-only">{t('The homes you chose, side by side')}</caption>
             <thead>
               <tr className="align-top">
                 <th scope="col" className="w-32 p-4 sm:w-40">
-                  <span className="sr-only">Detail</span>
+                  <span className="sr-only">{t('Detail')}</span>
                 </th>
                 {homes.map((home) => (
                   <th key={home._id} scope="col" className="p-4">
@@ -93,7 +96,7 @@ const Compare = () => {
                       <button
                         type="button"
                         className="icon-btn -mt-2 -mr-2"
-                        aria-label={`Remove ${home.title}`}
+                        aria-label={t('Remove {title}', { title: home.title })}
                         onClick={() => remove(home._id)}
                       >
                         <X className="size-4" />
@@ -107,7 +110,7 @@ const Compare = () => {
                       to="/properties"
                       className="flex aspect-[4/3] items-center justify-center rounded-xl border-2 border-dashed border-line-strong/60 p-4 text-center font-semibold text-ink-muted hover:border-brand hover:text-brand"
                     >
-                      Add a second home
+                      {t('Add a second home')}
                     </Link>
                   </th>
                 )}

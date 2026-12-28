@@ -2,6 +2,7 @@ import { Lock } from 'lucide-react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { EmptyState, Spinner } from './ui';
+import { t } from '../i18n';
 
 /** Shows a page to the right people. The API checks every request again; this is for guidance. */
 export const RequireRole = ({ roles, children }) => {
@@ -17,15 +18,18 @@ export const RequireRole = ({ roles, children }) => {
         <EmptyState
           heading="h1"
           icon={Lock}
-          title={`This page is for ${roles[0]}s`}
+          title={
+            roles[0] === 'tenant' ? t('This page is for tenants') : t('This page is for owners')
+          }
           action={
             <Link className="btn btn-primary" to="/dashboard">
-              Go to your dashboard
+              {t('Go to your dashboard')}
             </Link>
           }
         >
-          You are signed in as {user.role === 'tenant' ? 'a tenant' : `an ${user.role}`}. You can
-          switch between tenant and owner in Settings.
+          {t(
+            'You are signed in with another kind of account. You can switch between tenant and owner in Settings.'
+          )}
         </EmptyState>
       </div>
     );

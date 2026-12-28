@@ -7,6 +7,7 @@ import Review from '../models/Review.js';
 import User from '../models/User.js';
 import UserRating from '../models/UserRating.js';
 import { settleBookings } from '../utils/bookingLifecycle.js';
+import { writeNotice } from '../utils/notices.js';
 
 // Made-up people and homes, for trying the site out. No real person or address is used, and the
 // pictures are illustrations from frontend/public/demo.
@@ -25,6 +26,12 @@ const PEOPLE = {
 };
 // The three accounts to sign in with
 const LOGINS = { admin: 'admin', farhana: 'owner', tanvir: 'tenant' };
+
+const notice = (type, params) => ({
+  type,
+  params,
+  ...writeNotice({ type, params }, 'en'),
+});
 
 const SHARED = ['Lift', 'Generator', 'Security guard', 'CCTV'];
 
@@ -428,14 +435,21 @@ export const seedDatabase = async ({ passphrase, now = new Date() }) => {
   await Notification.insertMany([
     {
       user: people.tanvir._id,
-      title: 'Booking approved',
-      message: `Your booking for ${homes[0].title} was approved.`,
+      ...notice('booking_approved', {
+        home: homes[0].title,
+        start: day(-45),
+        end: day(200),
+      }),
       link: '/dashboard?tab=bookings',
     },
     {
       user: people.farhana._id,
-      title: 'New booking request',
-      message: `Rafiq Islam asked to book ${homes[12].title}.`,
+      ...notice('booking_requested', {
+        name: 'Rafiq Islam',
+        home: homes[12].title,
+        start: day(10),
+        end: day(190),
+      }),
       link: '/dashboard?tab=bookings',
     },
   ]);

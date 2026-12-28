@@ -6,6 +6,7 @@ import { Seo } from '../components/Seo';
 import { Alert, EmptyState, ErrorState, PageHeader, Spinner } from '../components/ui';
 import { Field } from '../components/ui/Field';
 import { StarInput } from '../components/ui/Stars';
+import { t } from '../i18n';
 
 const MIN = 10;
 const MAX = 500;
@@ -29,22 +30,24 @@ const PropertyReviewNew = () => {
   if (isPending || !property) return <Spinner />;
   const back = (
     <Link to={`/properties/${id}`} className="btn btn-outline">
-      Back to the listing
+      {t('Back to the listing')}
     </Link>
   );
   return (
     <div className="wrap max-w-2xl py-10">
-      <Seo title="Write a review" noIndex />
-      <PageHeader title="Write a review">{property.title}</PageHeader>
+      <Seo title={t('Write a review')} noIndex />
+      <PageHeader title={t('Write a review')}>{property.title}</PageHeader>
       {!eligibility?.canReview && !review.isSuccess ? (
         <EmptyState
           icon={MessageSquareOff}
-          title={eligibility?.alreadyReviewed ? 'You have reviewed this home' : 'Not just yet'}
+          title={
+            eligibility?.alreadyReviewed ? t('You have reviewed this home') : t('Not just yet')
+          }
           action={back}
         >
           {eligibility?.alreadyReviewed
-            ? 'Each stay gets one review. You can remove yours from your dashboard.'
-            : 'You can review a home once your approved stay there has started.'}
+            ? t('Each stay gets one review. You can remove yours from your dashboard.')
+            : t('You can review a home once your approved stay there has started.')}
         </EmptyState>
       ) : (
         <form
@@ -61,14 +64,14 @@ const PropertyReviewNew = () => {
           <Field
             as="textarea"
             rows={6}
-            label="Your review"
+            label={t('Your review')}
             required
             minLength={MIN}
             maxLength={MAX}
             value={comment}
             onChange={(event) => setComment(event.target.value)}
-            placeholder="What was it like to live there? What should the next tenant know?"
-            hint={`${comment.length} of ${MAX} characters`}
+            placeholder={t('What was it like to live there? What should the next tenant know?')}
+            hint={t('{n} of {MAX} characters', { n: comment.length, MAX })}
           />
           {review.error && <Alert>{review.error.message}</Alert>}
           <div className="flex flex-wrap justify-end gap-3">
@@ -78,7 +81,7 @@ const PropertyReviewNew = () => {
               className="btn btn-primary"
               disabled={review.isPending || comment.trim().length < MIN}
             >
-              {review.isPending ? 'Sending…' : 'Post review'}
+              {review.isPending ? t('Sending…') : t('Post review')}
             </button>
           </div>
         </form>
