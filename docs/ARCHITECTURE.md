@@ -100,6 +100,20 @@ runs on the site. A signed cookie of ten minutes ties the trip to one browser.
 - An account that belongs to another Google number is refused, because an address can pass to another
   person.
 
+## Bot check
+
+With both Turnstile keys set, the forms to sign in, join and ask for a new password carry a token from
+Cloudflare's widget ([`useBotCheck.jsx`](../frontend/src/hooks/useBotCheck.jsx)), which the server has
+Cloudflare confirm ([`turnstile.js`](../backend/config/turnstile.js)). Only then does the content
+policy allow Cloudflare's script and frame.
+
+- The check comes after the form's own, because a token works once.
+- When Cloudflare cannot be reached or refuses the secret key, people are let through and the log says
+  so. The rate limits still apply. The other way round, a typing error in a setting would lock everyone
+  out, the administrator too.
+- Coming back from Google, replacing a password and confirming an address need no check: each already
+  needs something only the right person has.
+
 ## The site
 
 - [`src/api/client.js`](../frontend/src/api/client.js) makes the requests and
