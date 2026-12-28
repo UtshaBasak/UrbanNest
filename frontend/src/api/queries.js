@@ -205,6 +205,34 @@ export const useMarkNotification = () =>
 export const useDeleteNotification = () =>
   useChange((id) => http.delete(`/notifications/${id}`), { refresh: ['notifications'] });
 
+// --- Viewings ---
+export const usePropertyViewings = (id) =>
+  useQuery({
+    queryKey: ['viewings', 'property', id],
+    queryFn: () => http.get(`/viewings/property/${id}`),
+  });
+export const useMyViewings = () =>
+  useQuery({ queryKey: ['viewings', 'my'], queryFn: () => http.get('/viewings/my') });
+const viewingChange = { refresh: ['viewings'] };
+export const useOfferViewings = () =>
+  useChange((data) => http.post('/viewings', data), {
+    ...viewingChange,
+    success: t('Times added'),
+    ...quiet,
+  });
+export const useBookViewing = () =>
+  useChange(({ id, note }) => http.put(`/viewings/${id}/book`, { note }), {
+    ...viewingChange,
+    success: t('Done. The owner has been told.'),
+    // Someone else may have been faster: show what is left
+    onError: undefined,
+  });
+export const useCancelViewing = () =>
+  useChange((id) => http.put(`/viewings/${id}/cancel`), {
+    ...viewingChange,
+    success: t('Cancelled'),
+  });
+
 // --- Saved searches (tenants) ---
 export const useSavedSearches = () => {
   const { user } = useAuth();
