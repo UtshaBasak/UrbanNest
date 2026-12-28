@@ -33,6 +33,7 @@ const Favourites = lazy(() => import('./pages/account/Favourites'));
 const SavedSearches = lazy(() => import('./pages/account/SavedSearches'));
 const Messages = lazy(() => import('./pages/account/Messages'));
 const Conversation = lazy(() => import('./pages/account/Conversation'));
+const Rent = lazy(() => import('./pages/account/Rent'));
 const Viewings = lazy(() => import('./pages/account/Viewings'));
 const Notifications = lazy(() => import('./pages/account/Notifications'));
 const LeaveRequests = lazy(() => import('./pages/account/LeaveRequests'));
@@ -115,6 +116,10 @@ const App = () => {
               <Route
                 path="/messages/:bookingId"
                 element={only(<Conversation key={pathname} />, 'tenant', 'owner')}
+              />
+              <Route
+                path="/bookings/:bookingId/rent"
+                element={only(<Rent key={pathname} />, 'tenant', 'owner')}
               />
               <Route path="/viewings" element={only(<Viewings />, 'tenant', 'owner')} />
               <Route path="/notifications" element={only(<Notifications />)} />

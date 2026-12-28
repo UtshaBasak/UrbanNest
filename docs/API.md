@@ -22,7 +22,7 @@ and "its author" include administrators unless noted.
 | `POST /auth/logout` | everyone | Signs out |
 | `GET /auth/session` | everyone | The signed-in account, or `null` |
 | `GET /auth/me` | member | The signed-in account |
-| `PUT /auth/me` | member | Changes `name`, `phone`, `profileImage`, `language` (`en`, `bn`) or `mutedEmails` (`bookings`, `messages`, `reviews`, `searches`, `viewings`) |
+| `PUT /auth/me` | member | Changes `name`, `phone`, `profileImage`, `language` (`en`, `bn`) or `mutedEmails` (`bookings`, `messages`, `rent`, `reviews`, `searches`, `viewings`) |
 | `PUT /auth/password` | member | `currentPassword`, `newPassword`; signs out other devices |
 | `POST /auth/confirmation` | member | Sends the link that confirms the address again |
 | `POST /auth/confirm-email` | everyone | `token` from that link |
@@ -109,6 +109,18 @@ Each booking has one conversation, open to its tenant and the owner of the home 
 | `POST /messages/:bookingId` | its two people | `text` |
 | `PUT`, `DELETE /messages/:bookingId/block` | its two people | Blocks or unblocks the other person |
 | `POST /messages/:bookingId/report` | its two people | `reason`; asks an administrator to look |
+
+## Rent
+
+A stay is divided into periods of thirty days, numbered from 0. Open to the two people of the booking.
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /rent/:bookingId` | both | The rent, the sums, and every period with its status |
+| `PUT /rent/:bookingId/:index/paid` | owner | `method`, `amount`, `paidOn`, `note` |
+| `DELETE /rent/:bookingId/:index/paid` | owner | Undoes it, until the tenant has confirmed |
+| `PUT /rent/:bookingId/:index/confirm` | tenant | Confirms it |
+| `GET /rent/:bookingId/:index/receipt` | both | The receipt as a PDF, once confirmed; `language` |
 
 ## Viewings
 

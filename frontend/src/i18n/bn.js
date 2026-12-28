@@ -377,6 +377,39 @@ export default {
   'Remove the pin': 'পিন সরান',
   'Where it is': 'কোথায়',
 
+  // Rent
+  'Rent that is due, paid or confirmed': 'ভাড়ার সময়, দেওয়া ও নিশ্চিত হওয়ার খবর',
+  'Marked as paid. The tenant is asked to confirm.':
+    'পাওয়া হয়েছে বলে রাখা হলো। ভাড়াটিয়াকে নিশ্চিত করতে বলা হয়েছে।',
+  'Confirmed. The receipt is ready.': 'নিশ্চিত হয়েছে। রসিদ তৈরি।',
+  Cash: 'নগদ টাকা',
+  bKash: 'বিকাশ',
+  Nagad: 'নগদ (মোবাইল)',
+  Rocket: 'রকেট',
+  'Bank transfer': 'ব্যাংক',
+  Other: 'অন্যান্য',
+  'Confirmed by both': 'দুই পক্ষ নিশ্চিত করেছেন',
+  'Paid, not confirmed yet': 'দেওয়া হয়েছে, এখনো নিশ্চিত নয়',
+  Due: 'দেওয়ার সময় হয়েছে',
+  Later: 'পরে',
+  'Mark rent as paid': 'ভাড়া পেয়েছেন বলে রাখুন',
+  'Mark as paid': 'ভাড়া পেয়েছি',
+  'Amount (৳)': 'পরিমাণ (৳)',
+  'Paid on': 'দেওয়ার তারিখ',
+  'Paid by': 'যেভাবে দেওয়া',
+  'The tenant sees this, and it is on the receipt.': 'ভাড়াটিয়া এটি দেখতে পাবেন, রসিদেও থাকবে।',
+  Undo: 'ফিরিয়ে নিন',
+  'Yes, I paid this': 'হ্যাঁ, আমি দিয়েছি',
+  Receipt: 'রসিদ',
+  'Rent for thirty days': 'ত্রিশ দিনের ভাড়া',
+  'Paid so far': 'এ পর্যন্ত দেওয়া',
+  'Still to pay': 'বাকি',
+  'The owner marks rent as paid, and you confirm it. Then both of you can download a receipt.':
+    'মালিক ভাড়া পেয়েছেন বলে জানান, আপনি তা নিশ্চিত করেন। তারপর দুজনেই রসিদ নামাতে পারবেন।',
+  'Mark rent as paid when you have it. The tenant confirms, and then both of you can download a receipt.':
+    'ভাড়া পেলে এখানে জানান। ভাড়াটিয়া নিশ্চিত করলে দুজনেই রসিদ নামাতে পারবেন।',
+  'The money itself never goes through UrbanNest.': 'টাকা কখনো UrbanNest-এর মাধ্যমে যায় না।',
+
   // Messages
   'Report sent. Thank you for telling us.': 'অভিযোগ পাঠানো হয়েছে। জানানোর জন্য ধন্যবাদ।',
   'Report closed': 'অভিযোগ বন্ধ করা হয়েছে',
@@ -836,8 +869,8 @@ export default {
     'আপনার নাম, ইমেইল, ফোন নম্বর, ভূমিকা, আর দিলে একটি ছবি।',
   'Your password, only as a one-way bcrypt hash that cannot be turned back into it.':
     'আপনার পাসওয়ার্ড, শুধু একমুখী bcrypt হ্যাশ হিসেবে, যা থেকে আসল পাসওয়ার্ড ফেরত পাওয়া যায় না।',
-  'What you do here: listings, bookings, viewings, messages, reviews, ratings, favourites and saved searches.':
-    'আপনি এখানে যা করেন: বিজ্ঞাপন, বুকিং, বাসা দেখা, বার্তা, রিভিউ, রেটিং, পছন্দের তালিকা ও রাখা খোঁজ।',
+  'What you do here: listings, bookings, viewings, messages, rent records, reviews, ratings, favourites and saved searches.':
+    'আপনি এখানে যা করেন: বিজ্ঞাপন, বুকিং, বাসা দেখা, বার্তা, ভাড়ার হিসাব, রিভিউ, রেটিং, পছন্দের তালিকা ও রাখা খোঁজ।',
   'Short-lived technical logs of requests, including the network address, to keep the site safe.':
     'সাইট নিরাপদ রাখতে অল্প সময়ের কারিগরি লগ, যাতে নেটওয়ার্ক ঠিকানাও থাকে।',
   'Who can see it': 'কে দেখতে পায়',
