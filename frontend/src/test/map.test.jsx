@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openApp, owner, property } from './render';
@@ -48,8 +48,8 @@ describe('the map', () => {
     openApp('/properties/new', { user: owner });
     const map = await screen.findByRole('region', { name: 'Map to choose the place' });
     expect(screen.getByLabelText('Latitude')).toHaveValue(null);
-    // The buttons are there once the map is ready to be used
-    await screen.findByRole('button', { name: 'Zoom in' });
+    await waitFor(() => expect(map).toHaveAttribute('aria-busy', 'false'));
+    await act(async () => {}); // lets the map start listening
     fireEvent.click(map, { clientX: 300, clientY: 300 });
     await waitFor(() => expect(screen.getByLabelText('Latitude')).not.toHaveValue(null));
     expect(await screen.findByTitle('The home')).toBeInTheDocument();
