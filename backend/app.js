@@ -25,6 +25,7 @@ import notificationRoutes from './routes/notificationRoutes.js';
 import propertyRoutes from './routes/propertyRoutes.js';
 import ratingRoutes from './routes/ratingRoutes.js';
 import rentRoutes from './routes/rentRoutes.js';
+import reportRoutes from './routes/reportRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import savedSearchRoutes from './routes/savedSearchRoutes.js';
 import { discoveryRouter, statsRouter } from './routes/siteRoutes.js';
@@ -245,6 +246,7 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
   app.use('/api/properties', propertyRoutes);
   app.use('/api/bookings', bookingRoutes);
   app.use('/api/reviews', reviewRoutes);
+  app.use('/api/reports', reportRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/notifications', notificationRoutes);
   app.use('/api/ratings', ratingRoutes);

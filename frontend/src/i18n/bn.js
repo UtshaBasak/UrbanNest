@@ -1024,13 +1024,13 @@ export default {
   'What UrbanNest keeps about you, who can see it, and how to remove it.':
     'UrbanNest আপনার কী তথ্য রাখে, কে দেখতে পায়, আর কীভাবে মুছবেন।',
   'Last changed on 27 December 2026.': 'শেষ পরিবর্তন ২৭ ডিসেম্বর ২০২৬।',
-  'Last changed on 28 December 2026.': 'শেষ পরিবর্তন ২৮ ডিসেম্বর ২০২৬।',
+  'Last changed on 29 December 2026.': 'শেষ পরিবর্তন ২৮ ডিসেম্বর ২০২৬।',
   'What we keep': 'আমরা যা রাখি',
   'Your name, email, phone number, role and, if you add one, a photo.':
     'আপনার নাম, ইমেইল, ফোন নম্বর, ভূমিকা, আর দিলে একটি ছবি।',
   'Your password, only as a one-way bcrypt hash that cannot be turned back into it.':
     'আপনার পাসওয়ার্ড, শুধু একমুখী bcrypt হ্যাশ হিসেবে, যা থেকে আসল পাসওয়ার্ড ফেরত পাওয়া যায় না।',
-  'What you do here: listings, bookings, viewings, messages, rent records, rental agreements, reviews, ratings, favourites and saved searches.':
+  'What you do here: listings, bookings, viewings, messages, rent records, rental agreements, reviews, ratings, favourites, saved searches and reports.':
     'আপনি এখানে যা করেন: বিজ্ঞাপন, বুকিং, প্রপার্টি দেখা, বার্তা, ভাড়ার হিসাব, চুক্তি, রিভিউ, রেটিং, পছন্দের তালিকা ও রাখা খোঁজ।',
   'Short-lived technical logs of requests, including the network address, to keep the site safe.':
     'সাইট নিরাপদ রাখতে অল্প সময়ের কারিগরি লগ, যাতে নেটওয়ার্ক ঠিকানাও থাকে।',
@@ -1126,4 +1126,38 @@ export default {
   'The security check': 'নিরাপত্তা যাচাই',
   'The forms to sign in, join and replace a password may use Cloudflare Turnstile to tell people from bots. It looks at your browser and your network address, not at what you type, and tells us only whether you passed.':
     'সাইন ইন, যোগ দেওয়া ও পাসওয়ার্ড বদলানোর ফর্মে মানুষ আর বট আলাদা করতে Cloudflare Turnstile ব্যবহার হতে পারে। এটি আপনার ব্রাউজার ও নেটওয়ার্ক ঠিকানা দেখে, আপনি কী লিখছেন তা নয়, আর আমাদের শুধু জানায় আপনি উত্তীর্ণ হয়েছেন কি না।',
+
+  // Reports, answers and saved places
+  'How often a listing is opened. Each person counts once a day, under a code that changes daily and does not say who it was. The codes go after 90 days.':
+    'একটি বিজ্ঞাপন কতবার খোলা হয়। প্রত্যেকে দিনে একবার গোনা হন, এমন একটি কোডে যা প্রতিদিন বদলায় আর বলে না কে ছিলেন। কোডগুলো ৯০ দিন পর মুছে যায়।',
+  'Report this listing': 'এই বিজ্ঞাপন নিয়ে অভিযোগ করুন',
+  'Report this review': 'এই রিভিউ নিয়ে অভিযোগ করুন',
+  Report: 'অভিযোগ',
+  'An administrator will look at it. Whoever wrote it is not told who you are.':
+    'একজন অ্যাডমিন এটি দেখবেন। যিনি লিখেছেন, তাঁকে আপনার পরিচয় জানানো হবে না।',
+  'Your answer': 'আপনার উত্তর',
+  'Everyone can read it.': 'সবাই এটি পড়তে পারবেন।',
+  'Answer from the owner': 'মালিকের উত্তর',
+  'Change your answer': 'উত্তর বদলান',
+  Answer: 'উত্তর দিন',
+  'Remove your answer': 'উত্তর সরান',
+  'Your answer is on the site': 'আপনার উত্তর সাইটে দেখা যাচ্ছে',
+  'We will tell you when it is free': 'খালি হলে আপনাকে জানাব',
+  'Tell me when it is free': 'খালি হলে আমাকে জানান',
+  'Seen {views} times, saved by {saves}': '{views} বার দেখা হয়েছে, পছন্দ করেছেন {saves} জন',
+  'Saved places that are free again or cost less': 'পছন্দের জায়গা আবার খালি হলে বা ভাড়া কমলে',
+  'Take this listing down?': 'এই বিজ্ঞাপন সরাবেন?',
+  'Remove this review?': 'এই রিভিউ সরাবেন?',
+  'Whoever wrote it reads this.': 'যিনি লিখেছেন, তিনি এটি পড়বেন।',
+  'Take it down': 'সরিয়ে দিন',
+  Save: 'রাখুন',
+  Review: 'রিভিউ',
+  'Reports: {n}': 'অভিযোগ: {n}',
+  'By {name}': '{name}-এর লেখা',
+  'It is gone already.': 'এটি আগেই সরানো হয়েছে।',
+  'Nothing is wrong': 'কোনো সমস্যা নেই',
+  'No listing or review is reported.': 'কোনো বিজ্ঞাপন বা রিভিউ নিয়ে অভিযোগ নেই।',
+  'No conversation is reported.': 'কোনো কথোপকথন নিয়ে অভিযোগ নেই।',
+  'Listings and reviews': 'বিজ্ঞাপন ও রিভিউ',
+  Conversations: 'কথোপকথন',
 };

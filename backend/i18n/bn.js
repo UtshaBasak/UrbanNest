@@ -334,4 +334,33 @@ export default {
   '{name} rated you {rating} out of 5.': '{name} আপনাকে ৫-এর মধ্যে {rating} দিয়েছেন।',
   'This took too long. Please continue with Google again.':
     'বেশি সময় লেগে গেছে। আবার Google দিয়ে চেষ্টা করুন।',
+
+  // Reports, answers and saved places
+  'This is your own': 'এটি আপনার নিজের',
+  'Choose what to report': 'কী নিয়ে অভিযোগ, বেছে নিন',
+  'Choose what to do with it': 'এটি নিয়ে কী করবেন, বেছে নিন',
+  'You sent many reports today. Please try again tomorrow.':
+    'আজ আপনি অনেক অভিযোগ পাঠিয়েছেন। আগামীকাল আবার চেষ্টা করুন।',
+  'This property is free now': 'এই প্রপার্টি এখন খালি আছে',
+  'Your answer must be 2 to 500 characters': 'উত্তর ২ থেকে ৫০০ অক্ষরের মধ্যে হতে হবে',
+  'Free again': 'আবার খালি হয়েছে',
+  '{home}, which you asked about, is available now.':
+    '{home} এখন খালি আছে। আপনি এটির খবর চেয়েছিলেন।',
+  'The rent went down': 'ভাড়া কমেছে',
+  '{home}, which you saved, is ৳{price} a month now. It was ৳{before}.':
+    'আপনার পছন্দের {home} এখন মাসে ৳{price}। আগে ছিল ৳{before}।',
+  'An answer to your review': 'আপনার রিভিউর উত্তর',
+  '{name} answered your review of {home}.': '{home} নিয়ে আপনার রিভিউর উত্তর দিয়েছেন {name}।',
+  'A listing was reported': 'একটি বিজ্ঞাপন নিয়ে অভিযোগ এসেছে',
+  'Someone asks an administrator to look at {home}.':
+    '{home} দেখার জন্য কেউ অ্যাডমিনকে অনুরোধ করেছেন।',
+  'A review was reported': 'একটি রিভিউ নিয়ে অভিযোগ এসেছে',
+  'Someone asks an administrator to look at a review of {home}.':
+    '{home} নিয়ে একটি রিভিউ দেখার জন্য কেউ অ্যাডমিনকে অনুরোধ করেছেন।',
+  'Your listing was taken down': 'আপনার বিজ্ঞাপন সরানো হয়েছে',
+  'An administrator took {home} off the site: {reason}':
+    'একজন অ্যাডমিন {home} সাইট থেকে সরিয়েছেন: {reason}',
+  'Your review was removed': 'আপনার রিভিউ সরানো হয়েছে',
+  'An administrator removed your review of {home}: {reason}':
+    'একজন অ্যাডমিন {home} নিয়ে আপনার রিভিউ সরিয়েছেন: {reason}',
 };

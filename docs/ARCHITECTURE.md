@@ -30,6 +30,9 @@ built site from the same address.
 | `agreements` | What both sides of a booking agreed on, copied in so it never changes | booking |
 | `rentpayments` | Periods of rent that were reminded of, marked as paid or confirmed | booking and period |
 | `conversations`, `messages` | What the two people of a booking write to each other | booking |
+| `contentreports` | A request to look at a listing or review | one open per person and target |
+| `watches` | A tenant who waits for a listing to be free | listing and person |
+| `propertyviews` | One look at a listing, under a daily hash, for 90 days | key |
 | `reports` | A request to an administrator to read one conversation | one open per person |
 | `viewings` | Times to see a property: open, or taken by a tenant | |
 | `savedsearches` | A tenant's filters. A new listing is checked against each with the query of the search page | |

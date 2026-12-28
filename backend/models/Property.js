@@ -76,6 +76,9 @@ const propertySchema = new mongoose.Schema(
       enum: ['Available', 'Booked', 'Not Available', 'Under Construction', 'Pre-booking Available'],
       default: 'Available',
     },
+    // How often it was opened, and the lowest rent that people who saved it were told
+    views: { type: Number, default: 0 },
+    toldPrice: { type: Number },
     isActive: {
       type: Boolean,
       default: true,

@@ -97,7 +97,38 @@ const NOTICES = {
     '{home}, ৳{price} a month, matches your search “{search}”.',
     'searches',
   ],
+  home_free: ['Free again', '{home}, which you asked about, is available now.', 'saved'],
+  rent_lowered: [
+    'The rent went down',
+    '{home}, which you saved, is ৳{price} a month now. It was ৳{before}.',
+    'saved',
+  ],
+  review_answered: [
+    'An answer to your review',
+    '{name} answered your review of {home}.',
+    'reviews',
+  ],
   // About the account itself: always emailed
+  listing_reported: [
+    'A listing was reported',
+    'Someone asks an administrator to look at {home}.',
+    'account',
+  ],
+  review_reported: [
+    'A review was reported',
+    'Someone asks an administrator to look at a review of {home}.',
+    'account',
+  ],
+  listing_removed: [
+    'Your listing was taken down',
+    'An administrator took {home} off the site: {reason}',
+    'account',
+  ],
+  review_removed: [
+    'Your review was removed',
+    'An administrator removed your review of {home}: {reason}',
+    'account',
+  ],
   verification_requested: [
     'An owner asks to be checked',
     '{name} would like the verified badge.',
@@ -126,6 +157,7 @@ export const EMAIL_GROUPS = [
   'messages',
   'rent',
   'reviews',
+  'saved',
   'searches',
   'viewings',
 ];

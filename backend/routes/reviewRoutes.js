@@ -7,6 +7,8 @@ import {
   getMyPropertiesReviews,
   getMyReviews,
   getPropertyReviews,
+  removeReply,
+  replyToReview,
   updateReview,
 } from '../controllers/reviewController.js';
 import { authenticateToken, authorize } from '../middleware/auth.js';
@@ -31,6 +33,20 @@ router.get('/my', authenticateToken, getMyReviews);
 router.get('/my-properties', authenticateToken, authorize('owner'), getMyPropertiesReviews);
 router.post('/', authenticateToken, authorize('tenant'), reviewRules, createReview);
 router.put('/:id', authenticateToken, authorize('tenant'), reviewRules, updateReview);
+router.put(
+  '/:id/reply',
+  authenticateToken,
+  authorize('owner'),
+  validate([
+    body('text')
+      .isString()
+      .trim()
+      .isLength({ min: 2, max: 500 })
+      .withMessage('Your answer must be 2 to 500 characters'),
+  ]),
+  replyToReview
+);
+router.delete('/:id/reply', authenticateToken, authorize('owner'), removeReply);
 router.delete('/:id', authenticateToken, authorize('tenant', 'admin'), deleteReview);
 
 export default router;

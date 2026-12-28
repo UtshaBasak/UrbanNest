@@ -216,7 +216,12 @@ const Reviews = ({ role, user }) => {
     <>
       <ul className="card divide-y px-5">
         {data.reviews.map((review) => (
-          <ReviewItem key={review._id} {...review} person={role === 'owner' ? review.tenant : user}>
+          <ReviewItem
+            key={review._id}
+            {...review}
+            person={role === 'owner' ? review.tenant : { ...user, _id: user.id }}
+            owner={review.property?.owner}
+          >
             <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
               {review.property && (
                 <Link className="link" to={`/properties/${review.property._id}`}>

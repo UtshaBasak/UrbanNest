@@ -3,6 +3,7 @@ import {
   ArrowRight,
   CalendarClock,
   Check,
+  Eye,
   Mail,
   MapPin,
   Pencil,
@@ -14,6 +15,7 @@ import {
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
+  countView,
   useCanReview,
   useDeleteProperty,
   useProperties,
@@ -24,15 +26,17 @@ import { BookingPanel } from '../components/BookingPanel';
 import { FavouriteButton } from '../components/FavouriteButton';
 import { Gallery } from '../components/Gallery';
 import { PropertyFacts, PropertyGrid } from '../components/PropertyCard';
+import { ReportButton } from '../components/ReportButton';
 import { ReviewItem } from '../components/ReviewItem';
 import { Seo } from '../components/Seo';
 import { Avatar, ErrorState, Spinner, StatusBadge, VerifiedBadge } from '../components/ui';
 import { ViewingPanel } from '../components/ViewingPanel';
+import { WatchButton } from '../components/WatchButton';
 import { useConfirm } from '../components/ui/ConfirmProvider';
 import { RatingLine } from '../components/ui/Stars';
 import { useAuth } from '../context/AuthContext';
 import { rememberViewed, useCompare } from '../hooks/useStoredIds';
-import { formatTaka } from '../utils/format';
+import { formatNumber, formatTaka } from '../utils/format';
 import { t } from '../i18n';
 
 const Actions = ({ property }) => {
@@ -123,6 +127,20 @@ const ManagePanel = ({ property }) => {
   );
 };
 
+const Interest = ({ property: { views = 0, saves = 0 } }) => (
+  <p className="mt-3 flex items-center gap-1.5 border-b pb-6 text-sm text-ink-muted">
+    {(views > 0 || saves > 0) && (
+      <>
+        <Eye className="size-4" aria-hidden="true" />
+        {t('Seen {views} times, saved by {saves}', {
+          views: formatNumber(views),
+          saves: formatNumber(saves),
+        })}
+      </>
+    )}
+  </p>
+);
+
 const PlaceMap = lazy(() => import('../components/map/PlaceMap'));
 
 const OwnerPanel = ({ owner }) => (
@@ -175,7 +193,12 @@ const Reviews = ({ property }) => {
       {reviews.length > 0 && (
         <ul className="divide-y">
           {reviews.map((review) => (
-            <ReviewItem key={review._id} {...review} person={review.tenant} />
+            <ReviewItem
+              key={review._id}
+              {...review}
+              person={review.tenant}
+              owner={property.owner?._id}
+            />
           ))}
         </ul>
       )}
@@ -221,7 +244,9 @@ const PropertyDetails = () => {
   const { data: property, isPending, error, refetch } = useProperty(id);
   const found = Boolean(property);
   useEffect(() => {
-    if (found) rememberViewed(id);
+    if (!found) return;
+    rememberViewed(id);
+    void countView(id);
   }, [found, id]);
 
   if (isPending) return <Spinner label={t('Loading this property')} />;
@@ -280,7 +305,8 @@ const PropertyDetails = () => {
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_22rem]">
         <div className="min-w-0">
-          <PropertyFacts property={property} className="border-b pb-6 text-base" />
+          <PropertyFacts property={property} className="text-base" />
+          <Interest property={property} />
           <section className="mt-8">
             <h2 className="text-2xl">{t('About this place')}</h2>
             <p className="mt-3 max-w-prose leading-relaxed break-words whitespace-pre-line text-ink-soft">
@@ -315,8 +341,10 @@ const PropertyDetails = () => {
         </div>
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           {manages ? <ManagePanel property={property} /> : <BookingPanel property={property} />}
+          <WatchButton property={property} />
           {!manages && <ViewingPanel property={property} />}
           {owner && <OwnerPanel owner={owner} />}
+          <ReportButton kind="listing" target={property._id} author={owner?._id} />
         </aside>
       </div>
       <Related property={property} />

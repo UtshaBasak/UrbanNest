@@ -423,8 +423,15 @@ export const seedDatabase = async ({ passphrase, now = new Date() }) => {
       property: homes[home]._id,
       rating,
       comment,
+      ...(index === 0 ? { reply: { text: 'Thank you! Come back any time.', at: day(-2) } } : {}),
       createdAt: day(-3 * (index + 1)),
     }))
+  );
+  await Property.bulkWrite(
+    homes.map(({ _id }, index) => ({
+      updateOne: { filter: { _id }, update: { $set: { views: 8 + ((index * 37) % 90) } } },
+    })),
+    { timestamps: false }
   );
   await UserRating.insertMany(
     RATINGS.map(([rater, ratee, context, rating, comment], index) => ({

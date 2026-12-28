@@ -14,6 +14,9 @@ import Message from '../models/Message.js';
 import AuditLog from '../models/AuditLog.js';
 import Agreement from '../models/Agreement.js';
 import RentPayment from '../models/RentPayment.js';
+import ContentReport from '../models/ContentReport.js';
+import PropertyView from '../models/PropertyView.js';
+import Watch from '../models/Watch.js';
 import Report from '../models/Report.js';
 import Viewing from '../models/Viewing.js';
 import { closeViewings, releaseViewings } from './viewings.js';
@@ -47,7 +50,14 @@ const deletePropertiesCascade = async (propertyIds, session) => {
     .distinct('_id');
   await deleteBookingsCascade(bookingIds, session);
   await Viewing.deleteMany({ property: { $in: propertyIds } }).session(session);
-  await Review.deleteMany({ property: { $in: propertyIds } }).session(session);
+  const property = { $in: propertyIds };
+  const reviews = await Review.find({ property }).session(session).distinct('_id');
+  await ContentReport.deleteMany({ target: { $in: [...propertyIds, ...reviews] } }).session(
+    session
+  );
+  await Watch.deleteMany({ property }).session(session);
+  await PropertyView.deleteMany({ property }).session(session);
+  await Review.deleteMany({ property }).session(session);
   await User.updateMany(
     { 'favourites.itemId': { $in: propertyIds } },
     { $pull: { favourites: { itemId: { $in: propertyIds } } } }
@@ -85,6 +95,11 @@ const deleteUserCascade = async (user, session) => {
 
   // Times this person had taken in the future are open again by now; see releaseViewings
   await Viewing.deleteMany({ $or: [{ owner: userId }, { tenant: userId }] }).session(session);
+  const reviews = await Review.find({ tenant: userId }).session(session).distinct('_id');
+  await ContentReport.deleteMany({
+    $or: [{ reporter: userId }, { target: { $in: reviews } }],
+  }).session(session);
+  await Watch.deleteMany({ user: userId }).session(session);
   await Review.deleteMany({ tenant: userId }).session(session);
   await Notification.deleteMany({ user: userId }).session(session);
   await AccountToken.deleteMany({ user: userId }).session(session);

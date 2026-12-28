@@ -155,6 +155,7 @@ which takes a few minutes.
 - Decide when an early leave takes effect: at once, at the end of this month or the next, or on the
   agreed date
 - Ask for a check, and show a verified badge on your profile and listings
+- Answer reviews in public, and see how often a listing is opened and saved
 - See how other owners rated a tenant, and rate them yourself
 
 ### For administrators
@@ -164,6 +165,7 @@ which takes a few minutes.
 - Edit a member or change their role, switch an account off, give or take the verified badge
 - Edit any listing, change its status, hide it and bring it back; approve, decline or cancel a booking
 - Write to one member, all owners, all tenants or everyone, by notification and by email
+- Look at listings and reviews that members reported, and keep them or take them down with a reason
 - Read a conversation that someone reported, and no other
 - A log of what every administrator did, kept for a year
 
@@ -174,6 +176,7 @@ which takes a few minutes.
 - A record of the rent: the owner marks it as paid, the tenant confirms, and both can download a
   receipt. Tenants are reminded before rent is due.
 - Messages between the two people of a booking, with a way to block or report someone
+- News when a place you wait for is free again, or one you saved costs less
 - Notifications about bookings, reviews and leave requests, and the same by email for those who want
   it
 - Joining and signing in with Google, or with an email address and a password

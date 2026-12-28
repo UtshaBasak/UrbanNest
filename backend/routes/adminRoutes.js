@@ -21,6 +21,7 @@ import {
   restoreProperty,
   sendAnnouncement,
 } from '../controllers/adminPanelController.js';
+import { decideContentReport, listContentReports } from '../controllers/contentReportController.js';
 import { closeReport, listReports } from '../controllers/messageController.js';
 import { deleteUser } from '../controllers/userController.js';
 import {
@@ -64,6 +65,20 @@ router.delete('/users/:id/verification', removeVerification);
 
 router.get('/reports', listReports);
 router.put('/reports/:id/close', closeReport);
+router.get('/content-reports', listContentReports);
+router.put(
+  '/content-reports/:id',
+  validate([
+    body('decision').isIn(['keep', 'remove']).withMessage('Choose what to do with it'),
+    body('reason')
+      .if(body('decision').equals('remove'))
+      .isString()
+      .trim()
+      .isLength({ min: 3, max: 500 })
+      .withMessage('Give a reason of 3 to 500 characters'),
+  ]),
+  decideContentReport
+);
 
 router.put('/users/:id/verification', giveVerification);
 router.get('/admins', listAdmins);

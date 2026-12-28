@@ -8,11 +8,10 @@ import {
   useReportConversation,
   useSendMessage,
 } from '../../api/queries';
+import { ReportDialog } from '../../components/ReportDialog';
 import { Seo } from '../../components/Seo';
 import { Alert, Avatar, ErrorState, Spinner, StatusBadge } from '../../components/ui';
 import { useConfirm } from '../../components/ui/ConfirmProvider';
-import { Dialog } from '../../components/ui/Dialog';
-import { Field } from '../../components/ui/Field';
 import { useAuth } from '../../context/AuthContext';
 import { t } from '../../i18n';
 import { formatMessageTime, formatPeriod } from '../../utils/format';
@@ -64,39 +63,6 @@ const Writer = ({ bookingId }) => {
   );
 };
 
-const ReportDialog = ({ bookingId, onClose }) => {
-  const [reason, setReason] = useState('');
-  const report = useReportConversation(bookingId);
-  return (
-    <Dialog open onClose={onClose} title={t('Report this conversation')}>
-      <form
-        className="space-y-5"
-        onSubmit={(event) => {
-          event.preventDefault();
-          report.mutate(reason.trim(), { onSuccess: onClose });
-        }}
-      >
-        <Field
-          as="textarea"
-          label={t('What is wrong?')}
-          hint={t(
-            'An administrator will read this and the last messages. The other side is not told.'
-          )}
-          required
-          minLength={5}
-          maxLength={1000}
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-        />
-        {report.error && <Alert>{report.error.message}</Alert>}
-        <button type="submit" className="btn btn-danger w-full" disabled={report.isPending}>
-          {t('Send report')}
-        </button>
-      </form>
-    </Dialog>
-  );
-};
-
 const Conversation = () => {
   const { bookingId } = useParams();
   const { user } = useAuth();
@@ -105,6 +71,7 @@ const Conversation = () => {
   const [reporting, setReporting] = useState(false);
   const { data, isPending, error, refetch } = useConversation(bookingId, limit);
   const block = useBlock(bookingId);
+  const report = useReportConversation(bookingId);
   const refreshCounters = useRefreshCounters();
   const list = useRef(null);
   const newest = data?.messages.at(-1)?._id;
@@ -238,7 +205,16 @@ const Conversation = () => {
       <p className="mt-3 text-sm text-ink-muted">
         {t('Never send money before you have seen the property and signed an agreement.')}
       </p>
-      {reporting && <ReportDialog bookingId={bookingId} onClose={() => setReporting(false)} />}
+      {reporting && (
+        <ReportDialog
+          title={t('Report this conversation')}
+          hint={t(
+            'An administrator will read this and the last messages. The other side is not told.'
+          )}
+          report={report}
+          onClose={() => setReporting(false)}
+        />
+      )}
     </div>
   );
 };

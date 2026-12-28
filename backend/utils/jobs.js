@@ -1,6 +1,7 @@
 import { isProduction } from '../config/env.js';
 import logger from '../config/logger.js';
 import { settleBookings } from './bookingLifecycle.js';
+import { tellWhoWaits } from './interest.js';
 import { sendRentReminders } from './rent.js';
 import { sendViewingReminders } from './viewings.js';
 
@@ -9,7 +10,7 @@ import { sendViewingReminders } from './viewings.js';
 const ALWAYS = { settleBookings };
 // Each reminder goes out once, from whichever server is first. A developer's computer can share the
 // database of the live site, and its emails would link to that computer, so it sends none.
-const LIVE_SITE_ONLY = { sendViewingReminders, sendRentReminders };
+const LIVE_SITE_ONLY = { sendViewingReminders, sendRentReminders, tellWhoWaits };
 
 export const runJobs = async () => {
   const jobs = { ...ALWAYS, ...(isProduction() ? LIVE_SITE_ONLY : {}) };

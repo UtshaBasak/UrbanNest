@@ -1,19 +1,20 @@
 import { useState } from 'react';
-import { Flag } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAdminList, useCloseReport } from '../../api/queries';
-import { EmptyState, ErrorState, ListSkeleton, Pager } from '../../components/ui';
+import { ErrorState, ListSkeleton, Pager } from '../../components/ui';
 import { t } from '../../i18n';
 import { formatDate, formatMessageTime } from '../../utils/format';
+import { ContentReports } from './ContentReports';
 
-/** Conversations that members asked an administrator to look at. */
-export const Reports = () => {
+const Conversations = () => {
   const [page, setPage] = useState(1);
   const { data, isPending, error, refetch } = useAdminList('reports', { page, limit: 10 });
   const close = useCloseReport();
   if (isPending) return <ListSkeleton />;
   if (error) return <ErrorState error={error} onRetry={refetch} />;
-  if (!data.reports.length) return <EmptyState icon={Flag} title={t('No open reports')} />;
+  if (!data.reports.length) {
+    return <p className="text-ink-muted">{t('No conversation is reported.')}</p>;
+  }
   return (
     <>
       <ul className="space-y-5">
@@ -66,3 +67,17 @@ export const Reports = () => {
     </>
   );
 };
+
+/** Everything that members asked an administrator to look at. */
+export const Reports = () => (
+  <div className="space-y-10">
+    <section>
+      <h2 className="mb-4 text-xl">{t('Listings and reviews')}</h2>
+      <ContentReports />
+    </section>
+    <section>
+      <h2 className="mb-4 text-xl">{t('Conversations')}</h2>
+      <Conversations />
+    </section>
+  </div>
+);
