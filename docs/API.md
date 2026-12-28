@@ -190,6 +190,7 @@ All of these are for administrators. The lists take `search`.
 | `PUT /users/:id/status` | `isActive`: turns an account off or on |
 | `GET /admin/verifications` | Requests to be checked; `status`, those waiting by default |
 | `PUT /admin/verifications/:id` | `decision` (`approve` or `reject`), `note` |
+| `GET /admin/insights?days=` | Views, searches, areas and types over 7, 30 or 90 days |
 | `GET /admin/content-reports` | Reported listings and reviews, the most often reported first |
 | `PUT /admin/content-reports/:id` | `id` of the listing or review. `decision`: `keep`, or `remove` with a `reason` for its author |
 | `GET /admin/reports` | Open reports with the last 30 messages of each |
@@ -215,5 +216,7 @@ All of these are for administrators. The lists take `search`.
 | Address | What it is |
 | --- | --- |
 | `GET /api/stats` | Public counts for the home page |
+| `POST /api/searches` | Notes a search somebody sent, without who: `text` |
+| `POST /api/client-errors` | Writes an error from a browser to the log: `message`, `stack`, `page` |
 | `GET /health` | State of the server and the database, and the deployed commit |
-| `GET /sitemap.xml`, `/robots.txt`, `/.well-known/security.txt` | For search engines and researchers |
+| `GET /sitemap.xml`, `/robots.txt`, `/llms.txt`, `/.well-known/security.txt` | For search engines and researchers |

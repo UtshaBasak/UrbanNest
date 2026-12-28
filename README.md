@@ -9,6 +9,7 @@
 [![Docker image](https://github.com/UtshaBasak/UrbanNest/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/UtshaBasak/UrbanNest/actions/workflows/docker.yml)
 [![GitGuardian scan](https://github.com/UtshaBasak/UrbanNest/actions/workflows/gitguardian.yml/badge.svg?branch=main)](https://github.com/UtshaBasak/UrbanNest/actions/workflows/gitguardian.yml)
 [![Prowler IaC scan](https://github.com/UtshaBasak/UrbanNest/actions/workflows/prowler.yml/badge.svg?branch=main)](https://github.com/UtshaBasak/UrbanNest/actions/workflows/prowler.yml)
+[![Live version](https://github.com/UtshaBasak/UrbanNest/actions/workflows/deployment.yml/badge.svg?branch=main)](https://github.com/UtshaBasak/UrbanNest/actions/workflows/deployment.yml)
 [![Dependabot](https://img.shields.io/badge/Dependabot-enabled-025E8C?logo=dependabot&logoColor=white)](.github/dependabot.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/UtshaBasak/UrbanNest/badge)](https://scorecard.dev/viewer/?uri=github.com/UtshaBasak/UrbanNest)
 
@@ -162,6 +163,7 @@ which takes a few minutes.
 
 - A panel with everything on the site: members, listings, bookings, viewings, leave requests, reviews
   and owner checks. What is waiting has a number beside it.
+- See what people open and search for over a week, a month or three, and which searches find nothing
 - Edit a member or change their role, switch an account off, give or take the verified badge
 - Edit any listing, change its status, hide it and bring it back; approve, decline or cancel a booking
 - Write to one member, all owners, all tenants or everyone, by notification and by email

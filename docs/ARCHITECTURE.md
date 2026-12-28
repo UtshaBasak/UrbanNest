@@ -34,6 +34,7 @@ built site from the same address.
 | `signincodes` | The code a person has to type, as a hash, for ten minutes | person |
 | `wrongpasswords` | Wrong tries for an address, under a hash, for 15 minutes | key |
 | `contentreports` | A request to look at a listing or review | one open per person and target |
+| `searchlogs` | Searches people sent, without who, for 90 days | key |
 | `watches` | A tenant who waits for a listing to be free | listing and person |
 | `propertyviews` | One look at a listing, under a daily hash, for 90 days | key |
 | `reports` | A request to an administrator to read one conversation | one open per person |
@@ -149,6 +150,15 @@ policy allow Cloudflare's script and frame.
 - [`public/theme-init.js`](../frontend/public/theme-init.js) sets the theme before the first paint.
   It is a file because the content policy blocks inline scripts.
 - Every page except the home page is loaded when it is opened.
+
+## Knowing what happens
+
+- Each request has an id, in every line of the log about it and in the `X-Request-Id` of the answer.
+- When something breaks in a browser, [`reportError.js`](../frontend/src/utils/reportError.js) sends the
+  error and the path of the page to the log, without addresses or anything after a `?` or `#`.
+- Views and searches are counted under a code that changes every day
+  ([`utils/visitor.js`](../backend/utils/visitor.js)).
+- After a push to `main`, the workflow **Live site** waits until `/health` names that commit.
 
 ## Shared links
 
