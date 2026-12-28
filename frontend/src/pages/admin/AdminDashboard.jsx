@@ -9,6 +9,7 @@ import {
   History,
   House,
   KeyRound,
+  Lightbulb,
   Megaphone,
   ShieldCheck,
   Star,
@@ -22,6 +23,7 @@ import { localNumber, t } from '../../i18n';
 import { Activity } from './Activity';
 import { Announcements } from './Announcements';
 import { Bookings, Viewings } from './Bookings';
+import { Insights } from './Insights';
 import { Listings } from './Listings';
 import { Admins, Members } from './Members';
 import { Overview } from './Overview';
@@ -32,6 +34,7 @@ import { Verifications } from './Verifications';
 // id, name, icon, page, and which number of the overview is waiting work
 const SECTIONS = [
   ['overview', t('Overview'), ChartColumn, <Overview key="overview" />],
+  ['insights', t('Insights'), Lightbulb, <Insights key="insights" />],
   ['owners', t('Owners'), KeyRound, <Members key="owners" role="owner" />],
   ['tenants', t('Tenants'), Users, <Members key="tenants" role="tenant" />],
   ['properties', t('Listings'), House, <Listings key="properties" />],

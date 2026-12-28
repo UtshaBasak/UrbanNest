@@ -1,7 +1,13 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Bookmark, LayoutGrid, Map as MapIcon, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { useMapProperties, useProperties, useSaveSearch, useSavedSearches } from '../api/queries';
+import {
+  logSearch,
+  useMapProperties,
+  useProperties,
+  useSaveSearch,
+  useSavedSearches,
+} from '../api/queries';
 import { PropertyGrid } from '../components/PropertyCard';
 import { Seo } from '../components/Seo';
 import { EmptyState, ErrorState, PageHeader, Pager } from '../components/ui';
@@ -179,6 +185,9 @@ const Properties = () => {
   const clear = () => setParams(showMap ? { view: 'map' } : {});
   const active = Object.entries(applied).filter(([, value]) => value);
   const total = data?.pagination.total;
+  useEffect(() => {
+    if (applied.search) logSearch(applied.search);
+  }, [applied.search]);
 
   return (
     <div className="wrap py-10">

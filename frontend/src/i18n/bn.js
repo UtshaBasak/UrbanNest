@@ -1047,8 +1047,8 @@ export default {
     'যাচাইকৃত চিহ্ন চাইলে আপনার লেখা মন্তব্য শুধু অ্যাডমিনরা পড়েন।',
   'Messages: you and the person you write to. An administrator can read the end of a conversation only after one of you reports it.':
     'বার্তা: আপনি ও যাঁকে লিখছেন। আপনাদের কেউ অভিযোগ করলে তবেই একজন অ্যাডমিন কথোপকথনের শেষ অংশ পড়তে পারেন।',
-  'We do not sell your data, show advertising, or use tracking or analytics services.':
-    'আমরা আপনার তথ্য বিক্রি করি না, বিজ্ঞাপন দেখাই না, আর নজরদারি বা বিশ্লেষণের কোনো সেবা ব্যবহার করি না।',
+  'We do not sell your data, show advertising, or pass what you do on to an analytics service.':
+    'আমরা আপনার তথ্য বিক্রি করি না, বিজ্ঞাপন দেখাই না, আর আপনি কী করেন তা কোনো বিশ্লেষণ সেবাকে দিই না।',
   'In your browser': 'আপনার ব্রাউজারে',
   'Three cookies are needed: one keeps you signed in for up to seven days, one protects forms against forged requests, and one remembers for a year that you signed in with this browser, so that we can tell you about a sign-in from another. Signing in with Google or with a code adds one for a few minutes. Your browser also remembers your light or dark choice, the properties you looked at recently, and the ones you are comparing. Those never leave your device.':
     'তিনটি কুকি দরকার হয়: একটি আপনাকে সর্বোচ্চ সাত দিন সাইন ইন রাখে, একটি জাল অনুরোধ থেকে ফর্ম রক্ষা করে, আর একটি এক বছর মনে রাখে যে আপনি এই ব্রাউজার দিয়ে সাইন ইন করেছেন, যাতে অন্য ব্রাউজার থেকে সাইন ইন হলে আপনাকে জানাতে পারি। Google বা কোড দিয়ে সাইন ইন করলে কয়েক মিনিটের জন্য আরেকটি যোগ হয়। আপনার ব্রাউজার হালকা বা গাঢ় রং, সম্প্রতি দেখা প্রপার্টি আর তুলনার প্রপার্টিও মনে রাখে। সেগুলো কখনো আপনার ডিভাইসের বাইরে যায় না।',
@@ -1192,4 +1192,32 @@ export default {
   Download: 'ডাউনলোড',
   'Your profile, listings, bookings, messages and reviews in one file.':
     'আপনার প্রোফাইল, বিজ্ঞাপন, বুকিং, বার্তা ও রিভিউ একটি ফাইলে।',
+
+  // Insights
+  'What people search for, without who, for 90 days, so that we can see what is missing on the site.':
+    'মানুষ কী খোঁজেন, কে খুঁজছেন তা ছাড়া, ৯০ দিনের জন্য, যাতে বুঝতে পারি সাইটে কী নেই।',
+  'When a page breaks in your browser: the error, the page and the kind of browser.':
+    'আপনার ব্রাউজারে কোনো পাতা কাজ না করলে: ত্রুটি, পাতা ও ব্রাউজারের ধরন।',
+  Insights: 'বিশ্লেষণ',
+  Period: 'সময়কাল',
+  '7 days': '৭ দিন',
+  '30 days': '৩০ দিন',
+  '90 days': '৯০ দিন',
+  'Views of listings': 'বিজ্ঞাপন দেখা হয়েছে',
+  Searches: 'অনুসন্ধান',
+  Views: 'দেখা হয়েছে',
+  'Average rent': 'গড় ভাড়া',
+  'Nothing yet': 'এখনো কিছু নেই',
+  '{n} times, {found} found': '{n} বার, পাওয়া গেছে {found}টি',
+  '{n} times': '{n} বার',
+  '{n} in the period before': 'আগের সময়কালে {n}',
+  'Most viewed listings': 'সবচেয়ে বেশি দেখা বিজ্ঞাপন',
+  'Nobody opened a listing in this period.': 'এই সময়ে কেউ বিজ্ঞাপন খোলেননি।',
+  'Saved by': 'পছন্দ করেছেন',
+  Areas: 'এলাকা',
+  Types: 'ধরন',
+  'What people search for': 'মানুষ যা খোঁজেন',
+  'No searches in this period.': 'এই সময়ে কোনো অনুসন্ধান নেই।',
+  'Searches that found nothing': 'যে অনুসন্ধানে কিছু মেলেনি',
+  'Every search found something.': 'প্রতিটি অনুসন্ধানে কিছু মিলেছে।',
 };
