@@ -23,10 +23,10 @@ ${paragraphs.map((text) => `<p style="margin:0 0 14px;line-height:1.6">${escapeH
 
 /**
  * Send one email, in the reader's language. `path` is an address on the site.
- * Nobody waits for it: a message that cannot be sent is logged and nothing else fails.
+ * A message that cannot be sent is logged and nothing else fails, so nobody has to wait for it.
  */
 export const sendEmail = ({ to, language, title, paragraphs, button, path, footer }) => {
-  if (!isMailOn()) return;
+  if (!isMailOn()) return undefined;
   const say = (text) => translate(language, text);
   const content = {
     language,
@@ -37,7 +37,7 @@ export const sendEmail = ({ to, language, title, paragraphs, button, path, foote
     footer: say(footer),
   };
   const text = [title, ...paragraphs, `${content.button}: ${content.url}`, content.footer];
-  mailer
+  return mailer
     .send({ to, subject: title, text: text.join('\n\n'), html: writeHtml(content) })
     .catch((err) => logger.error({ err }, 'Could not send an email'));
 };

@@ -33,6 +33,7 @@ built site from the same address.
 | `viewings` | Times to see a property: open, or taken by a tenant | |
 | `savedsearches` | A tenant's filters. A new listing is checked against each with the query of the search page | |
 | `verificationrequests` | Owners asking to be checked: a note, never a document | one waiting per owner |
+| `auditlogs` | What administrators did, for a year | |
 | `accounttokens` | Links sent by email, as hashes, until they are used or too old | hash |
 
 ## Bookings
@@ -60,6 +61,8 @@ database, and a free host sleeps, so every job can run twice, late, or at the sa
 
 - A reminder is claimed in the database in one step before it is sent, so only one server sends it.
 - A reminder for something that has already begun is not sent.
+- Reminders go out with `NODE_ENV=production` only. A computer that works on the live database would
+  otherwise send some of them, with links to itself.
 
 ## Photos
 
@@ -139,3 +142,16 @@ itself. A period is stored only once something was said about it, and what was r
 
 [`utils/pdf.js`](../backend/utils/pdf.js) writes PDFs with [PDFKit](https://pdfkit.org) and the font Hind
 Siliguri, which has Bangla and Latin letters.
+
+## Administrators
+
+An account whose address is in `ADMIN_EMAILS` becomes administrator
+([`utils/adminAccess.js`](../backend/utils/adminAccess.js)). Joining does not check an address, so the
+address has to be confirmed first. Someone else could join with it before the administrator does. The
+link then arrives in the administrator's inbox, and opening it must not give the stranger's account the
+role, so for these addresses the link works only while signed in to that account. The administrator
+takes the account back by resetting its password, which signs the stranger out.
+
+What an administrator does to others goes into the activity log. Nobody can change the log through the
+site. When a person is deleted, their name goes from it too. Private messages are not in the panel: an
+administrator sees the end of a conversation only after one of its two people reports it.

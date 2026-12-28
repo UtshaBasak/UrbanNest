@@ -16,7 +16,7 @@ const emailNotice = async (userId, notice, link) => {
     .lean();
   if (!user) return;
   const { title, message } = writeNotice(notice, user.language);
-  sendEmail({
+  void sendEmail({
     to: user.email,
     language: user.language,
     title,

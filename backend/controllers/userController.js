@@ -6,6 +6,7 @@ import { storeImages } from '../config/cloudinary.js';
 import { LANGUAGES } from '../i18n/index.js';
 import { deletePerson } from '../utils/cascadeDelete.js';
 import { EMAIL_GROUPS } from '../utils/notices.js';
+import { audit } from '../utils/audit.js';
 import { removeUnusedImages } from '../utils/photoStorage.js';
 import { conflict, forbidden, notFound, badRequest } from '../utils/httpError.js';
 import {
@@ -97,7 +98,18 @@ export const updateUserProfile = async (req, res) => {
   if (!isSameUser(req.user, req.params.id) && req.user.role !== 'admin') throw forbidden();
   const target = await User.findById(req.params.id).select('name phone role').lean();
   if (!target) throw notFound('User');
-  res.json({ message: 'Profile saved', data: { user: await saveProfile(target, req.body) } });
+  const user = await saveProfile(target, req.body);
+  if (!isSameUser(req.user, target._id)) {
+    const changed = ['name', 'phone', 'role', 'profileImage'].filter(
+      (field) => req.body[field] !== undefined && req.body[field] !== target[field]
+    );
+    await audit(req, 'member_edited', {
+      target: target._id,
+      label: user.name,
+      details: changed.join(', '),
+    });
+  }
+  res.json({ message: 'Profile saved', data: { user } });
 };
 
 // GET /api/users (public): the directory of owners and tenants
@@ -271,6 +283,7 @@ export const deleteUser = async (req, res) => {
   if (!user) throw notFound('User');
   if (user.role === 'admin') throw forbidden('Admin accounts cannot be deleted');
   await deletePerson(user._id);
+  if (!isSameUser(req.user, user._id)) await audit(req, 'member_deleted', { target: user._id });
   res.json({ message: 'Account and its data deleted', data: { id: req.params.id } });
 };
 
@@ -281,6 +294,7 @@ export const updateUserStatus = async (req, res) => {
   if (!user) throw notFound('User');
   if (user.role === 'admin') throw forbidden('Admin accounts cannot be deactivated');
   await User.updateOne({ _id: user._id }, { $set: { isActive } });
+  await audit(req, isActive ? 'member_on' : 'member_off', { target: user._id, label: user.name });
   res.json({
     message: isActive ? 'Account activated' : 'Account deactivated',
     data: { user: { ...user, id: user._id, isActive } },

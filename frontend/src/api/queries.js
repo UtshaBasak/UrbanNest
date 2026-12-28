@@ -80,7 +80,7 @@ export const useSaveProperty = (id) =>
   });
 export const useDeleteProperty = () =>
   useChange((id) => http.delete(`/properties/${id}`), {
-    refresh: ['properties', 'bookings', 'stats'],
+    refresh: ['properties', 'bookings', 'stats', 'admin'],
     success: t('Listing removed'),
   });
 
@@ -93,7 +93,7 @@ export const useCreateBooking = () =>
     success: t('Request sent. The owner has been told.'),
     ...quiet,
   });
-const bookingChange = { refresh: ['bookings', 'properties', 'users'] };
+const bookingChange = { refresh: ['bookings', 'properties', 'users', 'admin'] };
 export const useDecideBooking = () =>
   useChange(({ id, ...decision }) => http.put(`/bookings/${id}/status`, decision), bookingChange);
 export const useCancelBooking = () =>
@@ -103,8 +103,8 @@ export const useCancelBooking = () =>
   });
 export const useDeleteBooking = () =>
   useChange((id) => http.delete(`/bookings/${id}`), {
-    refresh: ['bookings'],
-    success: t('Removed from your history'),
+    refresh: ['bookings', 'admin'],
+    success: t('Removed'),
   });
 
 // --- Leaving early ---
@@ -377,4 +377,48 @@ export const useRemoveVerification = () =>
   useChange((id) => http.delete(`/admin/users/${id}/verification`), {
     ...adminChange,
     success: t('Badge removed'),
+  });
+export const useEditMember = () =>
+  useChange(({ id, ...changes }) => http.put(`/users/${id}`, changes), {
+    ...adminChange,
+    success: t('Saved'),
+    ...quiet,
+  });
+export const useGiveVerification = () =>
+  useChange((id) => http.put(`/admin/users/${id}/verification`), {
+    ...adminChange,
+    success: t('Badge given'),
+  });
+export const useRestoreProperty = () =>
+  useChange((id) => http.put(`/admin/properties/${id}/restore`), {
+    ...adminChange,
+    success: t('The listing is on the site again'),
+  });
+export const useSetListingStatus = () =>
+  useChange(({ id, availabilityStatus }) => http.put(`/properties/${id}`, { availabilityStatus }), {
+    ...adminChange,
+    success: t('Listing updated'),
+  });
+export const useAdminCancelBooking = () =>
+  useChange(({ id, reason }) => http.put(`/admin/bookings/${id}/cancel`, { reason }), {
+    refresh: ['admin', 'bookings', 'properties'],
+    success: t('Booking cancelled'),
+    ...quiet,
+  });
+export const useAdminCancelViewing = () =>
+  useChange((id) => http.put(`/admin/viewings/${id}/cancel`), {
+    refresh: ['admin'],
+    success: t('Cancelled'),
+  });
+export const useAudience = (audience, enabled) =>
+  useQuery({
+    queryKey: ['admin', 'audience', audience],
+    queryFn: () => http.get('/admin/announcements/audience', { audience }),
+    enabled,
+  });
+export const useSendAnnouncement = () =>
+  useChange((data) => http.post('/admin/announcements', data), {
+    refresh: ['admin', 'notifications'],
+    success: t('Sent'),
+    ...quiet,
   });

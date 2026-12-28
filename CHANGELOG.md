@@ -9,6 +9,10 @@ The site was rebuilt and prepared for its first deployment.
 
 ### Added
 
+- An admin panel for the whole site: bookings, viewings, hidden listings, editing members, announcements,
+  the list of administrators and a log of what they did
+- An address in `ADMIN_EMAILS` becomes administrator once it is confirmed
+- Randomised tests for searching, rent and texts
 - A rental agreement for each approved booking, with house rules and a deposit, which both sides confirm
   and download as a PDF
 - Rent records with a PDF receipt in Bangla or English, and a reminder before rent is due

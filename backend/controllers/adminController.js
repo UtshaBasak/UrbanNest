@@ -10,7 +10,8 @@ import { deleteListing } from '../utils/cascadeDelete.js';
 import { notFound } from '../utils/httpError.js';
 import { ACCOUNT_SELECT, PROPERTY_SELECT, presentProperty, presentUser } from '../utils/images.js';
 import { getRatingSummaries } from '../utils/ratings.js';
-import { buildPagination, parsePagination, toSearchRegex } from '../utils/request.js';
+import { audit } from '../utils/audit.js';
+import { buildPagination, parsePagination, pickFilter, toSearchRegex } from '../utils/request.js';
 
 const TREND_MONTHS = 6;
 
@@ -56,7 +57,8 @@ export const getTenants = listAccounts('tenant');
 // GET /api/admin/properties
 export const getProperties = async (req, res) => {
   const { page, limit, skip } = parsePagination(req.query);
-  const filter = { isActive: true };
+  const shown = pickFilter(req.query.show, ['live', 'hidden', 'all'], 'filter') || 'live';
+  const filter = { live: { isActive: true }, hidden: { isActive: false }, all: {} }[shown];
   const search = toSearchRegex(req.query.search);
   if (search) {
     filter.$or = [
@@ -88,9 +90,10 @@ export const getProperties = async (req, res) => {
 
 // DELETE /api/admin/properties/:id: erases the listing with its bookings and reviews
 export const deletePropertyById = async (req, res) => {
-  const property = await Property.findById(req.params.id).select('owner').lean();
+  const property = await Property.findById(req.params.id).select('owner title').lean();
   if (!property) throw notFound('Property');
   await deleteListing(property);
+  await audit(req, 'listing_deleted', { target: property._id, label: property.title });
   res.json({ message: 'Listing and its data deleted' });
 };
 
@@ -251,6 +254,7 @@ export const deleteReviewById = async (req, res) => {
   for (const Model of models) {
     const { deletedCount } = await Model.deleteOne({ _id: req.params.id });
     if (deletedCount) {
+      await audit(req, 'review_deleted', { target: req.params.id });
       return res.json({ message: 'Review removed', data: { id: req.params.id } });
     }
   }

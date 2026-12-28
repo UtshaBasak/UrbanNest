@@ -13,6 +13,7 @@ export default defineConfig({
       // Off, whatever the developer's machine has set. The tests of photos and emails turn them on.
       CLOUDINARY_CLOUD_NAME: '',
       SMTP_USER: '',
+      ADMIN_EMAILS: '',
     },
     testTimeout: 20_000,
     hookTimeout: 60_000,

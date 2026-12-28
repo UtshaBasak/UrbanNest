@@ -42,6 +42,9 @@ services:
         sync: false
       - key: GMAIL_REFRESH_TOKEN
         sync: false
+      # Addresses that get the admin panel, separated by commas
+      - key: ADMIN_EMAILS
+        sync: false
       # Signs the sign-in cookies. Changing it signs everyone out.
       - key: JWT_SECRET
         generateValue: true

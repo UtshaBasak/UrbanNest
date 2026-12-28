@@ -3,6 +3,7 @@ import Message from '../models/Message.js';
 import Notification from '../models/Notification.js';
 import Report from '../models/Report.js';
 import User from '../models/User.js';
+import { audit } from '../utils/audit.js';
 import { isBlockedBetween } from '../utils/blocks.js';
 import { conflict, forbidden, notFound } from '../utils/httpError.js';
 import { PERSON_SELECT, presentUser } from '../utils/images.js';
@@ -224,5 +225,6 @@ export const closeReport = async (req, res) => {
     { $set: { status: 'closed', closedBy: req.user._id } }
   );
   if (!modifiedCount) throw notFound('Report');
+  await audit(req, 'report_closed', { target: req.params.id });
   res.json({ message: 'Report closed' });
 };

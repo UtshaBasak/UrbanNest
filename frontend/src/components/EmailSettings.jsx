@@ -11,6 +11,7 @@ const GROUPS = [
   ['messages', t('New messages')],
   ['viewings', t('Viewings and their reminders')],
   ['reviews', t('Reviews and ratings')],
+  ['announcements', t('Announcements from UrbanNest')],
   ['searches', t('New properties that match a saved search')],
 ];
 
