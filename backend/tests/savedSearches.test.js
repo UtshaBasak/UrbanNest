@@ -38,8 +38,8 @@ describe('saving a search', () => {
         params: { minPrice: `${i}` },
       }))
     );
-    await save(tenant, { type: 'Shop' }).expect(409);
-    await save(await signedIn('owner'), { type: 'Shop' }).expect(403);
+    expect((await save(tenant, { type: 'Shop' })).status).toBe(409);
+    expect((await save(await signedIn('owner'), { type: 'Shop' })).status).toBe(403);
   });
 
   it('can only be changed by the person it belongs to', async () => {
@@ -50,6 +50,7 @@ describe('saving a search', () => {
     await other.delete(address).expect(404);
     await tenant.put(address, { paused: 'yes' }).expect(400);
     await tenant.delete(address).expect(200);
+    expect(await SavedSearch.countDocuments()).toBe(0);
   });
 });
 

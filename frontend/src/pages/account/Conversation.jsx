@@ -193,7 +193,6 @@ const Conversation = () => {
           className="h-[52vh] space-y-3 overflow-y-auto p-4"
           role="log"
           aria-label={t('Messages with {name}', { name })}
-          tabIndex={0}
         >
           {hasMore && (
             <button
