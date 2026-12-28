@@ -1,4 +1,3 @@
-import Booking from '../models/Booking.js';
 import Conversation from '../models/Conversation.js';
 import Message from '../models/Message.js';
 import Notification from '../models/Notification.js';
@@ -6,13 +5,9 @@ import Report from '../models/Report.js';
 import User from '../models/User.js';
 import { isBlockedBetween } from '../utils/blocks.js';
 import { conflict, forbidden, notFound } from '../utils/httpError.js';
-import {
-  PERSON_SELECT,
-  PROPERTY_CARD_SELECT,
-  presentProperty,
-  presentUser,
-} from '../utils/images.js';
+import { PERSON_SELECT, presentUser } from '../utils/images.js';
 import { notify } from '../utils/notify.js';
+import { loadParties } from '../utils/parties.js';
 import { buildPagination, parsePagination } from '../utils/request.js';
 
 const PREVIEW_LENGTH = 140;
@@ -23,25 +18,12 @@ const REPORT_SHOWN = 30;
 const sameId = (a, b) => String(a) === String(b);
 const linkTo = (booking) => `/messages/${booking}`;
 
-// The booking with the two people in it, for one of the two. Everyone else gets a 404: that there is
-// a booking is not theirs to know.
-const loadParties = async (req) => {
-  const booking = await Booking.findById(req.params.bookingId)
-    .populate('property', PROPERTY_CARD_SELECT)
-    .select('tenant property status startDate endDate')
-    .lean();
-  const tenant = booking?.tenant;
-  const owner = booking?.property?.owner;
-  const isTenant = sameId(tenant, req.user._id);
-  if (!owner || (!isTenant && !sameId(owner, req.user._id))) throw notFound('Conversation');
-  return {
-    booking,
-    tenant,
-    owner,
-    other: isTenant ? owner : tenant,
-    myUnread: isTenant ? 'unreadTenant' : 'unreadOwner',
-    theirUnread: isTenant ? 'unreadOwner' : 'unreadTenant',
-  };
+const loadMine = async (req) => {
+  const parties = await loadParties(req.params.bookingId, req.user._id);
+  const [mine, theirs] = parties.isTenant
+    ? ['unreadTenant', 'unreadOwner']
+    : ['unreadOwner', 'unreadTenant'];
+  return { ...parties, myUnread: mine, theirUnread: theirs };
 };
 
 export const countUnreadMessages = async (user) => {
@@ -95,7 +77,7 @@ export const listConversations = async (req, res) => {
 
 // GET /api/messages/:bookingId: the newest messages, oldest of them first. Opening it reads it.
 export const getConversation = async (req, res) => {
-  const { booking, other, myUnread } = await loadParties(req);
+  const { booking, other, myUnread } = await loadMine(req);
   const limit = Math.min(
     Math.max(Number.parseInt(req.query.limit, 10) || FIRST_SHOWN, 1),
     MOST_SHOWN
@@ -124,7 +106,7 @@ export const getConversation = async (req, res) => {
   const blockedByMe = (me.blocked || []).some((id) => sameId(id, other));
   res.json({
     data: {
-      booking: { ...booking, property: presentProperty(booking.property) },
+      booking,
       other: person ? presentUser(otherPerson) : null,
       messages: messages.slice(0, limit).reverse(),
       hasMore: messages.length > limit,
@@ -137,7 +119,7 @@ export const getConversation = async (req, res) => {
 
 // POST /api/messages/:bookingId
 export const sendMessage = async (req, res) => {
-  const { booking, tenant, owner, other, theirUnread } = await loadParties(req);
+  const { booking, tenant, owner, other, theirUnread } = await loadMine(req);
   if (await isBlockedBetween(req.user._id, other)) {
     throw forbidden('You two can no longer write to each other');
   }
@@ -176,7 +158,7 @@ export const sendMessage = async (req, res) => {
 
 // PUT and DELETE /api/messages/:bookingId/block
 const setBlock = (operator, message) => async (req, res) => {
-  const { other } = await loadParties(req);
+  const { other } = await loadMine(req);
   await User.updateOne({ _id: req.user._id }, { [operator]: { blocked: other } });
   res.json({ message });
 };
@@ -185,7 +167,7 @@ export const unblockPerson = setBlock('$pull', 'Unblocked');
 
 // POST /api/messages/:bookingId/report
 export const reportConversation = async (req, res) => {
-  const { booking, other } = await loadParties(req);
+  const { booking, other } = await loadMine(req);
   const conversation = await Conversation.findOne({ booking: booking._id }).select('_id').lean();
   if (!conversation) throw notFound('Conversation');
   const mine = { conversation: conversation._id, reporter: req.user._id };

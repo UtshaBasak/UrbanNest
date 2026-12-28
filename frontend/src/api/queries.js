@@ -251,6 +251,24 @@ export const useCloseReport = () =>
     success: t('Report closed'),
   });
 
+// --- Rent ---
+export const useRent = (bookingId) =>
+  useQuery({ queryKey: ['rent', bookingId], queryFn: () => http.get(`/rent/${bookingId}`) });
+const rentChange = { refresh: ['rent'] };
+export const useMarkRent = (bookingId) =>
+  useChange(({ index, ...details }) => http.put(`/rent/${bookingId}/${index}/paid`, details), {
+    ...rentChange,
+    success: t('Marked as paid. The tenant is asked to confirm.'),
+    ...quiet,
+  });
+export const useUndoRent = (bookingId) =>
+  useChange((index) => http.delete(`/rent/${bookingId}/${index}/paid`), rentChange);
+export const useConfirmRent = (bookingId) =>
+  useChange((index) => http.put(`/rent/${bookingId}/${index}/confirm`), {
+    ...rentChange,
+    success: t('Confirmed. The receipt is ready.'),
+  });
+
 // --- Viewings ---
 export const usePropertyViewings = (id) =>
   useQuery({

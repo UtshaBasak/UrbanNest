@@ -9,6 +9,7 @@ The site was rebuilt and prepared for its first deployment.
 
 ### Added
 
+- Rent records with a PDF receipt in Bangla or English, and a reminder before rent is due
 - Messages for each booking, with unread counts, blocking and reporting
 - Viewing appointments: owners offer times, a tenant takes one, either side can cancel, and both are
   reminded

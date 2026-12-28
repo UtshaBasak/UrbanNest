@@ -26,6 +26,7 @@ built site from the same address.
 | `reviews` | A tenant's review of a home | tenant and home |
 | `userratings` | A rating of a person, as an owner or as a tenant | rater, person and role |
 | `notifications` | What a person should know about | |
+| `rentpayments` | Periods of rent that were reminded of, marked as paid or confirmed | booking and period |
 | `conversations`, `messages` | What the two people of a booking write to each other | booking |
 | `reports` | A request to an administrator to read one conversation | one open per person |
 | `viewings` | Times to see a home: open, or taken by a tenant | |
@@ -128,3 +129,12 @@ OpenStreetMap asks for its name in the corner and for the site's address with ev
 sends no address to others, so the tile layer sets its own referrer policy. Its servers are run by
 volunteers: a busy site should move to a paid tile service, which is one address in
 [`useMap.js`](../frontend/src/components/map/useMap.js).
+
+## Rent and PDFs
+
+A booking keeps the monthly rent of the day it was made. Its periods of thirty days are worked out from
+that when they are needed ([`utils/rent.js`](../backend/utils/rent.js)), so an early leave changes them by
+itself. A period is stored only once something was said about it, and what was recorded stays.
+
+[`utils/pdf.js`](../backend/utils/pdf.js) writes PDFs with [PDFKit](https://pdfkit.org) and the font Hind
+Siliguri, which has Bangla and Latin letters.

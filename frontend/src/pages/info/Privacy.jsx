@@ -19,7 +19,7 @@ const Privacy = () => (
         </li>
         <li>
           {t(
-            'What you do here: listings, bookings, viewings, messages, reviews, ratings, favourites and saved searches.'
+            'What you do here: listings, bookings, viewings, messages, rent records, reviews, ratings, favourites and saved searches.'
           )}
         </li>
         <li>

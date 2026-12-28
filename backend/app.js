@@ -22,6 +22,7 @@ import messageRoutes from './routes/messageRoutes.js';
 import notificationRoutes from './routes/notificationRoutes.js';
 import propertyRoutes from './routes/propertyRoutes.js';
 import ratingRoutes from './routes/ratingRoutes.js';
+import rentRoutes from './routes/rentRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import savedSearchRoutes from './routes/savedSearchRoutes.js';
 import { discoveryRouter, statsRouter } from './routes/siteRoutes.js';
@@ -203,6 +204,7 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
   app.use('/api/leave-requests', leaveRequestRoutes);
   app.use('/api/saved-searches', savedSearchRoutes);
   app.use('/api/viewings', viewingRoutes);
+  app.use('/api/rent', rentRoutes);
   app.use('/api/messages', messageRoutes);
   app.use('/api/verification', verificationRoutes);
   app.use('/api/admin', adminRoutes);

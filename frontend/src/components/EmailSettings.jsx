@@ -7,6 +7,7 @@ import { t } from '../i18n';
 
 const GROUPS = [
   ['bookings', t('Booking requests, answers and leave requests')],
+  ['rent', t('Rent that is due, paid or confirmed')],
   ['messages', t('New messages')],
   ['viewings', t('Viewings and their reminders')],
   ['reviews', t('Reviews and ratings')],

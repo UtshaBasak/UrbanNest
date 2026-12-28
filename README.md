@@ -155,6 +155,8 @@ which takes a few minutes.
 
 ### For everyone
 
+- A record of the rent: the owner marks it as paid, the tenant confirms, and both can download a
+  receipt. Tenants are reminded before rent is due.
 - Messages between the two people of a booking, with a way to block or report someone
 - Notifications about bookings, reviews and leave requests, and the same by email for those who want
   it
@@ -281,7 +283,9 @@ few minutes the server completes the stays that have ended and frees their homes
 
 ## Limitations
 
-- UrbanNest takes no payments. Rent and deposits are arranged between the two people.
+- UrbanNest takes no payments. Rent and deposits are paid between the two people; the rent record is
+  what they tell each other, and nobody checks it.
+- The PDFs look right in Bangla, but Bangla text copied out of them can come out scrambled.
 - Without Cloudinary, photos are stored in the database, which fills up a free Atlas cluster
   (512 MB) after a few hundred listings.
 - The check against overlapping stays works within one server process. Running several copies side by

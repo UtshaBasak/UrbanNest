@@ -9,6 +9,8 @@ import UserRating from '../models/UserRating.js';
 import Viewing from '../models/Viewing.js';
 import Conversation from '../models/Conversation.js';
 import Message from '../models/Message.js';
+import RentPayment from '../models/RentPayment.js';
+import { rentPeriods } from '../utils/rent.js';
 import SavedSearch from '../models/SavedSearch.js';
 import VerificationRequest from '../models/VerificationRequest.js';
 import { settleBookings } from '../utils/bookingLifecycle.js';
@@ -404,6 +406,7 @@ export const seedDatabase = async ({ passphrase, now = new Date() }) => {
     property: homes[home]._id,
     startDate: day(start),
     endDate: day(end),
+    monthlyRent: homes[home].price,
     totalAmount: Math.round((homes[home].price * (end - start)) / 30),
     status,
     message: 'Hello, I would like to rent this place. When could I come and see it?',
@@ -486,6 +489,24 @@ export const seedDatabase = async ({ passphrase, now = new Date() }) => {
       createdAt: day(days),
     }))
   );
+  await RentPayment.insertMany([
+    {
+      ...rentPeriods(stays[1])[0],
+      booking: insertedIds[1],
+      status: 'confirmed',
+      method: 'bkash',
+      paidOn: day(-44),
+      confirmedAt: day(-43),
+    },
+    {
+      ...rentPeriods(stays[1])[1],
+      booking: insertedIds[1],
+      status: 'paid',
+      method: 'cash',
+      paidOn: day(-14),
+      note: 'Thank you!',
+    },
+  ]);
   await SavedSearch.create({
     user: people.tanvir._id,
     name: '“Dhanmondi”, up to ৳45,000',

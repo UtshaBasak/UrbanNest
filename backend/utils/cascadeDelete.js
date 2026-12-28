@@ -11,6 +11,7 @@ import LeaveRequest from '../models/LeaveRequest.js';
 import { removeUnusedImages } from './photoStorage.js';
 import Conversation from '../models/Conversation.js';
 import Message from '../models/Message.js';
+import RentPayment from '../models/RentPayment.js';
 import Report from '../models/Report.js';
 import Viewing from '../models/Viewing.js';
 import { closeViewings, releaseViewings } from './viewings.js';
@@ -29,6 +30,7 @@ const deleteBookingsCascade = async (bookingIds, session) => {
   await Report.deleteMany({ conversation }).session(session);
   await Message.deleteMany({ conversation }).session(session);
   await Conversation.deleteMany({ booking }).session(session);
+  await RentPayment.deleteMany({ booking }).session(session);
   await LeaveRequest.deleteMany({ booking }).session(session);
   await Booking.deleteMany({ _id: booking }).session(session);
 };
