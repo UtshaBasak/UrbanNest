@@ -1271,4 +1271,20 @@ export default {
   'Automatic checks': 'স্বয়ংক্রিয় যাচাই',
   'New listings and reviews are checked for fraud, insults and advertising. The text may go to Google’s Gemini for that, without phone numbers and email addresses, and Google may use it to improve its products. Only an administrator decides, and nothing is hidden by itself. Private messages are never checked.':
     'নতুন বিজ্ঞাপন ও রিভিউতে প্রতারণা, অপমান ও প্রচারণা আছে কি না দেখা হয়। এজন্য লেখাটি ফোন নম্বর ও ইমেইল ঠিকানা ছাড়া Google-এর Gemini-তে যেতে পারে, আর Google তা নিজের পণ্য উন্নত করতে ব্যবহার করতে পারে। সিদ্ধান্ত শুধু অ্যাডমিন নেন, নিজে থেকে কিছু লুকানো হয় না। ব্যক্তিগত বার্তা কখনো যাচাই করা হয় না।',
+
+  // Assistant
+  'The assistant': 'সহকারী',
+  'What you ask the assistant goes to Google’s Gemini, without phone numbers and email addresses in it and without who you are. Google may read it and use it to improve its products, so write nothing private there. We do not keep your questions.':
+    'সহকারীকে যা জিজ্ঞাসা করেন তা Google-এর Gemini-তে যায়, ফোন নম্বর, ইমেইল ঠিকানা ও আপনার পরিচয় ছাড়া। Google তা পড়তে পারে ও নিজের পণ্য উন্নত করতে ব্যবহার করতে পারে, তাই সেখানে ব্যক্তিগত কিছু লিখবেন না। আমরা আপনার প্রশ্ন রাখি না।',
+  'Ask UrbanNest': 'UrbanNest-কে জিজ্ঞাসা করুন',
+  'A flat in Mirpur under ৳25,000': 'মিরপুরে ৳২৫,০০০-এর নিচে ফ্ল্যাট',
+  'Shops for rent in Dhaka': 'ঢাকায় ভাড়ার দোকান',
+  'How do I book a place?': 'কীভাবে বুকিং করব?',
+  'Questions and answers': 'প্রশ্ন ও উত্তর',
+  'Tell me what you are looking for, or ask how something works here.':
+    'কী খুঁজছেন বলুন, অথবা এখানে কোনো কিছু কীভাবে কাজ করে জিজ্ঞাসা করুন।',
+  'Looking…': 'খুঁজছি…',
+  'Your question': 'আপনার প্রশ্ন',
+  'Answers come from Google’s Gemini and can be wrong. Write nothing private here.':
+    'উত্তর দেয় Google-এর Gemini, ভুল হতে পারে। এখানে ব্যক্তিগত কিছু লিখবেন না।',
 };
