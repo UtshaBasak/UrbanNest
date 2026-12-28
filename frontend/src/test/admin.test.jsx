@@ -22,7 +22,7 @@ describe('the admin panel', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Admin panel' })).toBeVisible();
     const sections = screen.getByRole('navigation', { name: 'Admin panel' });
     expect(await within(sections).findByText('3')).toBeInTheDocument();
-    expect(within(sections).getAllByRole('link')).toHaveLength(13);
+    expect(within(sections).getAllByRole('link')).toHaveLength(14);
   });
 
   it('is not there for anyone else', async () => {

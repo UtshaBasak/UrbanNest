@@ -2,6 +2,7 @@ import { Component } from 'react';
 import { CloudAlert } from 'lucide-react';
 import { EmptyState } from './ui';
 import { t } from '../i18n';
+import { reportError } from '../utils/reportError';
 
 /** Keeps the header and footer working when a page fails, or when a new version has replaced it. */
 export class ErrorBoundary extends Component {
@@ -9,6 +10,10 @@ export class ErrorBoundary extends Component {
 
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+
+  componentDidCatch(error) {
+    reportError(error);
   }
 
   render() {

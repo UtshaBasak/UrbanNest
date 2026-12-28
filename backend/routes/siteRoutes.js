@@ -1,4 +1,7 @@
 import express from 'express';
+import { body } from 'express-validator';
+import { logClientError } from '../controllers/clientErrorController.js';
+import { logSearch } from '../controllers/insightController.js';
 import {
   getLlmsTxt,
   getStats,
@@ -6,6 +9,20 @@ import {
   getSecurityTxt,
   getSitemap,
 } from '../controllers/siteController.js';
+import { optionalAuth } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
+
+// What browsers tell the site by themselves
+export const signalRouter = express.Router();
+signalRouter.post(
+  '/searches',
+  optionalAuth,
+  validate([
+    body('text').isString().trim().isLength({ min: 2, max: 80 }).withMessage('Not a search'),
+  ]),
+  logSearch
+);
+signalRouter.post('/client-errors', logClientError);
 
 export const statsRouter = express.Router();
 statsRouter.get('/', getStats);

@@ -29,6 +29,14 @@ const Privacy = () => (
         </li>
         <li>
           {t(
+            'What people search for, without who, for 90 days, so that we can see what is missing on the site.'
+          )}
+        </li>
+        <li>
+          {t('When a page breaks in your browser: the error, the page and the kind of browser.')}
+        </li>
+        <li>
+          {t(
             'Short-lived technical logs of requests, including the network address, to keep the site safe.'
           )}
         </li>
@@ -59,7 +67,9 @@ const Privacy = () => (
         </li>
       </ul>
       <p>
-        {t('We do not sell your data, show advertising, or use tracking or analytics services.')}
+        {t(
+          'We do not sell your data, show advertising, or pass what you do on to an analytics service.'
+        )}
       </p>
       <h2>{t('In your browser')}</h2>
       <p>

@@ -398,4 +398,5 @@ export default {
   'Two-step sign-in is off': 'দুই ধাপে সাইন ইন বন্ধ হয়েছে',
   'Your password alone is enough to sign in. If it was not you, change it now.':
     'এখন শুধু পাসওয়ার্ড দিয়েই সাইন ইন করা যায়। আপনি না হলে এখনই পাসওয়ার্ড বদলান।',
+  'Not a search': 'এটি অনুসন্ধান নয়',
 };

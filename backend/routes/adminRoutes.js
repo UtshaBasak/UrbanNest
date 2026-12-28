@@ -22,6 +22,7 @@ import {
   sendAnnouncement,
 } from '../controllers/adminPanelController.js';
 import { decideContentReport, listContentReports } from '../controllers/contentReportController.js';
+import { getInsights } from '../controllers/insightController.js';
 import { closeReport, listReports } from '../controllers/messageController.js';
 import { deleteUser } from '../controllers/userController.js';
 import {
@@ -39,6 +40,7 @@ registerObjectIdParams(router, ['id']);
 router.use(authenticateToken, authorize('admin'));
 
 router.get('/stats', getAdminStats);
+router.get('/insights', getInsights);
 router.get('/owners', getOwners);
 router.get('/tenants', getTenants);
 router.delete('/users/:id', deleteUser);

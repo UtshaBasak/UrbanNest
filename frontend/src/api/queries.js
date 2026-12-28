@@ -68,6 +68,10 @@ export const useProperty = (id, options) =>
     enabled: Boolean(id),
     ...options,
   });
+/** Notes a search that was sent, for the administrators. Nobody has to know when that fails. */
+export const logSearch = (text) => {
+  void http.post('/searches', { text: text.slice(0, 80) }).catch(() => {});
+};
 /** Counts a look at a listing. Nobody has to know when that fails. */
 export const countView = (id) => http.post(`/properties/${id}/view`).catch(() => {});
 export const useWatchProperty = (id) =>

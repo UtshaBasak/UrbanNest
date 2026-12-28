@@ -18,6 +18,7 @@ import { removeUnusedImages } from '../utils/photoStorage.js';
 import { buildFilter } from '../utils/propertyFilter.js';
 import { withPropertyRatings } from '../utils/ratings.js';
 import { buildPagination, parsePagination } from '../utils/request.js';
+import { dailyCode } from '../utils/visitor.js';
 import { audit } from '../utils/audit.js';
 import { hideListing } from '../utils/hideListing.js';
 import { announceLowerRent, countSaves, countView } from '../utils/interest.js';
@@ -218,7 +219,7 @@ export const viewProperty = async (req, res) => {
   const { user } = req;
   const isInterested =
     user?.role !== 'admin' && (!user || String(user._id) !== String(listing.owner));
-  if (isInterested) await countView(listing._id, String(user?._id || req.ip));
+  if (isInterested) await countView(listing._id, dailyCode(req, listing._id));
   res.status(204).end();
 };
 

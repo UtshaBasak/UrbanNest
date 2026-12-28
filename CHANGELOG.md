@@ -9,6 +9,9 @@ The site was rebuilt, and is live at <https://urbannest-bd.onrender.com>.
 
 ### Added
 
+- Insights for administrators: views, searches, areas and types over 7, 30 or 90 days
+- Errors in a browser reach the server's log, and every answer carries an `X-Request-Id`
+- A check on GitHub that each merge went live
 - Two-step sign-in with a code by email, also after Google
 - A pause of 15 minutes after five wrong passwords, and a check for passwords from known leaks
 - An email about a sign-in from a new browser and about a changed password
