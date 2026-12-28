@@ -188,6 +188,9 @@ which takes a few minutes.
 - Safe accounts: a pause after five wrong passwords, a check for leaked ones, news of a sign-in from a
   new browser, signing out other devices, and a code by email for those who want a second step
 - A file with everything you put on the site, from Settings
+- Suggestions under the search box: your last searches and what others look for. Search by voice in
+  browsers that can.
+- Inviting friends by email, once per address
 - Light and dark, following the device or chosen by hand
 - Pages that work on a phone, with a keyboard and with a screen reader
 

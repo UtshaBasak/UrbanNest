@@ -9,6 +9,9 @@ The site was rebuilt, and is live at <https://urbannest-bd.onrender.com>.
 
 ### Added
 
+- Your last searches and popular places under the search box, and searching by voice
+- A welcome for new members, and invitations to friends
+- A list of what a new password needs, and a button back to the top of long pages
 - Insights for administrators: views, searches, areas and types over 7, 30 or 90 days
 - Errors in a browser reach the server's log, and every answer carries an `X-Request-Id`
 - A check on GitHub that each merge went live
@@ -75,6 +78,7 @@ The site was rebuilt, and is live at <https://urbannest-bd.onrender.com>.
 
 ### Fixed
 
+- The menu button did not fit beside the others on the smallest phones
 - Tenants' names, email addresses and phone numbers could be read by anyone
 - Two overlapping requests approved at the same moment could both succeed
 - Normal browsing could use up the limit on sign-in attempts

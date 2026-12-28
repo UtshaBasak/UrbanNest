@@ -116,6 +116,13 @@ token Cloudflare's widget gave. Each works once.
 | `PUT /notifications/read-all`, `/unread-all` | member | Marks all |
 | `DELETE /notifications/:id` | member | Removes one |
 
+## Invitations
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /invites` | member | How many you `sent`, how many `joined`, and how many are `left` today |
+| `POST /invites` | member with a confirmed address | `email`; writes to it once, and never says whether it has an account |
+
 ## Messages
 
 Each booking has one conversation, open to its tenant and the owner of the property only.
@@ -217,6 +224,7 @@ All of these are for administrators. The lists take `search`.
 | --- | --- |
 | `GET /api/stats` | Public counts for the home page |
 | `POST /api/searches` | Notes a search somebody sent, without who: `text` |
+| `GET /api/searches/popular` | Places and kinds that several people looked for and found |
 | `POST /api/client-errors` | Writes an error from a browser to the log: `message`, `stack`, `page` |
 | `GET /health` | State of the server and the database, and the deployed commit |
 | `GET /sitemap.xml`, `/robots.txt`, `/llms.txt`, `/.well-known/security.txt` | For search engines and researchers |

@@ -35,6 +35,7 @@ built site from the same address.
 | `wrongpasswords` | Wrong tries for an address, under a hash, for 15 minutes | key |
 | `contentreports` | A request to look at a listing or review | one open per person and target |
 | `searchlogs` | Searches people sent, without who, for 90 days | key |
+| `invites` | Invitations, with the address as a keyed hash | address |
 | `watches` | A tenant who waits for a listing to be free | listing and person |
 | `propertyviews` | One look at a listing, under a daily hash, for 90 days | key |
 | `reports` | A request to an administrator to read one conversation | one open per person |
