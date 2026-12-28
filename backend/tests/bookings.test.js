@@ -6,13 +6,17 @@ import { settleBookings } from '../utils/bookingLifecycle.js';
 import { createBooking, createProperty, createUser, daysFromNow, signedIn } from './helpers/app.js';
 
 const statusOf = async ({ _id }) => (await Property.findById(_id)).availabilityStatus;
-const ask = (tenant, property, from, to, extra = {}) =>
-  tenant.post('/api/bookings', {
+const ask = (tenant, property, from, to, extra = {}) => {
+  // From one reading of the clock: a millisecond between two would count as another day
+  const start = daysFromNow(from);
+  const end = new Date(start.getTime() + (to - from) * 24 * 60 * 60 * 1000);
+  return tenant.post('/api/bookings', {
     property: String(property._id),
-    startDate: daysFromNow(from).toISOString(),
-    endDate: daysFromNow(to).toISOString(),
+    startDate: start.toISOString(),
+    endDate: end.toISOString(),
     ...extra,
   });
+};
 
 describe('asking to book', () => {
   it('charges by the day and tells the owner', async () => {
