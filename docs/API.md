@@ -22,7 +22,7 @@ and "its author" include administrators unless noted.
 | `POST /auth/logout` | everyone | Signs out |
 | `GET /auth/session` | everyone | The signed-in account, or `null` |
 | `GET /auth/me` | member | The signed-in account |
-| `PUT /auth/me` | member | Changes `name`, `phone`, `profileImage`, `language` (`en`, `bn`) or `mutedEmails` (`bookings`, `messages`, `rent`, `reviews`, `searches`, `viewings`) |
+| `PUT /auth/me` | member | Changes `name`, `phone`, `profileImage`, `language` (`en`, `bn`) or `mutedEmails` (`announcements`, `bookings`, `messages`, `rent`, `reviews`, `searches`, `viewings`) |
 | `PUT /auth/password` | member | `currentPassword`, `newPassword`; signs out other devices |
 | `POST /auth/confirmation` | member | Sends the link that confirms the address again |
 | `POST /auth/confirm-email` | everyone | `token` from that link |
@@ -167,13 +167,24 @@ All of these are for administrators. The lists take `search`.
 | --- | --- |
 | `GET /admin/stats` | Counts, bookings by status and six months of activity |
 | `GET /admin/owners`, `/admin/tenants` | Accounts, with contact details |
-| `GET /admin/properties` | Live listings |
+| `GET /admin/properties` | Listings; `show` (`live`, `hidden` or `all`) |
 | `GET /admin/reviews` | Reviews and ratings together |
 | `PUT /users/:id/status` | `isActive`: turns an account off or on |
 | `GET /admin/verifications` | Requests to be checked; `status`, those waiting by default |
 | `PUT /admin/verifications/:id` | `decision` (`approve` or `reject`), `note` |
 | `GET /admin/reports` | Open reports with the last 30 messages of each |
 | `PUT /admin/reports/:id/close` | Closes one |
+| `PUT /admin/users/:id/verification` | Gives an owner the verified badge |
+| `GET /admin/admins` | The administrators |
+| `DELETE /admin/admins/:id` | Makes one an ordinary account again |
+| `PUT /admin/properties/:id/restore` | Brings a hidden listing back |
+| `GET /admin/bookings` | Every booking; `status` |
+| `PUT /admin/bookings/:id/cancel` | `reason`; tells both sides |
+| `GET /admin/viewings` | Visits to come that a tenant took |
+| `PUT /admin/viewings/:id/cancel` | Cancels one and tells both sides |
+| `GET /admin/announcements/audience` | How many people `audience` reaches |
+| `POST /admin/announcements` | `audience` (`everyone`, `owners`, `tenants`, or `one` with `user`), `title`, `message`, `link`, `byEmail` |
+| `GET /admin/activity` | What administrators did |
 | `DELETE /admin/users/:id/verification` | Takes the verified badge away |
 | `DELETE /admin/users/:id` | Deletes an account and its data |
 | `DELETE /admin/properties/:id` | Deletes a listing with its bookings and reviews |

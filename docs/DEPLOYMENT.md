@@ -54,8 +54,12 @@ A later push to `main` deploys by itself.
 
 ## 5. The administrator
 
-Run this on your own computer, with `MONGO_URI`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` for the live
-database in `backend/.env`:
+1. Put your address in `ADMIN_EMAILS` when Render asks for it. Several are separated by commas.
+2. Join on the site with that address, or sign in if you have an account.
+3. Choose **Send me the link** if no email came, and open the link in the same browser.
+
+The admin panel is then under **Dashboard**. This needs email. Without it, run this on your own
+computer, with `MONGO_URI`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` for the live database in `backend/.env`:
 
 ```bash
 npm run create-admin
@@ -67,6 +71,8 @@ Take them out again afterwards, so that local work does not reach the live datab
 
 - A free service sleeps after 15 minutes without visitors. The next visit takes up to a minute.
 - Set `SITE_URL` when you use a domain of your own.
+- If you run the site at home on the live database, set `SITE_URL` there to the live address too. Links
+  in emails you cause then open the live site.
 - Demo data cannot be added with `NODE_ENV=production`. That is on purpose.
 - The Docker image works on any other host: give it `MONGO_URI`, `JWT_SECRET` and the Cloudinary
   values.

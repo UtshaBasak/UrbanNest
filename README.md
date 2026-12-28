@@ -156,10 +156,13 @@ which takes a few minutes.
 
 ### For administrators
 
-- Activity over six months, bookings by status, and what is waiting
+- A panel with everything on the site: members, listings, bookings, viewings, leave requests, reviews
+  and owner checks. What is waiting has a number beside it.
+- Edit a member or change their role, switch an account off, give or take the verified badge
+- Edit any listing, change its status, hide it and bring it back; approve, decline or cancel a booking
+- Write to one member, all owners, all tenants or everyone, by notification and by email
 - Read a conversation that someone reported, and no other
-- Check owners who ask for the verified badge
-- Search members, listings and reviews; turn accounts off and on; remove what breaks the rules
+- A log of what every administrator did, kept for a year
 
 ### For everyone
 
@@ -202,7 +205,8 @@ npm run dev
 
 The site is at <http://localhost:5173> and the API at <http://localhost:5000/api>.
 
-To create the administrator, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env` and run
+To become administrator, put your address in `ADMIN_EMAILS`, join with it, and confirm it with the link
+in the email. Without email, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env` and run
 `npm run create-admin`. If the address already has an account, the script stops; add
 `-- --force-promote` to turn that account into the administrator and reset its password.
 
@@ -224,6 +228,7 @@ Settings go in `backend/.env`. [`backend/.env.example`](backend/.env.example) ex
 | `JWT_SECRET` | yes | | Long random text that signs the sign-in cookies |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | for a live site | | Where photos are stored. Without them they stay in the database. |
 | `SMTP_USER` with the three `GMAIL_` values, or with `SMTP_PASS` | for email | | The Gmail account that sends email. Without it the site sends none. |
+| `ADMIN_EMAILS` | for the admin panel | | Addresses of the administrators, separated by commas |
 | `PORT` | | `5000` | Port of the API |
 | `NODE_ENV` | | `development` | `production` turns on HTTPS-only cookies and origin checks |
 | `LOG_LEVEL` | | `info` | `fatal`, `error`, `warn`, `info` or `debug` |
