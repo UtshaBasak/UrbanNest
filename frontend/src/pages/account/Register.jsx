@@ -1,0 +1,144 @@
+import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { House, KeyRound } from 'lucide-react';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
+import { AuthLayout } from '../../components/AuthLayout';
+import { AvatarPicker } from '../../components/AvatarPicker';
+import { PasswordField } from '../../components/PasswordField';
+import { Alert } from '../../components/ui';
+import { Field } from '../../components/ui/Field';
+import { useAuth } from '../../context/AuthContext';
+import { PASSWORD_HINT, passwordProblem } from '../../utils/password';
+
+const ROLES = [
+  ['tenant', KeyRound, 'I want to rent', 'Book homes and review them'],
+  ['owner', House, 'I have a place to let', 'List homes and choose tenants'],
+];
+
+const Register = () => {
+  const { user, register } = useAuth();
+  const { state } = useLocation();
+  const [params] = useSearchParams();
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+    role: params.get('role') === 'owner' ? 'owner' : 'tenant',
+    profileImage: '',
+  });
+  const [checked, setChecked] = useState(false);
+  const join = useMutation({ mutationFn: register });
+  const fields = join.error?.fields || {};
+  const weak = checked ? passwordProblem(form.password) : '';
+  const set = (name) => (event) => setForm({ ...form, [name]: event.target.value });
+
+  if (user) return <Navigate to={state?.from || '/'} replace />;
+  return (
+    <AuthLayout title="Join UrbanNest" intro="It is free for tenants and owners.">
+      <form
+        className="space-y-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setChecked(true);
+          if (!passwordProblem(form.password)) join.mutate(form);
+        }}
+      >
+        {join.error && <Alert>{join.error.message}</Alert>}
+        <fieldset className="grid gap-3 sm:grid-cols-2">
+          <legend className="mb-1.5 text-sm font-semibold text-ink-soft">
+            What brings you here?
+          </legend>
+          {ROLES.map(([value, Icon, title, note]) => (
+            <label
+              key={value}
+              className="cursor-pointer rounded-2xl border p-4 transition has-checked:border-brand has-checked:bg-brand-tint has-focus-visible:outline-2 has-focus-visible:outline-brand"
+            >
+              <input
+                type="radio"
+                name="role"
+                value={value}
+                className="sr-only"
+                checked={form.role === value}
+                onChange={set('role')}
+              />
+              <Icon className="size-6 text-brand" aria-hidden="true" />
+              <span className="mt-2 block font-semibold">{title}</span>
+              <span className="block text-sm text-ink-muted">{note}</span>
+            </label>
+          ))}
+        </fieldset>
+        <Field
+          label="Full name"
+          autoComplete="name"
+          required
+          minLength={2}
+          maxLength={100}
+          value={form.name}
+          error={fields.name}
+          onChange={set('name')}
+        />
+        <Field
+          label="Email"
+          type="email"
+          autoComplete="email"
+          required
+          value={form.email}
+          error={fields.email}
+          onChange={set('email')}
+        />
+        <Field
+          label="Phone"
+          type="tel"
+          autoComplete="tel"
+          required
+          placeholder="+880 1XXX XXXXXX"
+          value={form.phone}
+          error={fields.phone}
+          hint={
+            form.role === 'owner'
+              ? 'Shown on your listings so tenants can call you'
+              : 'Private, except to an owner after you finish a stay with them'
+          }
+          onChange={set('phone')}
+        />
+        <PasswordField
+          label="Password"
+          autoComplete="new-password"
+          required
+          value={form.password}
+          error={weak || fields.password}
+          hint={PASSWORD_HINT}
+          onChange={set('password')}
+        />
+        <AvatarPicker
+          name={form.name}
+          value={form.profileImage}
+          onChange={(profileImage) => setForm({ ...form, profileImage })}
+        />
+        <button type="submit" className="btn btn-primary w-full" disabled={join.isPending}>
+          {join.isPending ? 'Creating your account…' : 'Create account'}
+        </button>
+        <p className="text-sm text-ink-muted">
+          By joining you agree to the{' '}
+          <Link className="link" to="/terms">
+            terms
+          </Link>{' '}
+          and the{' '}
+          <Link className="link" to="/privacy">
+            privacy policy
+          </Link>
+          .
+        </p>
+      </form>
+      <p className="mt-6 text-ink-muted">
+        Already a member?{' '}
+        <Link className="link" to="/login" state={state}>
+          Sign in
+        </Link>
+      </p>
+    </AuthLayout>
+  );
+};
+
+export default Register;

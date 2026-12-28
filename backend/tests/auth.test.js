@@ -92,6 +92,14 @@ describe('signing in', () => {
     expect((await tenant.get('/api/auth/me')).status).toBe(401);
   });
 
+  it('is reported by the session, which is empty for a visitor', async () => {
+    const visit = await (await visitor()).get('/api/auth/session');
+    expect([visit.status, visit.body.data.user]).toEqual([200, null]);
+    const tenant = await signedIn('tenant');
+    const { body } = await tenant.get('/api/auth/session');
+    expect(body.data.user.email).toBe(tenant.user.email);
+  });
+
   it('ends when the person signs out', async () => {
     const tenant = await signedIn('tenant');
     expect((await tenant.post('/api/auth/logout')).status).toBe(200);

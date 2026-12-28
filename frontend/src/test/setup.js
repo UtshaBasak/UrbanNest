@@ -1,0 +1,29 @@
+import '@testing-library/jest-dom/vitest';
+import { cleanup, configure } from '@testing-library/react';
+import { afterEach, beforeEach, vi } from 'vitest';
+
+// Pages are loaded on demand, and the first import of one can be slow
+configure({ asyncUtilTimeout: 5000 });
+
+// jsdom has no layout, so these exist but do nothing useful
+window.scrollTo = () => {};
+window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+if (!HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function close() {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  };
+}
+
+beforeEach(() => {
+  // A test that forgets to describe an answer fails, and never reaches the network
+  vi.stubGlobal('fetch', () => Promise.reject(new Error('Unexpected request')));
+});
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  vi.unstubAllGlobals();
+});

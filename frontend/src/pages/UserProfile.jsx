@@ -1,498 +1,120 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import {
-  User,
-  Mail,
-  Phone,
-  MapPin,
-  Calendar,
-  Star,
-  Building2,
-  ArrowLeft,
-  Edit,
-  Heart
-} from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Mail, Pencil, Phone, Star } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { useCanRate, useUserProfile, useUserRatings } from '../api/queries';
+import { FavouriteButton } from '../components/FavouriteButton';
+import { PropertyGrid } from '../components/PropertyCard';
+import { RateDialog } from '../components/RateDialog';
+import { ReviewItem } from '../components/ReviewItem';
+import { Seo } from '../components/Seo';
+import { Avatar, Badge, ErrorState, Spinner } from '../components/ui';
+import { RatingLine } from '../components/ui/Stars';
 import { useAuth } from '../context/AuthContext';
-import { getUser, getPropertiesByOwner, createUserRating, canRateUser, getMyFavourites, addFavourite, removeFavourite } from '../utils/api';
+import { formatDate, plural } from '../utils/format';
 
 const UserProfile = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const { user: currentUser } = useAuth();
-  const curId = currentUser?._id || currentUser?.id;
-  const [user, setUser] = useState(null);
-  const [properties, setProperties] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [canRate, setCanRate] = useState(false);
-  const [ratingSummary, setRatingSummary] = useState({ owner: { avg: 0, count: 0 }, tenant: { avg: 0, count: 0 } });
-  const [rateValue, setRateValue] = useState(5);
-  const [rateComment, setRateComment] = useState('');
-  const [rateLoading, setRateLoading] = useState(false);
-  const [tenantActivity, setTenantActivity] = useState({ bookingsCount: 0, reviewsCount: 0 });
-  const [isOwnerFavourited, setIsOwnerFavourited] = useState(false);
-  const [favLoading, setFavLoading] = useState(false);
-  const [showRatingForm, setShowRatingForm] = useState(false);
-  // Incremented per profile request so responses for a previous id are ignored
-  const requestRef = useRef(0);
+  const { user: me } = useAuth();
+  const [rating, setRating] = useState(false);
+  const { data, isPending, error, refetch } = useUserProfile(id);
+  const person = data?.user;
+  const isMe = me?.id === id;
+  const isMember = person && person.role !== 'admin';
+  const { data: canRate } = useCanRate(id, person?.role, Boolean(me && isMember && !isMe));
+  const { data: ratings } = useUserRatings(id, { limit: 3, context: person?.role });
 
-  const isOwnProfile = !!curId && String(curId) === String(id);
-
-  useEffect(() => {
-    setError('');
-    setShowRatingForm(false);
-    if (id) {
-      fetchUserProfile();
-    }
-    return () => {
-      requestRef.current += 1;
-    };
-  }, [id]);
-
-  // Initialize owner favourite state when viewing an owner and tenant is logged in
-  useEffect(() => {
-    const initFav = async () => {
-      try {
-        if (!currentUser || currentUser.role !== 'tenant') { setIsOwnerFavourited(false); return; }
-        if (!user || user.role !== 'owner') { setIsOwnerFavourited(false); return; }
-        if (!id) { setIsOwnerFavourited(false); return; }
-        const res = await getMyFavourites();
-        const favs = res.data?.favourites || [];
-        const has = favs.some(f => f.itemType === 'owner' && String(f.itemId) === String(id));
-        setIsOwnerFavourited(has);
-      } catch {
-        setIsOwnerFavourited(false);
-      }
-    };
-    initFav();
-  }, [curId, currentUser?.role, user?.role, id]);
-
-  const toggleOwnerFavourite = async () => {
-    if (!currentUser) { navigate('/login'); return; }
-    if (currentUser.role !== 'tenant') { alert('Only tenants can use favourites'); return; }
-    try {
-      setFavLoading(true);
-      if (isOwnerFavourited) {
-        await removeFavourite({ itemType: 'owner', itemId: id });
-        setIsOwnerFavourited(false);
-        alert('Removed owner from favourites');
-      } else {
-        await addFavourite({ itemId: id, itemType: 'owner' });
-        setIsOwnerFavourited(true);
-        alert('Owner added to favourites');
-      }
-    } catch (e) {
-      alert(e?.message || 'Failed to update favourite');
-    } finally {
-      setFavLoading(false);
-    }
-  };
-
-  const fetchUserProfile = async () => {
-    const requestId = ++requestRef.current;
-    const isStale = () => requestId !== requestRef.current;
-    try {
-      setLoading(true);
-      setError('');
-
-      // Always fetch to get fresh data and rating summary
-      const response = await getUser(id);
-      if (isStale()) return;
-      const fetchedUser = response.data.user;
-
-      // Set profile fields
-      setUser(fetchedUser);
-
-      // Rating summary
-      if (response.data.ratingSummary) {
-        setRatingSummary(response.data.ratingSummary);
-      } else {
-        setRatingSummary({ owner: { avg: 0, count: 0 }, tenant: { avg: 0, count: 0 } });
-      }
-
-      // Tenant activity counts
-      if (response.data.tenantActivity) {
-        setTenantActivity(response.data.tenantActivity);
-      } else {
-        setTenantActivity({ bookingsCount: 0, reviewsCount: 0 });
-      }
-
-      // Load owner properties using fetched user id
-      if (fetchedUser?.role === 'owner') {
-        try {
-          const ownerId = fetchedUser._id || fetchedUser.id;
-          const propertiesResponse = await getPropertiesByOwner(ownerId);
-          if (isStale()) return;
-          setProperties(propertiesResponse.data.properties || []);
-        } catch (error) {
-          if (isStale()) return;
-          console.error('Error fetching properties:', error);
-          setProperties([]);
-        }
-      } else {
-        setProperties([]);
-      }
-
-    } catch (error) {
-      if (isStale()) return;
-      setError('Failed to fetch user profile');
-      console.error('Error fetching user profile:', error);
-    } finally {
-      if (!isStale()) setLoading(false);
-    }
-  };
-
-  // Check eligibility to rate when viewing someone else's profile
-  useEffect(() => {
-    let cancelled = false;
-    const check = async () => {
-      try {
-        if (!currentUser || !id || !user?.role || (String(curId) === String(id))) {
-          setCanRate(false);
-          return;
-        }
-        const ctx = (user?.role === 'owner') ? 'owner' : 'tenant';
-        const res = await canRateUser(id, ctx);
-        if (!cancelled) setCanRate(!!res.data?.canRate);
-      } catch (e) {
-        if (!cancelled) setCanRate(false);
-      }
-    };
-    check();
-    return () => {
-      cancelled = true;
-    };
-    // re-check when target user role or id/currentUser changes
-  }, [id, curId, user?.role]);
-
-  const submitRating = async (e) => {
-    e.preventDefault();
-    if (!currentUser || String(curId) === String(id)) return;
-    try {
-      setRateLoading(true);
-      await createUserRating({
-        rateeId: id,
-        rating: Number(rateValue),
-        comment: rateComment,
-        context: (user?.role === 'owner') ? 'owner' : 'tenant',
-      });
-      setRateComment('');
-      await fetchUserProfile();
-      alert('Rating submitted');
-    } catch (err) {
-      console.error('Submit rating error', err);
-      alert(err?.message || 'Failed to submit rating');
-    } finally {
-      setRateLoading(false);
-    }
-  };
-
-  if (loading) {
+  if (isPending) return <Spinner />;
+  if (error) {
     return (
-      <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="animate-pulse">
-            <div className="h-8 bg-neutral-200 dark:bg-neutral-700 rounded-sm w-1/4 mb-6"></div>
-            <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-md p-6 mb-6">
-              <div className="flex items-center gap-6">
-                <div className="w-24 h-24 bg-neutral-200 dark:bg-neutral-700 rounded-full"></div>
-                <div className="flex-1 space-y-2">
-                  <div className="h-6 bg-neutral-200 dark:bg-neutral-700 rounded-sm w-1/3"></div>
-                  <div className="h-4 bg-neutral-200 dark:bg-neutral-700 rounded-sm w-1/2"></div>
-                  <div className="h-4 bg-neutral-200 dark:bg-neutral-700 rounded-sm w-1/4"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div className="wrap py-16">
+        <Seo title="Profile not found" noIndex />
+        <ErrorState heading="h1" error={error} onRetry={refetch} />
       </div>
     );
   }
-
-  if (error || !user) {
-    return (
-      <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <div className="text-red-600 dark:text-red-400 text-lg mb-4">
-              {error || 'User not found'}
-            </div>
-            <button
-              onClick={() => navigate(-1)}
-              className="text-cyan-600 dark:text-cyan-400 hover:underline"
-            >
-              Go Back
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
+  const summary = data.ratingSummary[person.role];
   return (
-    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back
-          </button>
-          <div className="flex items-center gap-3">
-          {isOwnProfile && (
-            <button
-              onClick={() => navigate('/profile-settings')}
-              className="inline-flex items-center px-3 py-2 rounded-lg bg-white dark:bg-neutral-800 shadow-md hover:shadow-lg transition-shadow text-sm font-medium text-neutral-700 dark:text-neutral-200"
-            >
-              <Edit className="h-4 w-4 mr-2" />
-              Edit Profile
-            </button>
-          )}
-          {!isOwnProfile && user?.role === 'owner' && currentUser?.role === 'tenant' && (
-            <button
-              onClick={toggleOwnerFavourite}
-              disabled={favLoading}
-              aria-label={isOwnerFavourited ? 'Remove favourite owner' : 'Add favourite owner'}
-              className="p-2 rounded-lg bg-white dark:bg-neutral-800 shadow-md hover:shadow-lg transition-shadow"
-              title={isOwnerFavourited ? 'Remove from favourites' : 'Add to favourites'}
-            >
-              <Heart className={`h-5 w-5 ${isOwnerFavourited ? 'text-red-500 fill-current' : 'text-neutral-600 dark:text-neutral-400'}`} />
-            </button>
-          )}
+    <div className="wrap py-10">
+      <Seo title={person.name} noIndex={person.role !== 'owner'} />
+      <header className="card flex flex-wrap items-center gap-6 p-6 sm:p-8">
+        <Avatar person={person} className="size-24 text-3xl" />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-3xl">{person.name}</h1>
+            <Badge tone="info" className="capitalize">
+              {person.role}
+            </Badge>
           </div>
-        </div>
-
-        {/* Two-column Layout: Left = Profile, Right = Details/Properties */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 items-start content-start">
-          {/* Profile Card (Left) */}
-          <div className="md:col-span-1 bg-white dark:bg-neutral-800 rounded-lg shadow-md p-6 min-w-0 z-10">
-              <div>
-                <div className="flex items-center gap-6 mb-4">
-                  <div className="shrink-0">
-                    <div className="w-24 h-24 bg-cyan-100 dark:bg-cyan-900 rounded-full flex items-center justify-center">
-                      {user.profileImage ? (
-                        <img
-                          src={user.profileImage}
-                          alt={user.name}
-                          className="w-24 h-24 rounded-full object-cover"
-                        />
-                      ) : (
-                        <User className="h-12 w-12 text-cyan-600 dark:text-cyan-400" />
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex-1">
-                    <h1 className="text-2xl font-bold text-neutral-900 dark:text-white mb-2">
-                      {user.name}
-                    </h1>
-                    <div className="space-y-2">
-                      <div className="flex items-center text-neutral-600 dark:text-neutral-400">
-                        <Mail className="h-4 w-4 mr-2" />
-                        {user.email}
-                      </div>
-                      {user.phone && (
-                        <div className="flex items-center text-neutral-600 dark:text-neutral-400">
-                          <Phone className="h-4 w-4 mr-2" />
-                          {user.phone}
-                        </div>
-                      )}
-                      <div className="flex items-center text-neutral-600 dark:text-neutral-400">
-                        <User className="h-4 w-4 mr-2" />
-                        <span className="capitalize">{user.role}</span>
-                      </div>
-                      <div className="flex items-center text-neutral-600 dark:text-neutral-400">
-                        <Calendar className="h-4 w-4 mr-2" />
-                        Joined {new Date(user.createdAt).toLocaleDateString()}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Rating Summary */}
-                <div className="flex items-center justify-between text-neutral-700 dark:text-neutral-200 mt-2">
-                  <Star className="h-4 w-4 mr-2 text-yellow-400" />
-                  <div className="flex-1">
-                    {user.role === 'owner' ? (
-                      <span>
-                        Owner Rating: {Number(ratingSummary.owner.avg || 0).toFixed(1)}
-                        <span className="text-neutral-500 dark:text-neutral-400">
-                          ({ratingSummary.owner.count || 0})
-                        </span>
-                      </span>
-                    ) : (
-                      <span>
-                        Tenant Rating: {Number(ratingSummary.tenant.avg || 0).toFixed(1)}
-                        <span className="text-neutral-500 dark:text-neutral-400">
-                          ({ratingSummary.tenant.count || 0})
-                        </span>
-                      </span>
-                    )}
-                  </div>
-                  <div className="ml-4 flex gap-2">
-                    <button
-                      onClick={() => navigate(`/users/${id}/ratings`)}
-                      className="inline-flex items-center justify-center rounded-md border border-neutral-300 dark:border-neutral-600 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-700 py-1.5 px-3 text-xs font-medium"
-                    >
-                      View Rating Details
-                    </button>
-                    {/* Evaluate button (only when eligible to rate this user) */}
-                    {canRate && !isOwnProfile && (
-                      <button
-                        onClick={() => setShowRatingForm(!showRatingForm)}
-                        className="inline-flex items-center justify-center rounded-md bg-cyan-600 hover:bg-cyan-700 text-white py-1.5 px-3 text-xs font-medium transition-colors"
-                      >
-                        <Star className="h-3 w-3 mr-1" />
-                        {showRatingForm ? 'Cancel Evaluation' : `Evaluate ${user.role === 'owner' ? 'Owner' : 'Tenant'}`}
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Rating Form (only if eligible to rate and form is shown) */}
-                {canRate && !isOwnProfile && showRatingForm && (
-                  <div className="mt-6 border-t border-neutral-200 dark:border-neutral-700 pt-4">
-                    <h3 className="text-sm font-semibold text-neutral-900 dark:text-white mb-2">
-                      Evaluate {user.role === 'owner' ? 'Owner' : 'Tenant'}
-                    </h3>
-                    <form onSubmit={submitRating} className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <label className="text-sm text-neutral-600 dark:text-neutral-300">
-                          Rating
-                        </label>
-                        <select
-                          value={rateValue}
-                          onChange={(e) => setRateValue(e.target.value)}
-                          className="border border-neutral-300 dark:border-neutral-600 rounded-sm px-2 py-1 bg-transparent"
-                        >
-                          {[5, 4, 3, 2, 1].map((v) => (
-                            <option key={v} value={v}>
-                              {v}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <textarea
-                        value={rateComment}
-                        onChange={(e) => setRateComment(e.target.value)}
-                        placeholder="Optional comment"
-                        className="w-full border border-neutral-300 dark:border-neutral-600 rounded-sm p-2 bg-transparent text-sm"
-                        rows={3}
-                      />
-                      <button
-                        type="submit"
-                        disabled={rateLoading}
-                        className="w-full inline-flex items-center justify-center rounded-md bg-cyan-600 hover:bg-cyan-700 text-white py-2 px-3 text-sm font-medium disabled:opacity-50"
-                      >
-                        {rateLoading ? 'Submitting...' : 'Submit Rating'}
-                      </button>
-                    </form>
-                  </div>
-                )}
-              </div>
-          </div>
-
-          {/* Right Column: Owner Details (Properties or Activity) */}
-          <div className="md:col-span-2 space-y-6 self-start min-w-0 relative z-0">
-            {/* Properties Section (for owners) */}
-            {user.role === 'owner' && (
-              <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-md p-6 relative">
-                <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-xl font-semibold text-neutral-900 dark:text-white">
-                    {isOwnProfile ? 'My Properties' : `${user.name}'s Properties`}
-                  </h2>
-                  <div className="flex items-center text-neutral-600 dark:text-neutral-400">
-                    <Building2 className="h-4 w-4 mr-1" />
-                    {properties.length} {properties.length === 1 ? 'Property' : 'Properties'}
-                  </div>
-                </div>
-
-                {properties.length === 0 ? (
-                  <div className="text-center py-8">
-                    <Building2 className="h-12 w-12 text-neutral-400 mx-auto mb-4" />
-                    <p className="text-neutral-500 dark:text-neutral-400">
-                      {isOwnProfile ? "You haven't added any properties yet." : "This user hasn't added any properties yet."}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {properties.map((property) => (
-                      <div
-                        key={property._id}
-                        onClick={() => navigate(`/property/${property._id}`)}
-                        className="cursor-pointer border border-neutral-200 dark:border-neutral-700 rounded-lg overflow-hidden hover:shadow-md transition-shadow"
-                      >
-                        <img
-                          src={property.images?.[0] || '/placeholder.svg'}
-                          alt={property.title}
-                          className="w-full h-40 object-cover"
-                        />
-                        <div className="p-4">
-                          <h3 className="font-medium text-neutral-900 dark:text-white mb-1 line-clamp-1">
-                            {property.title}
-                          </h3>
-                          <div className="flex items-center text-neutral-600 dark:text-neutral-400 mb-2">
-                            <MapPin className="h-3 w-3 mr-1" />
-                            <span className="text-sm line-clamp-1">{property.location}</span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <div className="text-lg font-semibold text-cyan-600 dark:text-cyan-400">
-                              	৳{property.price?.toLocaleString()}
-                              <span className="text-xs font-normal text-neutral-500 dark:text-neutral-400">/month</span>
-                            </div>
-                            {(() => {
-                              const status = property.availabilityStatus || property.availability;
-                              return (
-                                <span className={`px-2 py-1 text-xs font-medium rounded-full ${
-                                  status === 'Available'
-                                    ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                                    : status === 'Booked'
-                                    ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                                    : 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200'
-                                }`}>
-                                  {status}
-                                </span>
-                              );
-                            })()}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-muted">
+            {summary && (
+              <RatingLine value={summary.avg} count={summary.count} empty="No ratings yet" />
             )}
-
-            {/* Activity Section (for tenants) */}
-            {user.role !== 'owner' && (
-              <div className="bg-white dark:bg-neutral-800 rounded-lg shadow-md p-6">
-                <h2 className="text-xl font-semibold text-neutral-900 dark:text-white mb-4">
-                  Activity
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="text-center p-4 bg-neutral-50 dark:bg-neutral-700 rounded-lg">
-                    <div className="text-2xl font-bold text-neutral-900 dark:text-white">{tenantActivity.bookingsCount || 0}</div>
-                    <div className="text-sm text-neutral-600 dark:text-neutral-400">Bookings</div>
-                  </div>
-                  <div className="text-center p-4 bg-neutral-50 dark:bg-neutral-700 rounded-lg">
-                    <div className="text-2xl font-bold text-neutral-900 dark:text-white">{tenantActivity.reviewsCount || 0}</div>
-                    <div className="text-sm text-neutral-600 dark:text-neutral-400">Reviews</div>
-                  </div>
-                  <div className="text-center p-4 bg-neutral-50 dark:bg-neutral-700 rounded-lg">
-                    <div className="text-2xl font-bold text-neutral-900 dark:text-white flex items-center justify-center gap-2">
-                      <Star className="h-6 w-6 text-yellow-400" />
-                      <span>{Number(ratingSummary.tenant?.avg || 0).toFixed(1)}</span>
-                    </div>
-                    <div className="text-sm text-neutral-600 dark:text-neutral-400">Avg Rating (as Tenant)</div>
-                  </div>
-                </div>
-              </div>
+            <span>Joined {formatDate(person.createdAt)}</span>
+            {data.tenantActivity && (
+              <span>{plural(data.tenantActivity.bookingsCount, 'stay')}</span>
+            )}
+            {data.tenantActivity && (
+              <span>{plural(data.tenantActivity.reviewsCount, 'review')} written</span>
+            )}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+            {person.phone && (
+              <a className="link inline-flex items-center gap-2" href={`tel:${person.phone}`}>
+                <Phone className="size-4" aria-hidden="true" /> {person.phone}
+              </a>
+            )}
+            {person.email && (
+              <a
+                className="link inline-flex items-center gap-2 break-all"
+                href={`mailto:${person.email}`}
+              >
+                <Mail className="size-4" aria-hidden="true" /> {person.email}
+              </a>
             )}
           </div>
         </div>
-      </div>
+        <div className="flex items-center gap-3">
+          {isMe && (
+            <Link to="/profile-settings" className="btn btn-outline">
+              <Pencil className="size-4" aria-hidden="true" /> Edit
+            </Link>
+          )}
+          {canRate && (
+            <button type="button" className="btn btn-primary" onClick={() => setRating(true)}>
+              <Star className="size-4" aria-hidden="true" /> Rate
+            </button>
+          )}
+          {person.role === 'owner' && !isMe && <FavouriteButton itemType="owner" itemId={id} />}
+        </div>
+      </header>
+      {canRate && <RateDialog person={person} open={rating} onClose={() => setRating(false)} />}
+
+      {data.properties.length > 0 && (
+        <section className="mt-12">
+          <div className="mb-6 flex items-end justify-between gap-3">
+            <h2 className="text-2xl">Listings</h2>
+            <Link to={`/owners/${id}/properties`} className="link inline-flex items-center gap-1.5">
+              See all <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <PropertyGrid properties={data.properties.slice(0, 4)} />
+        </section>
+      )}
+      {ratings?.ratings.length > 0 && (
+        <section className="mt-12 max-w-3xl">
+          <h2 className="text-2xl">What people say</h2>
+          <ul className="divide-y">
+            {ratings.ratings.map((item) => (
+              <ReviewItem key={item._id} {...item} person={item.rater} />
+            ))}
+          </ul>
+          {ratings.pagination.total > 3 && (
+            <Link to={`/users/${id}/ratings`} className="btn btn-outline btn-sm mt-2">
+              Read all {ratings.pagination.total}
+            </Link>
+          )}
+        </section>
+      )}
     </div>
   );
 };

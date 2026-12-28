@@ -55,7 +55,7 @@ jobs:
       - run: npm test
 
   frontend:
-    name: Frontend (build)
+    name: Frontend (lint + tests + build)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -71,4 +71,6 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm test
       - run: npm run build

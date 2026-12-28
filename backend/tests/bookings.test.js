@@ -135,6 +135,10 @@ describe('the list of bookings', () => {
     for (const person of [owner, tenant]) {
       const { body } = await person.get('/api/bookings/my').expect(200);
       expect(body.data.pagination.total).toBe(1);
+      expect(body.data.bookings[0].tenant).toEqual({
+        _id: String(tenant.user._id),
+        name: tenant.user.name,
+      });
       expect(body.data.bookings[0].property.images[0]).toMatch(/^\/api\/properties\//);
     }
     expect((await tenant.get('/api/bookings/my?status=nonsense')).status).toBe(400);

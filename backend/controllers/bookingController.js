@@ -49,7 +49,8 @@ const assertFree = async (property, period, exceptId) => {
 
 const populateBooking = (query) =>
   query
-    .populate('tenant', 'name email phone')
+    // By name only: contact details open up on the tenant's profile after a finished stay
+    .populate('tenant', 'name')
     .populate({
       path: 'property',
       select: PROPERTY_CARD_SELECT,
