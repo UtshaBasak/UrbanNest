@@ -202,3 +202,25 @@ describe('recommendations', () => {
     expect(suggested.body.data.map((p) => p.title)).toEqual(['Alike', 'Elsewhere']);
   });
 });
+
+describe('the map', () => {
+  it('finds homes in an area, and leaves out the ones without a place', async () => {
+    const owner = await createUser('owner');
+    const dhaka = { latitude: 23.75, longitude: 90.37 };
+    await createProperty(owner, { title: 'In Dhaka', ...dhaka });
+    await createProperty(owner, { title: 'Dear one', ...dhaka, price: 90000 });
+    await createProperty(owner, { title: 'In Sylhet', latitude: 24.9, longitude: 91.87 });
+    await createProperty(owner, { title: 'Somewhere' });
+    const find = async (query) =>
+      (await request(app).get(`/api/properties${query}`).expect(200)).body.data.properties
+        .map(({ title }) => title)
+        .sort();
+
+    expect(await find('/map')).toEqual(['Dear one', 'In Dhaka', 'In Sylhet']);
+    expect(await find('/map?area=23,90,24,91&maxPrice=50000')).toEqual(['In Dhaka']);
+    expect(await find('?area=24,91,25,92')).toEqual(['In Sylhet']);
+    for (const area of ['1,2,3', 'a,b,c,d', '1,2,3,4,5']) {
+      expect((await request(app).get(`/api/properties/map?area=${area}`)).status).toBe(400);
+    }
+  });
+});
