@@ -68,6 +68,28 @@ describe('in production', () => {
   });
 });
 
+describe('rate limits', () => {
+  const VISITOR = '198.51.100.10';
+  const PROXIES = '192.0.2.178, 10.0.0.7';
+  // The limiter names whom it counted in this header, as a short hash
+  const countedAs = async (site, forwarded) => {
+    const { headers } = await request(site)
+      .get('/api/auth/options')
+      .set('X-Forwarded-For', forwarded);
+    return /pk=:([^:]+):/.exec(headers['ratelimit-policy'])[1];
+  };
+
+  it('count each visitor to Render, whatever address they claim', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('RENDER', 'true');
+    const site = createApp({ clientDir: 'no-build-here' });
+    const visitorKey = await countedAs(site, `${VISITOR}, ${PROXIES}`);
+    expect(await countedAs(site, `${VISITOR}, 192.0.2.9, 10.0.0.8`)).toBe(visitorKey);
+    expect(await countedAs(site, `203.0.113.61, ${VISITOR}, ${PROXIES}`)).toBe(visitorKey);
+    expect(await countedAs(site, `198.51.100.11, ${PROXIES}`)).not.toBe(visitorKey);
+  });
+});
+
 describe('the built site', () => {
   const withBuild = () => {
     const clientDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nest-'));

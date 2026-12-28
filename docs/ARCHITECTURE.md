@@ -9,6 +9,7 @@ built site from the same address.
    [`app.js`](../backend/app.js) builds the Express app without side effects, so tests can use it.
 2. Health checks are answered first, then plain HTTP is sent to HTTPS in production.
 3. Security headers, compression, logging, rate limits, the origin check and the CSRF check follow.
+   The limits count visitors by address, so the app has to know how many proxies stand in front of it.
 4. The route checks who is asking (`authenticateToken`, `authorize`, `checkOwnership`) and what they
    sent (`validate`).
 5. The controller does the work. When it refuses, it throws an `HttpError`, and the error handler

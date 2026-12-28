@@ -143,8 +143,9 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
   const app = express();
   app.disable('x-powered-by');
 
-  // One proxy hop (the hosting platform), so rate limits see the visitor's address
-  if (isProduction()) app.set('trust proxy', 1);
+  // How many proxies stand in front, so that rate limits count visitors and not proxies. Render has
+  // three: Cloudflare and two of its own. Trusting more would let a visitor make up an address.
+  if (isProduction()) app.set('trust proxy', process.env.RENDER ? 3 : 1);
 
   // Ahead of the redirect and the rate limits, so a health probe always gets an answer
   app.get(['/health', '/api/health'], health);
