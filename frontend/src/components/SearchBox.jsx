@@ -1,13 +1,22 @@
-import { useId, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search } from 'lucide-react';
-import { useProperties, useUsers } from '../api/queries';
+import { History, Mic, Search, TrendingUp } from 'lucide-react';
+import { usePopularSearches, useProperties, useUsers } from '../api/queries';
 import { useDebounced } from '../hooks/useDebounced';
+import { forgetSearches, useRecentSearches } from '../hooks/useStoredIds';
+import { useVoice } from '../hooks/useVoice';
 import { formatTaka } from '../utils/format';
 import { Avatar, Photo } from './ui';
 import { t } from '../i18n';
 
 const MIN_LETTERS = 2;
+
+const addressOf = (text) => `/properties?search=${encodeURIComponent(text)}`;
+const Sign = ({ icon: Icon }) => (
+  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-alt text-ink-muted">
+    <Icon className="size-4" aria-hidden="true" />
+  </span>
+);
 
 /** Search with suggestions: homes first, then people. Arrow keys, Enter and Escape work. */
 export const SearchBox = ({ placeholder = t('Search by area, title or ID') }) => {
@@ -21,7 +30,21 @@ export const SearchBox = ({ placeholder = t('Search by area, title or ID') }) =>
   const enabled = open && query.length >= MIN_LETTERS;
   const { data: homes } = useProperties({ search: query, limit: 5 }, { enabled });
   const { data: people } = useUsers({ search: query, limit: 3 }, { enabled });
-  const options = enabled
+  // Before anything is typed: what this person searched for, and what others search for
+  const recent = useRecentSearches();
+  const { data: popular = [] } = usePopularSearches(open && !text);
+  const ideas = [
+    ...recent.map((title) => ({ title, note: t('You searched for this'), icon: History })),
+    ...popular
+      .filter((title) => !recent.some((item) => item.toLowerCase() === title.toLowerCase()))
+      .map((title) => ({ title, note: t('Popular'), icon: TrendingUp })),
+  ].map(({ icon, ...idea }) => ({
+    ...idea,
+    id: idea.title,
+    to: addressOf(idea.title),
+    picture: <Sign icon={icon} />,
+  }));
+  const found = enabled
     ? [
         ...(homes?.properties || []).map((home) => ({
           id: home._id,
@@ -39,6 +62,8 @@ export const SearchBox = ({ placeholder = t('Search by area, title or ID') }) =>
         })),
       ]
     : [];
+  const showIdeas = open && !text;
+  const options = showIdeas ? ideas : found;
 
   const go = (to) => {
     setOpen(false);
@@ -46,10 +71,19 @@ export const SearchBox = ({ placeholder = t('Search by area, title or ID') }) =>
     setText('');
     navigate(to);
   };
+  const voice = useVoice(
+    useCallback(
+      (said) => {
+        setOpen(false);
+        if (said) navigate(addressOf(said));
+      },
+      [navigate]
+    )
+  );
   const submit = (event) => {
     event.preventDefault();
     if (options[active]) go(options[active].to);
-    else if (text.trim()) go(`/properties?search=${encodeURIComponent(text.trim())}`);
+    else if (text.trim()) go(addressOf(text.trim()));
   };
   const onKeyDown = (event) => {
     if (event.key === 'Escape') setOpen(false);
@@ -79,8 +113,8 @@ export const SearchBox = ({ placeholder = t('Search by area, title or ID') }) =>
         aria-autocomplete="list"
         aria-activedescendant={options[active] ? `${listId}-${active}` : undefined}
         autoComplete="off"
-        className="field rounded-full pl-10"
-        placeholder={placeholder}
+        className={`field rounded-full pl-10 ${voice.isPossible ? 'pr-12' : ''}`}
+        placeholder={voice.listening ? t('Speak now…') : placeholder}
         value={text}
         onFocus={() => setOpen(true)}
         onChange={(event) => {
@@ -90,6 +124,22 @@ export const SearchBox = ({ placeholder = t('Search by area, title or ID') }) =>
         }}
         onKeyDown={onKeyDown}
       />
+      {voice.isPossible && (
+        <button
+          type="button"
+          className={`icon-btn absolute top-1/2 right-0.5 -translate-y-1/2 ${voice.listening ? 'animate-pulse text-bad' : ''}`}
+          aria-label={voice.listening ? t('Stop listening') : t('Search by voice')}
+          aria-pressed={voice.listening}
+          onClick={voice.listening ? voice.stop : voice.start}
+        >
+          <Mic className="size-4.5" />
+        </button>
+      )}
+      {voice.failed && (
+        <p role="alert" className="absolute inset-x-0 top-full mt-1 pl-4 text-sm text-bad">
+          {t('That did not work. Allow the microphone in your browser, or type.')}
+        </p>
+      )}
       {options.length > 0 && (
         <ul
           id={listId}
@@ -117,6 +167,18 @@ export const SearchBox = ({ placeholder = t('Search by area, title or ID') }) =>
               </span>
             </li>
           ))}
+          {showIdeas && recent.length > 0 && (
+            <li role="presentation" className="px-2 pt-1">
+              <button
+                type="button"
+                className="link text-sm"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={forgetSearches}
+              >
+                {t('Forget my searches')}
+              </button>
+            </li>
+          )}
         </ul>
       )}
     </form>

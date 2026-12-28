@@ -70,9 +70,7 @@ const Searches = ({ title, rows, empty, withFound }) => (
             {text}
           </Link>
           <span className="shrink-0 text-sm text-ink-muted">
-            {withFound
-              ? t('{n}×, {found} found', { n: count, found })
-              : t('{n}×', { n: count })}
+            {withFound ? t('{n}×, {found} found', { n: count, found }) : t('{n}×', { n: count })}
           </span>
         </li>
       ))}

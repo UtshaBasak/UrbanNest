@@ -44,13 +44,13 @@ const CountDot = ({ count }) =>
     </span>
   ) : null;
 
-const ThemeButton = () => {
+const ThemeButton = ({ className = '' }) => {
   const { theme, toggleTheme } = useTheme();
   const Icon = theme === 'dark' ? Sun : Moon;
   return (
     <button
       type="button"
-      className="icon-btn"
+      className={`icon-btn ${className}`}
       onClick={toggleTheme}
       aria-label={theme === 'dark' ? t('Use light colours') : t('Use dark colours')}
     >
@@ -217,7 +217,8 @@ export const Header = () => {
             </Link>
           )}
           <LanguageButton />
-          <ThemeButton />
+          {/* On the smallest phones it is in the menu */}
+          <ThemeButton className={user ? 'max-[379px]:hidden' : ''} />
           {user && <AccountMenu key={here} user={user} onSignOut={signOut} />}
           {!user && !loading && (
             <div className="ml-2 hidden items-center gap-2 lg:flex">
@@ -248,6 +249,11 @@ export const Header = () => {
         >
           <div className="wrap space-y-1 pt-4">
             <SearchBox />
+            {user && (
+              <p className="flex items-center justify-between pt-2 pl-3 min-[380px]:hidden">
+                {t('Light or dark')} <ThemeButton />
+              </p>
+            )}
             <nav aria-label={t('Menu')} className="grid pt-3">
               {[
                 ...LINKS,

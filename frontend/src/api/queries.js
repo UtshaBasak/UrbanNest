@@ -68,6 +68,13 @@ export const useProperty = (id, options) =>
     enabled: Boolean(id),
     ...options,
   });
+export const usePopularSearches = (enabled) =>
+  useQuery({
+    queryKey: ['popular-searches'],
+    queryFn: async () => (await http.get('/searches/popular')).popular,
+    staleTime: 10 * 60_000,
+    enabled,
+  });
 /** Notes a search that was sent, for the administrators. Nobody has to know when that fails. */
 export const logSearch = (text) => {
   void http.post('/searches', { text: text.slice(0, 80) }).catch(() => {});

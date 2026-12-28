@@ -74,7 +74,7 @@ const Privacy = () => (
       <h2>{t('In your browser')}</h2>
       <p>
         {t(
-          'Three cookies are needed: one keeps you signed in for up to seven days, one protects forms against forged requests, and one remembers for a year that you signed in with this browser, so that we can tell you about a sign-in from another. Signing in with Google or with a code adds one for a few minutes. Your browser also remembers your light or dark choice, the properties you looked at recently, and the ones you are comparing. Those never leave your device.'
+          'Three cookies are needed: one keeps you signed in for up to seven days, one protects forms against forged requests, and one remembers for a year that you signed in with this browser, so that we can tell you about a sign-in from another. Signing in with Google or with a code adds one for a few minutes. Your browser also remembers your light or dark choice, the properties you looked at recently, the ones you are comparing, and your last five searches. Those never leave your device.'
         )}
       </p>
       <h2>{t('Photos')}</h2>
@@ -105,6 +105,18 @@ const Privacy = () => (
       <p>
         {t(
           'The forms to sign in, join and replace a password may use Cloudflare Turnstile to tell people from bots. It looks at your browser and your network address, not at what you type, and tells us only whether you passed.'
+        )}
+      </p>
+      <h2>{t('Searching by voice')}</h2>
+      <p>
+        {t(
+          'Only when you press the microphone: your browser turns your words into text, and may send the sound to its maker for that, such as Google or Apple. We get only the text.'
+        )}
+      </p>
+      <h2>{t('Invitations')}</h2>
+      <p>
+        {t(
+          'When a member invites you, we write to you once. We keep your address only in a scrambled form, so that we do not write again.'
         )}
       </p>
       <h2>{t('Maps')}</h2>
