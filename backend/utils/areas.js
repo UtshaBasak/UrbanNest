@@ -107,6 +107,10 @@ const FIRST_NAME = new Map(
 // "Gulshan, Dhaka" is about Gulshan, whichever comes first
 const CITIES = ['Dhaka', 'Chattogram', 'Sylhet', 'Khulna', 'Rajshahi'];
 
+/** The one name of a place or a kind of place, when the text is exactly that, or null. */
+export const knownName = (text) =>
+  AREAS.find((names) => names.some((name) => tidy(name) === tidy(text).trim()))?.[0] || null;
+
 /** One name for the place in an address, however it is spelled, or else its first part. */
 export const areaName = (address) => {
   const text = String(address || '');

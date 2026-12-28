@@ -1050,8 +1050,8 @@ export default {
   'We do not sell your data, show advertising, or pass what you do on to an analytics service.':
     'আমরা আপনার তথ্য বিক্রি করি না, বিজ্ঞাপন দেখাই না, আর আপনি কী করেন তা কোনো বিশ্লেষণ সেবাকে দিই না।',
   'In your browser': 'আপনার ব্রাউজারে',
-  'Three cookies are needed: one keeps you signed in for up to seven days, one protects forms against forged requests, and one remembers for a year that you signed in with this browser, so that we can tell you about a sign-in from another. Signing in with Google or with a code adds one for a few minutes. Your browser also remembers your light or dark choice, the properties you looked at recently, and the ones you are comparing. Those never leave your device.':
-    'তিনটি কুকি দরকার হয়: একটি আপনাকে সর্বোচ্চ সাত দিন সাইন ইন রাখে, একটি জাল অনুরোধ থেকে ফর্ম রক্ষা করে, আর একটি এক বছর মনে রাখে যে আপনি এই ব্রাউজার দিয়ে সাইন ইন করেছেন, যাতে অন্য ব্রাউজার থেকে সাইন ইন হলে আপনাকে জানাতে পারি। Google বা কোড দিয়ে সাইন ইন করলে কয়েক মিনিটের জন্য আরেকটি যোগ হয়। আপনার ব্রাউজার হালকা বা গাঢ় রং, সম্প্রতি দেখা প্রপার্টি আর তুলনার প্রপার্টিও মনে রাখে। সেগুলো কখনো আপনার ডিভাইসের বাইরে যায় না।',
+  'Three cookies are needed: one keeps you signed in for up to seven days, one protects forms against forged requests, and one remembers for a year that you signed in with this browser, so that we can tell you about a sign-in from another. Signing in with Google or with a code adds one for a few minutes. Your browser also remembers your light or dark choice, the properties you looked at recently, the ones you are comparing, and your last five searches. Those never leave your device.':
+    'তিনটি কুকি দরকার হয়: একটি আপনাকে সর্বোচ্চ সাত দিন সাইন ইন রাখে, একটি জাল অনুরোধ থেকে ফর্ম রক্ষা করে, আর একটি এক বছর মনে রাখে যে আপনি এই ব্রাউজার দিয়ে সাইন ইন করেছেন, যাতে অন্য ব্রাউজার থেকে সাইন ইন হলে আপনাকে জানাতে পারি। Google বা কোড দিয়ে সাইন ইন করলে কয়েক মিনিটের জন্য আরেকটি যোগ হয়। আপনার ব্রাউজার হালকা বা গাঢ় রং, সম্প্রতি দেখা প্রপার্টি, তুলনার প্রপার্টি আর শেষ পাঁচটি অনুসন্ধানও মনে রাখে। সেগুলো কখনো আপনার ডিভাইসের বাইরে যায় না।',
   'Photos you add are stored by Cloudinary, a photo hosting service, and removed there when you delete them. Your browser loads photos from there, or from another site that an owner linked to, and that site can see your network address.':
     'আপনার দেওয়া ছবি Cloudinary নামের একটি ছবি রাখার সেবায় থাকে, আর আপনি মুছলে সেখান থেকেও মুছে যায়। আপনার ব্রাউজার সেখান থেকে, অথবা মালিকের দেওয়া অন্য কোনো সাইটের লিংক থেকে ছবি আনে, আর সেই সাইট আপনার নেটওয়ার্ক ঠিকানা দেখতে পায়।',
   'Emails are sent through Gmail, so Google handles your address and the text of the email. You get notices only after you confirm your address, and you can switch them off in Settings.':
@@ -1220,4 +1220,36 @@ export default {
   'No searches in this period.': 'এই সময়ে কোনো অনুসন্ধান নেই।',
   'Searches that found nothing': 'যে অনুসন্ধানে কিছু মেলেনি',
   'Every search found something.': 'প্রতিটি অনুসন্ধানে কিছু মিলেছে।',
+
+  // Small extras
+  'You searched for this': 'আপনি এটি খুঁজেছিলেন',
+  Popular: 'জনপ্রিয়',
+  'Speak now…': 'এখন বলুন…',
+  'Stop listening': 'শোনা বন্ধ করুন',
+  'Search by voice': 'কথা বলে খুঁজুন',
+  'That did not work. Allow the microphone in your browser, or type.':
+    'কাজ হয়নি। ব্রাউজারে মাইক্রোফোনের অনুমতি দিন, অথবা লিখে খুঁজুন।',
+  'Forget my searches': 'আমার অনুসন্ধান মুছে ফেলুন',
+  '8 characters': '৮টি অক্ষর',
+  'a letter': 'একটি বর্ণ',
+  'a number': 'একটি সংখ্যা',
+  'Your password needs': 'পাসওয়ার্ডে লাগবে',
+  done: 'হয়েছে',
+  'Back to the top': 'ওপরে ফিরে যান',
+  'Light or dark': 'হালকা বা গাঢ়',
+  'Invite a friend': 'বন্ধুকে আমন্ত্রণ জানান',
+  'We send them one email with your name and a link to join, and tell you when they do.':
+    'আপনার নাম আর যোগ দেওয়ার লিংকসহ তাঁকে একটি ইমেইল পাঠাব, আর তিনি যোগ দিলে আপনাকে জানাব।',
+  'Their email': 'তাঁর ইমেইল',
+  'Send the invitation': 'আমন্ত্রণ পাঠান',
+  'If they are not here yet, an invitation is on its way':
+    'তিনি এখনো এখানে না থাকলে, আমন্ত্রণ পাঠানো হচ্ছে',
+  '{sent} invited, {joined} joined. {left} left today.':
+    '{sent} জনকে আমন্ত্রণ, {joined} জন যোগ দিয়েছেন। আজ আরও {left}টি পাঠানো যাবে।',
+  'Searching by voice': 'কথা বলে খোঁজা',
+  'Only when you press the microphone: your browser turns your words into text, and may send the sound to its maker for that, such as Google or Apple. We get only the text.':
+    'শুধু মাইক্রোফোন চাপলে: আপনার ব্রাউজার কথাকে লেখায় বদলায়, আর সেজন্য শব্দ তার নির্মাতার কাছে, যেমন Google বা Apple, পাঠাতে পারে। আমরা শুধু লেখাটি পাই।',
+  Invitations: 'আমন্ত্রণ',
+  'When a member invites you, we write to you once. We keep your address only in a scrambled form, so that we do not write again.':
+    'কোনো সদস্য আপনাকে আমন্ত্রণ জানালে আমরা একবার লিখি। আপনার ঠিকানা শুধু এলোমেলো রূপে রাখি, যাতে আবার না লিখি।',
 };

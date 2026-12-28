@@ -3,7 +3,7 @@ import Property from '../models/Property.js';
 import PropertyView from '../models/PropertyView.js';
 import SearchLog from '../models/SearchLog.js';
 import User from '../models/User.js';
-import { areaName } from '../utils/areas.js';
+import { areaName, knownName } from '../utils/areas.js';
 import { buildFilter } from '../utils/propertyFilter.js';
 import { pickAllowed } from '../utils/request.js';
 import { dailyCode } from '../utils/visitor.js';
@@ -22,6 +22,26 @@ export const logSearch = async (req, res) => {
     await SearchLog.updateOne({ key }, { $setOnInsert: entry }, { upsert: true });
   }
   res.status(204).end();
+};
+
+// GET /api/searches/popular (public): places and kinds that several people looked for and found.
+// Only names the site knows itself are shown, so nobody can put words on it by searching for them.
+export const getPopularSearches = async (req, res) => {
+  const searches = await SearchLog.aggregate([
+    { $match: { found: { $gt: 0 }, createdAt: { $gte: new Date(Date.now() - 30 * DAY_MS) } } },
+    { $group: { _id: '$text', visitors: { $addToSet: '$visitor' } } },
+  ]);
+  const visitorsOf = new Map();
+  for (const { _id: text, visitors } of searches) {
+    const name = knownName(text);
+    if (name) visitorsOf.set(name, new Set([...(visitorsOf.get(name) || []), ...visitors]));
+  }
+  const popular = [...visitorsOf]
+    .filter(([, visitors]) => visitors.size >= 2)
+    .sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]))
+    .slice(0, 6)
+    .map(([name]) => name);
+  res.set('Cache-Control', 'public, max-age=600').json({ data: { popular } });
 };
 
 const countBy = async (Model, match, field) => {

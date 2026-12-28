@@ -25,3 +25,14 @@ export const avatarRule = () =>
 
 export const languageRule = () =>
   body('language').optional().isIn(LANGUAGES).withMessage('Choose a language from the list');
+
+export const emailRule = () =>
+  body('email')
+    .isString()
+    .isEmail()
+    .normalizeEmail({
+      gmail_remove_dots: false,
+      gmail_remove_subaddress: false,
+      gmail_convert_googlemaildotcom: false,
+    })
+    .withMessage('Please enter a valid email');

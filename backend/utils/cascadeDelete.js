@@ -19,6 +19,7 @@ import RentPayment from '../models/RentPayment.js';
 import ContentReport from '../models/ContentReport.js';
 import PropertyView from '../models/PropertyView.js';
 import Watch from '../models/Watch.js';
+import Invite from '../models/Invite.js';
 import Report from '../models/Report.js';
 import Viewing from '../models/Viewing.js';
 import { closeViewings, releaseViewings } from './viewings.js';
@@ -106,6 +107,7 @@ const deleteUserCascade = async (user, session) => {
   await Notification.deleteMany({ user: userId }).session(session);
   await AccountToken.deleteMany({ user: userId }).session(session);
   await AccountSafety.deleteMany({ user: userId }).session(session);
+  await Invite.deleteMany({ from: userId }).session(session);
   await SignInCode.deleteMany({ user: userId }).session(session);
   await SavedSearch.deleteMany({ user: userId }).session(session);
   await VerificationRequest.deleteMany({ owner: userId }).session(session);

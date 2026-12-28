@@ -1,7 +1,7 @@
 import express from 'express';
 import { body } from 'express-validator';
 import { logClientError } from '../controllers/clientErrorController.js';
-import { logSearch } from '../controllers/insightController.js';
+import { getPopularSearches, logSearch } from '../controllers/insightController.js';
 import {
   getLlmsTxt,
   getStats,
@@ -22,6 +22,7 @@ signalRouter.post(
   ]),
   logSearch
 );
+signalRouter.get('/searches/popular', getPopularSearches);
 signalRouter.post('/client-errors', logClientError);
 
 export const statsRouter = express.Router();

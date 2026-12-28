@@ -10,7 +10,7 @@ import { Alert } from '../../components/ui';
 import { Field } from '../../components/ui/Field';
 import { useAuth } from '../../context/AuthContext';
 import { useBotCheck } from '../../hooks/useBotCheck';
-import { PASSWORD_HINT, passwordProblem } from '../../utils/password';
+import { passwordProblem } from '../../utils/password';
 import { rich, t } from '../../i18n';
 
 const Register = () => {
@@ -70,7 +70,7 @@ const Register = () => {
           required
           value={form.password}
           error={weak || fields.password}
-          hint={PASSWORD_HINT}
+          rules
           onChange={set('password')}
         />
         <AvatarPicker

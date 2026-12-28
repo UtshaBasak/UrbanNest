@@ -5,6 +5,7 @@ import AccountSafety from '../models/AccountSafety.js';
 import AccountToken from '../models/AccountToken.js';
 import User from '../models/User.js';
 import { HttpError, badRequest, conflict } from '../utils/httpError.js';
+import { welcome } from '../utils/invites.js';
 import { leaveNote, readNote, removeNote } from '../utils/notes.js';
 import { completeSignIn, passFirstStep } from '../utils/signInSafety.js';
 import { loadAccount } from './authController.js';
@@ -137,6 +138,7 @@ export const joinWithGoogle = async (req, res) => {
   });
   removeNote(res, JOIN);
   await completeSignIn(req, res, user._id);
+  await welcome(await User.findById(user._id).select('name email role').lean());
   res.status(201).json({
     message: 'Welcome to UrbanNest',
     data: { user: await loadAccount(user._id) },

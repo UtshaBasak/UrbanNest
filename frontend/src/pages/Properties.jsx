@@ -12,6 +12,7 @@ import { PropertyGrid } from '../components/PropertyCard';
 import { Seo } from '../components/Seo';
 import { EmptyState, ErrorState, PageHeader, Pager } from '../components/ui';
 import { Field, SelectField } from '../components/ui/Field';
+import { rememberSearch } from '../hooks/useStoredIds';
 import { isHome } from '../utils/kinds';
 import { useAuth } from '../context/AuthContext';
 import { formatNumber, formatTaka, plural } from '../utils/format';
@@ -186,7 +187,9 @@ const Properties = () => {
   const active = Object.entries(applied).filter(([, value]) => value);
   const total = data?.pagination.total;
   useEffect(() => {
-    if (applied.search) logSearch(applied.search);
+    if (!applied.search) return;
+    logSearch(applied.search);
+    rememberSearch(applied.search);
   }, [applied.search]);
 
   return (

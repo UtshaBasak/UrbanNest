@@ -68,3 +68,13 @@ const MAX_RECENT = 8;
 export const useRecentlyViewed = () => useIds(RECENT_KEY);
 export const rememberViewed = (id) =>
   write(RECENT_KEY, [id, ...read(RECENT_KEY).filter((item) => item !== id)].slice(0, MAX_RECENT));
+
+const SEARCHES_KEY = 'recentSearches';
+const MAX_SEARCHES = 5;
+export const useRecentSearches = () => useIds(SEARCHES_KEY);
+export const rememberSearch = (text) =>
+  write(
+    SEARCHES_KEY,
+    [text, ...read(SEARCHES_KEY).filter((item) => item !== text)].slice(0, MAX_SEARCHES)
+  );
+export const forgetSearches = () => write(SEARCHES_KEY, []);

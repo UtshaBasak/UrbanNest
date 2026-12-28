@@ -399,4 +399,24 @@ export default {
   'Your password alone is enough to sign in. If it was not you, change it now.':
     'এখন শুধু পাসওয়ার্ড দিয়েই সাইন ইন করা যায়। আপনি না হলে এখনই পাসওয়ার্ড বদলান।',
   'Not a search': 'এটি অনুসন্ধান নয়',
+
+  // Welcome and invitations
+  'Welcome, {name}': 'স্বাগতম, {name}',
+  'Search by area, save what you like, and ask the owner to book. Here is how it works.':
+    'এলাকা দিয়ে খুঁজুন, যা ভালো লাগে রেখে দিন, আর মালিককে বুকিংয়ের অনুরোধ পাঠান। কীভাবে কাজ করে দেখে নিন।',
+  'A few photos, a title and a rent are enough for your first listing.':
+    'প্রথম বিজ্ঞাপনের জন্য কয়েকটি ছবি, একটি শিরোনাম আর ভাড়া দিলেই চলে।',
+  'Your friend is here': 'আপনার বন্ধু এসেছেন',
+  '{name} joined UrbanNest.': '{name} UrbanNest-এ যোগ দিয়েছেন।',
+  'That is enough for today. You can invite more people tomorrow.':
+    'আজকের জন্য যথেষ্ট হয়েছে। আগামীকাল আরও আমন্ত্রণ পাঠাতে পারবেন।',
+  'Many people are inviting friends today. Please try again tomorrow.':
+    'আজ অনেকে বন্ধুদের আমন্ত্রণ জানাচ্ছেন। আগামীকাল আবার চেষ্টা করুন।',
+  'A friend': 'একজন বন্ধু',
+  '{name} invites you to UrbanNest': '{name} আপনাকে UrbanNest-এ আমন্ত্রণ জানিয়েছেন',
+  'UrbanNest is a website for renting homes, shops, commercial space and land in Bangladesh straight from their owners. Joining is free.':
+    'UrbanNest একটি ওয়েবসাইট, যেখানে বাংলাদেশে বাসা, দোকান, বাণিজ্যিক জায়গা ও জমি সরাসরি মালিকের কাছ থেকে ভাড়া নেওয়া যায়। যোগ দিতে টাকা লাগে না।',
+  'Have a look': 'দেখে নিন',
+  'We write to you once only, and did not keep your address.':
+    'আমরা আপনাকে একবারই লিখছি, আর আপনার ঠিকানা রাখিনি।',
 };

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { AvatarPicker } from '../../components/AvatarPicker';
 import { EmailSettings } from '../../components/EmailSettings';
+import { InviteFriends } from '../../components/InviteFriends';
 import { PasswordField } from '../../components/PasswordField';
 import { SafetySettings } from '../../components/SafetySettings';
 import { Seo } from '../../components/Seo';
@@ -12,7 +13,7 @@ import { Alert, PageHeader } from '../../components/ui';
 import { useConfirm } from '../../components/ui/ConfirmProvider';
 import { Field, SelectField } from '../../components/ui/Field';
 import { useAuth } from '../../context/AuthContext';
-import { PASSWORD_HINT, passwordProblem } from '../../utils/password';
+import { passwordProblem } from '../../utils/password';
 import { t } from '../../i18n';
 
 const ROLES = [
@@ -143,7 +144,7 @@ const PasswordForm = () => {
         autoComplete="new-password"
         required
         value={form.newPassword}
-        hint={PASSWORD_HINT}
+        rules
         error={(checked && passwordProblem(form.newPassword)) || change.error?.fields?.newPassword}
         onChange={set('newPassword')}
       />
@@ -204,6 +205,7 @@ const Settings = () => {
         <EmailSettings />
         <PasswordForm />
         <SafetySettings />
+        <InviteFriends />
         {user.role !== 'admin' && <DeleteAccount />}
       </div>
     </div>
