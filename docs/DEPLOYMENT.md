@@ -110,6 +110,8 @@ It shows how people find the site, and lets you hand in the sitemap.
 
 ## 9. Gemini (optional)
 
+It turns on the assistant and a second look at new listings and reviews.
+
 1. In [Google AI Studio](https://aistudio.google.com/apikey), choose **Create API key** in a project
    **without billing**. Google may use what it gets on the free tier to improve its products, and the
    Privacy page says so.

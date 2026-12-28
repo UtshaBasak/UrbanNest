@@ -22,7 +22,7 @@ token Cloudflare's widget gave. Each works once.
 | --- | --- | --- |
 | `POST /auth/register` | everyone | Creates an account: `name`, `email`, `password`, `phone`, `role`, `profileImage` |
 | `POST /auth/login` | everyone | Signs in with `email` and `password`, or answers `needsCode: true` |
-| `GET /auth/options` | everyone | What this site has set up: `google`, and the public key of the bot check as `turnstile` or `null` |
+| `GET /auth/options` | everyone | What this site has set up: `google`, `assistant`, and the public key of the bot check as `turnstile` or `null` |
 | `GET /auth/google` | everyone | Opened in the browser: goes to Google |
 | `GET /auth/google/callback` | everyone | Where Google sends the browser back to; ends on a page of the site |
 | `GET /auth/google/new` | someone Google just confirmed | The `name` and `email` Google gave |
@@ -230,6 +230,7 @@ A signed-in browser can open a Socket.IO connection (WebSocket only) at the site
 | `GET /api/stats` | Public counts for the home page |
 | `POST /api/searches` | Notes a search somebody sent, without who: `text` |
 | `GET /api/searches/popular` | Places and kinds that several people looked for and found |
+| `POST /api/assistant` | `messages`: up to nine turns of `role` (`user`, `assistant`) and `text`. Answers with `text` and up to four `listings` |
 | `POST /api/client-errors` | Writes an error from a browser to the log: `message`, `stack`, `page` |
 | `GET /health` | State of the server and the database, and the deployed commit |
 | `GET /sitemap.xml`, `/robots.txt`, `/llms.txt`, `/.well-known/security.txt` | For search engines and researchers |
