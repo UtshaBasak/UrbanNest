@@ -7,10 +7,9 @@ import { HttpError, badRequest, conflict, forbidden, notFound } from '../utils/h
 import { PROPERTY_CARD_SELECT, presentProperty } from '../utils/images.js';
 import { withLock } from '../utils/keyedLock.js';
 import { notify } from '../utils/notify.js';
+import { countDays, rentFor } from '../utils/rent.js';
 import { buildPagination, parsePagination, pickFilter, requireId } from '../utils/request.js';
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
-const DAYS_PER_MONTH = 30;
 const BOOKING_STATUSES = Booking.schema.path('status').enumValues;
 // The owner has taken these off the market, whatever the dates
 const UNBOOKABLE_STATUSES = ['Not Available', 'Under Construction'];
@@ -84,14 +83,13 @@ export const createBooking = async (req, res) => {
   // Dates are what matter: a home someone lives in today can still be booked for later
   await assertFree(property._id, { startDate, endDate });
 
-  // The price is a month's rent, charged by the day
-  const days = Math.max(1, Math.ceil((endDate - startDate) / MS_PER_DAY));
   const booking = await Booking.create({
     tenant: req.user._id,
     property: property._id,
     startDate,
     endDate,
-    totalAmount: Math.round((property.price * days) / DAYS_PER_MONTH),
+    monthlyRent: property.price,
+    totalAmount: rentFor(property.price, countDays(startDate, endDate)),
     message,
   });
   await notify({

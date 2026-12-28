@@ -119,6 +119,52 @@ export default {
   '{name} asks an administrator to look at a conversation.':
     '{name} একজন অ্যাডমিনকে একটি কথোপকথন দেখতে বলেছেন।',
 
+  // Rent
+  'Rent period': 'ভাড়ার সময়',
+  'This booking has no rent to record': 'এই বুকিংয়ে লিখে রাখার মতো ভাড়া নেই',
+  'Only the owner can do this': 'শুধু মালিক এটি করতে পারেন',
+  'Only the tenant can do this': 'শুধু ভাড়াটিয়া এটি করতে পারেন',
+  'The tenant has confirmed this payment already': 'ভাড়াটিয়া এই টাকা দেওয়া আগেই নিশ্চিত করেছেন',
+  'The day of payment cannot be in the future': 'টাকা দেওয়ার দিন ভবিষ্যতের হতে পারে না',
+  'This payment can no longer be changed': 'এটি আর বদলানো যায় না',
+  'The owner has not marked this as paid': 'মালিক এখনো এটি পেয়েছেন বলে জানাননি',
+  'There is a receipt once both sides have confirmed': 'দুই পক্ষ নিশ্চিত করলে তবেই রসিদ পাওয়া যায়',
+  'Choose how it was paid': 'কীভাবে টাকা দেওয়া হয়েছে বেছে নিন',
+  'Choose the day of payment': 'টাকা দেওয়ার দিন বেছে নিন',
+  'Note can be up to 300 characters': 'মন্তব্য সর্বোচ্চ ৩০০ অক্ষরের হতে পারে',
+  'Rent is due soon': 'ভাড়ার সময় হয়ে এসেছে',
+  '৳{amount} for {home} is due on {date}.': '{home}-এর ভাড়া ৳{amount} দেওয়ার তারিখ {date}।',
+  'Rent marked as paid': 'ভাড়া পাওয়া গেছে',
+  '{name} marked ৳{amount} for {home} as paid. Please confirm it.':
+    '{name} {home}-এর ভাড়া ৳{amount} পেয়েছেন বলে জানিয়েছেন। নিশ্চিত করুন।',
+  'Payment confirmed': 'ভাড়া দেওয়া নিশ্চিত',
+  '{name} confirmed ৳{amount} for {home}.': '{name} {home}-এর ভাড়া ৳{amount} দেওয়া নিশ্চিত করেছেন।',
+
+  // The receipt
+  'Rent receipt': 'ভাড়ার রসিদ',
+  'Receipt number': 'রসিদ নম্বর',
+  Home: 'বাসা',
+  Tenant: 'ভাড়াটিয়া',
+  'For the time': 'যে সময়ের জন্য',
+  '{start} to {end}': '{start} থেকে {end}',
+  Amount: 'পরিমাণ',
+  '৳{amount}': '৳{amount}',
+  'Paid on': 'দেওয়ার তারিখ',
+  'Paid by': 'যেভাবে দেওয়া',
+  Note: 'মন্তব্য',
+  Cash: 'নগদ টাকা',
+  bKash: 'বিকাশ',
+  Nagad: 'নগদ (মোবাইল)',
+  Rocket: 'রকেট',
+  'Bank transfer': 'ব্যাংক',
+  Other: 'অন্যান্য',
+  'Confirmed by both': 'দুই পক্ষ নিশ্চিত করেছেন',
+  'The owner marked this rent as received, and the tenant confirmed it on {date}.':
+    'মালিক এই ভাড়া পেয়েছেন বলে জানিয়েছেন, আর ভাড়াটিয়া {date} তারিখে তা নিশ্চিত করেছেন।',
+  'UrbanNest keeps this record for the owner and the tenant. It takes no part in the payment and has not checked it.':
+    'UrbanNest মালিক ও ভাড়াটিয়ার জন্য এই হিসাব রাখে। টাকার লেনদেনে UrbanNest অংশ নেয় না, তা যাচাইও করেনি।',
+  'Page {page} of {pages}': '{pages} পাতার মধ্যে {page}',
+
   // Emails
   'Confirm your email address': 'আপনার ইমেইল ঠিকানা নিশ্চিত করুন',
   'Open the link below to confirm that this address is yours. It works for two days.':

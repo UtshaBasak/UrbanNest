@@ -25,6 +25,11 @@ const bookingSchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
+    // The rent of the listing when the booking was made. Older bookings have none: see utils/rent.js
+    monthlyRent: {
+      type: Number,
+      min: 0,
+    },
     status: {
       type: String,
       enum: ['pending', 'approved', 'rejected', 'cancelled', 'completed'],

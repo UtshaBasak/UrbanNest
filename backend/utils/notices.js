@@ -45,6 +45,13 @@ const NOTICES = {
     '{name} asks an administrator to look at a conversation.',
     'account',
   ],
+  rent_due: ['Rent is due soon', '৳{amount} for {home} is due on {date}.', 'rent'],
+  rent_paid: [
+    'Rent marked as paid',
+    '{name} marked ৳{amount} for {home} as paid. Please confirm it.',
+    'rent',
+  ],
+  rent_confirmed: ['Payment confirmed', '{name} confirmed ৳{amount} for {home}.', 'rent'],
   viewing_booked: [
     'Someone wants to see your home',
     '{name} will come to see {home} on {time}.',
@@ -89,7 +96,7 @@ const NOTICES = {
   ],
 };
 
-export const EMAIL_GROUPS = ['bookings', 'messages', 'reviews', 'searches', 'viewings'];
+export const EMAIL_GROUPS = ['bookings', 'messages', 'rent', 'reviews', 'searches', 'viewings'];
 export const groupOf = (type) => NOTICES[type]?.[2];
 
 export const NOTICE_TEXTS = Object.values(NOTICES).flatMap(([title, message]) => [title, message]);
