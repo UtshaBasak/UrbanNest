@@ -31,7 +31,10 @@ import { discoveryRouter, statsRouter } from './routes/siteRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import verificationRoutes from './routes/verificationRoutes.js';
 import viewingRoutes from './routes/viewingRoutes.js';
+import Property from './models/Property.js';
 import { HttpError, toHttpError } from './utils/httpError.js';
+import { PROPERTY_CARD_SELECT } from './utils/images.js';
+import { writeListingHead, writeSiteHead } from './utils/pageHead.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_CLIENT_DIR = path.resolve(here, '../frontend/dist');
@@ -77,6 +80,10 @@ const contentSecurityPolicy = () => ({
     upgradeInsecureRequests: null,
   },
 });
+
+// What no page here asks for, a script that got in should not get either
+const PERMISSIONS =
+  'camera=(), microphone=(self), geolocation=(), payment=(), usb=(), browsing-topics=()';
 
 const isSameOrigin = (origin, req) => {
   try {
@@ -133,10 +140,33 @@ const serveClient = (app, clientDir) => {
       },
     })
   );
+  const sendPage = (res, html) => res.set('Cache-Control', 'no-cache').type('html').send(html);
+
+  // Only the first photo, and of one kept in the database no more than its beginning
+  const forHead = {
+    title: 1,
+    description: 1,
+    location: 1,
+    price: 1,
+    type: 1,
+    latitude: 1,
+    longitude: 1,
+    availabilityStatus: 1,
+    createdAt: 1,
+    images: PROPERTY_CARD_SELECT.images,
+  };
+  app.get(/^\/propert(?:y|ies)\/([a-f0-9]{24})\/?$/i, limiter(600), async (req, res) => {
+    const property = await Property.findOne({ _id: String(req.params[0]), isActive: true })
+      .select(forHead)
+      .lean()
+      .catch((err) => req.log?.error({ err }, 'Could not read a listing for its page'));
+    // The site itself explains that a listing is gone
+    sendPage(res, property ? writeListingHead(indexHtml, property) : writeSiteHead(indexHtml, ''));
+  });
   app.get('/{*path}', (req, res, next) => {
     // A missing file or endpoint is a 404, not the app
     if (req.path.startsWith('/api') || path.extname(req.path)) return next();
-    return res.set('Cache-Control', 'no-cache').type('html').send(indexHtml);
+    return sendPage(res, writeSiteHead(indexHtml, req.path));
   });
 };
 
@@ -165,6 +195,10 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
   }
 
   app.use(helmet({ contentSecurityPolicy: contentSecurityPolicy() }));
+  app.use((req, res, next) => {
+    res.set('Permissions-Policy', PERMISSIONS);
+    next();
+  });
   app.use(compression());
   app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => !req.url.startsWith('/api') } }));
 
@@ -223,7 +257,7 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
   app.use('/api/verification', verificationRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/stats', statsRouter);
-  app.use(['/robots.txt', '/sitemap.xml', '/.well-known'], limiter(600));
+  app.use(['/robots.txt', '/sitemap.xml', '/llms.txt', '/.well-known'], limiter(600));
   app.use(discoveryRouter);
 
   serveClient(app, clientDir);

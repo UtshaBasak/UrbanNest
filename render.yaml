@@ -56,6 +56,9 @@ services:
       # Addresses that get the admin panel, separated by commas
       - key: ADMIN_EMAILS
         sync: false
+      # Google Search Console: the content of its verification tag
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false
       # Signs the sign-in cookies. Changing it signs everyone out.
       - key: JWT_SECRET
         generateValue: true

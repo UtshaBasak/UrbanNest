@@ -119,7 +119,100 @@ describe('the built site', () => {
   });
 });
 
+describe('links people share', () => {
+  const INDEX = `<html><head>
+    <title>UrbanNest</title>
+    <meta
+      name="description"
+      content="Find a place." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="UrbanNest" />
+    <meta property="og:title" content="UrbanNest" />
+    <meta property="og:description" content="Find a place." />
+  </head></html>`;
+  const site = () => {
+    vi.stubEnv('SITE_URL', 'https://nest.example');
+    const clientDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nest-'));
+    fs.writeFileSync(path.join(clientDir, 'index.html'), INDEX);
+    return createApp({ clientDir });
+  };
+  const open = async (address) => (await request(site()).get(address).expect(200)).text;
+  const list = async (fields) => createProperty(await createUser('owner'), fields);
+  const count = (html, part) => html.split(part).length - 1;
+
+  it.each(['properties', 'property'])('show a listing under /%s', async (page) => {
+    const { _id } = await list({
+      title: 'Flat with "a view" & <b>',
+      price: 125000,
+      images: ['https://res.cloudinary.com/nest/image/upload/v1/urbannest/a.png'],
+    });
+    const html = await open(`/${page}/${_id}`);
+    expect(html).toContain(
+      '<title>Flat with &quot;a view&quot; &amp; &lt;b&gt; | UrbanNest</title>'
+    );
+    expect(html).toContain('content="৳1,25,000 a month · Apartment · Dhanmondi, Dhaka. A bright');
+    expect(html).toContain(
+      '/image/upload/c_fill,g_auto,w_1200,h_630,f_jpg,q_auto/v1/urbannest/a.png"'
+    );
+    expect(html).toContain(
+      `<link rel="canonical" href="https://nest.example/properties/${_id}" />`
+    );
+    for (const tag of ['<title>', 'og:title"', 'og:type"', 'name="description"', 'og:image"']) {
+      expect(count(html, tag)).toBe(1);
+    }
+  });
+
+  it('hold data for search engines that no text can break out of', async () => {
+    const owner = await createUser('owner');
+    const { _id } = await createProperty(owner, {
+      title: '</script><script>$&',
+      latitude: 23.7,
+      longitude: 90.3,
+    });
+    const html = await open(`/properties/${_id}`);
+    expect(count(html, '<script')).toBe(1);
+    const data = JSON.parse(/ld\+json">(.+?)<\/script>/.exec(html)[1]);
+    expect(data).toMatchObject({
+      '@type': 'RealEstateListing',
+      name: '</script><script>$&',
+      offers: { price: 30000, priceCurrency: 'BDT' },
+      contentLocation: { geo: { latitude: 23.7 } },
+    });
+    expect(html).not.toContain(owner.email);
+    expect(html).not.toContain(owner.phone);
+  });
+
+  it('use the photo in the database, or the picture of the site', async () => {
+    const inline = await list();
+    expect(await open(`/properties/${inline._id}`)).toContain(
+      `"https://nest.example/api/properties/${inline._id}/images/0"`
+    );
+    const drawn = await list({ images: ['/demo/house-1.svg'] });
+    expect(await open(`/properties/${drawn._id}`)).toContain('"https://nest.example/share.jpg"');
+  });
+
+  it('show the site for a hidden listing and for every other page', async () => {
+    const hidden = await list({ title: 'Secret flat', isActive: false });
+    expect(await open(`/properties/${hidden._id}`)).not.toContain('Secret');
+    vi.stubEnv('GOOGLE_SITE_VERIFICATION', 'code-1');
+    const home = await open('/');
+    expect(home).toContain('"@type":"WebSite"');
+    expect(home).toContain('<meta name="google-site-verification" content="code-1" />');
+    const other = await open('/about');
+    expect(other).toContain('"https://nest.example/share.jpg"');
+    expect(other).not.toContain('canonical');
+  });
+});
+
 describe('files for search engines and researchers', () => {
+  it('explains the site to assistants', async () => {
+    vi.stubEnv('SITE_URL', 'https://nest.example');
+    const { text, headers } = await request(app).get('/llms.txt').expect(200);
+    expect(text).toMatch(/^# UrbanNest\n\n> /);
+    expect(text).toContain('(https://nest.example/properties)');
+    expect(headers['permissions-policy']).toContain('camera=()');
+  });
+
   it('lists public pages and live listings in the sitemap', async () => {
     vi.stubEnv('SITE_URL', 'https://nest.example/');
     const owner = await createUser('owner');
