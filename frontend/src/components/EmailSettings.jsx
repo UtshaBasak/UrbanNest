@@ -8,6 +8,7 @@ import { t } from '../i18n';
 const GROUPS = [
   ['bookings', t('Booking requests, answers and leave requests')],
   ['reviews', t('Reviews and ratings')],
+  ['searches', t('New homes that match a saved search')],
 ];
 
 /** Shown until the address is confirmed, when this site can send email. */

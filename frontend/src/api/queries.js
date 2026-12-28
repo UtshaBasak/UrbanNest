@@ -205,6 +205,29 @@ export const useMarkNotification = () =>
 export const useDeleteNotification = () =>
   useChange((id) => http.delete(`/notifications/${id}`), { refresh: ['notifications'] });
 
+// --- Saved searches (tenants) ---
+export const useSavedSearches = () => {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['saved-searches'],
+    queryFn: async () => (await http.get('/saved-searches')).searches,
+    enabled: user?.role === 'tenant',
+  });
+};
+const searchChange = { refresh: ['saved-searches'] };
+export const useSaveSearch = () =>
+  useChange((search) => http.post('/saved-searches', search), {
+    ...searchChange,
+    success: t('Search saved. We tell you when a new home matches.'),
+  });
+export const usePauseSearch = () =>
+  useChange(({ id, paused }) => http.put(`/saved-searches/${id}`, { paused }), searchChange);
+export const useDeleteSearch = () =>
+  useChange((id) => http.delete(`/saved-searches/${id}`), {
+    ...searchChange,
+    success: t('Search removed'),
+  });
+
 // --- Verified owners ---
 export const useMyVerification = () => {
   const { user } = useAuth();

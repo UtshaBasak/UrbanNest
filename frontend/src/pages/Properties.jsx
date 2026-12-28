@@ -1,11 +1,12 @@
 import { Suspense, lazy, useState } from 'react';
-import { LayoutGrid, Map as MapIcon, SearchX, SlidersHorizontal, X } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
-import { useMapProperties, useProperties } from '../api/queries';
+import { Bookmark, LayoutGrid, Map as MapIcon, SearchX, SlidersHorizontal, X } from 'lucide-react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useMapProperties, useProperties, useSaveSearch, useSavedSearches } from '../api/queries';
 import { PropertyGrid } from '../components/PropertyCard';
 import { Seo } from '../components/Seo';
 import { EmptyState, ErrorState, PageHeader, Pager } from '../components/ui';
 import { Field, SelectField } from '../components/ui/Field';
+import { useAuth } from '../context/AuthContext';
 import { formatNumber, formatTaka, plural } from '../utils/format';
 import { AVAILABILITY, PROPERTY_TYPES } from '../utils/options';
 import { t } from '../i18n';
@@ -77,6 +78,49 @@ const FilterForm = ({ applied, onApply }) => {
         {t('Show homes')}
       </button>
     </form>
+  );
+};
+
+/** Keeps the filters in use, for tenants. Visitors are asked to sign in and come back. */
+const SaveSearchButton = ({ applied }) => {
+  const { user } = useAuth();
+  const { pathname, search } = useLocation();
+  const { data: saved } = useSavedSearches();
+  const save = useSaveSearch();
+  const names = Object.keys(applied);
+  const isSaved = saved?.some(({ params }) =>
+    names.every((name) => (params[name] || '') === applied[name])
+  );
+  const label = isSaved ? t('Saved') : t('Save this search');
+  const icon = (
+    <Bookmark className={`size-4 ${isSaved ? 'fill-current' : ''}`} aria-hidden="true" />
+  );
+  if (!user) {
+    return (
+      <Link to="/login" state={{ from: pathname + search }} className="btn btn-quiet btn-sm">
+        {icon} {label}
+      </Link>
+    );
+  }
+  if (user.role !== 'tenant') return null;
+  return (
+    <button
+      type="button"
+      className="btn btn-quiet btn-sm"
+      disabled={isSaved || save.isPending}
+      onClick={() =>
+        save.mutate({
+          name: names
+            .filter((name) => applied[name])
+            .map((name) => FILTERS[name](applied[name]))
+            .join(', ')
+            .slice(0, 200),
+          params: applied,
+        })
+      }
+    >
+      {icon} {label}
+    </button>
   );
 };
 
@@ -182,6 +226,7 @@ const Properties = () => {
                 <span className="sr-only">{t('Remove this filter')}</span>
               </button>
             ))}
+            {active.length > 0 && <SaveSearchButton applied={applied} />}
             {active.length > 1 && (
               <button type="button" className="btn btn-quiet btn-sm" onClick={clear}>
                 {t('Clear all')}
