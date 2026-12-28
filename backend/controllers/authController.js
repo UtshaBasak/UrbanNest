@@ -31,13 +31,15 @@ const toAccount = (doc) => {
     id: _id,
     ...{ name, email, phone, role, language, profileImage, createdAt },
     verified: Boolean(user.verified),
+    // False after joining with Google, until they choose one
+    passwordSet: user.passwordSet !== false,
     emailConfirmed: Boolean(user.emailConfirmedAt),
     mutedEmails: user.mutedEmails || [],
     // Whether this site can send email at all
     emailOn: isMailOn(),
   };
 };
-const loadAccount = async (id) => toAccount(await User.findById(id).select(ACCOUNT_SELECT));
+export const loadAccount = async (id) => toAccount(await User.findById(id).select(ACCOUNT_SELECT));
 
 const sendConfirmation = async ({ _id, email, language }) => {
   if (!isMailOn()) return;
@@ -115,13 +117,18 @@ export const getSession = (req, res) => {
 // PUT /api/auth/password
 export const changePassword = async (req, res) => {
   const { currentPassword, newPassword } = req.body;
-  const user = await User.findById(req.user._id).select('password');
-  if (!(await user.comparePassword(currentPassword))) {
-    throw badRequest('Your current password is not right');
+  const user = await User.findById(req.user._id).select('password passwordSet');
+  if (user.passwordSet !== false) {
+    if (typeof currentPassword !== 'string' || !(await user.comparePassword(currentPassword))) {
+      throw badRequest('Your current password is not right');
+    }
+    if (currentPassword === newPassword) {
+      throw badRequest('Choose a password you are not using now');
+    }
   }
-  if (currentPassword === newPassword) throw badRequest('Choose a password you are not using now');
 
   user.password = newPassword;
+  user.passwordSet = true;
   user.passwordChangedAt = new Date();
   await user.save();
   // Every earlier sign-in stops working; this browser gets a new one
@@ -196,7 +203,12 @@ export const resetPassword = async (req, res) => {
   if (!user) throw badRequest(DEAD_LINK);
   const now = new Date();
   // The link came by email, so the address is theirs
-  user.set({ password: req.body.newPassword, passwordChangedAt: now, emailConfirmedAt: now });
+  user.set({
+    password: req.body.newPassword,
+    passwordSet: true,
+    passwordChangedAt: now,
+    emailConfirmedAt: now,
+  });
   await user.save();
   await AccountToken.deleteMany({ user: user._id });
   await applyAdminAccess(user._id);

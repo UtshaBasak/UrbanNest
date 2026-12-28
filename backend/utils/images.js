@@ -71,7 +71,8 @@ export const PERSON_SELECT = {
 export const OWNER_CONTACT_SELECT = { ...PERSON_SELECT, ...fields('email phone') };
 export const ACCOUNT_SELECT = {
   ...fields(
-    'name email phone role verifiedAt language emailConfirmedAt mutedEmails isActive passwordChangedAt createdAt updatedAt'
+    'name email phone role verifiedAt language emailConfirmedAt mutedEmails ' +
+      'isActive passwordSet passwordChangedAt createdAt updatedAt'
   ),
   profileImage: avatarField,
 };

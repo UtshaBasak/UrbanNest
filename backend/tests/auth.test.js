@@ -26,7 +26,7 @@ describe('creating an account', () => {
       phone: '+8801712345678',
       role: 'tenant',
     });
-    expect(JSON.stringify(body)).not.toContain('password');
+    expect(JSON.stringify(body)).not.toMatch(/"password"|\$2[aby]\$/);
     expect((await browser.get('/api/auth/me')).status).toBe(200);
   });
 
