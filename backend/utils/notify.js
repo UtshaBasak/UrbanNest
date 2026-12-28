@@ -8,7 +8,7 @@ import { groupOf, writeNotice } from './notices.js';
 // The same news by email, to people who confirmed their address and did not switch the group off
 const emailNotice = async (userId, notice, link) => {
   const user = await User.findOne({
-    _id: userId,
+    _id: String(userId),
     isActive: true,
     emailConfirmedAt: { $ne: null },
     mutedEmails: { $ne: groupOf(notice.type) },
