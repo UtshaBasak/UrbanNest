@@ -9,6 +9,7 @@ import { PasswordField } from '../../components/PasswordField';
 import { Alert } from '../../components/ui';
 import { Field } from '../../components/ui/Field';
 import { useAuth } from '../../context/AuthContext';
+import { useBotCheck } from '../../hooks/useBotCheck';
 import { PASSWORD_HINT, passwordProblem } from '../../utils/password';
 import { rich, t } from '../../i18n';
 
@@ -25,7 +26,8 @@ const Register = () => {
     profileImage: '',
   });
   const [checked, setChecked] = useState(false);
-  const join = useMutation({ mutationFn: register });
+  const check = useBotCheck();
+  const join = useMutation({ mutationFn: register, onError: check.again });
   const fields = join.error?.fields || {};
   const weak = checked ? passwordProblem(form.password) : '';
   const set = (name) => (event) => setForm({ ...form, [name]: event.target.value });
@@ -39,7 +41,9 @@ const Register = () => {
         onSubmit={(event) => {
           event.preventDefault();
           setChecked(true);
-          if (!passwordProblem(form.password)) join.mutate(form);
+          if (!passwordProblem(form.password)) {
+            join.mutate({ ...form, turnstileToken: check.token });
+          }
         }}
       >
         {join.error && <Alert>{join.error.message}</Alert>}
@@ -74,7 +78,12 @@ const Register = () => {
           value={form.profileImage}
           onChange={(profileImage) => setForm({ ...form, profileImage })}
         />
-        <button type="submit" className="btn btn-primary w-full" disabled={join.isPending}>
+        {check.widget}
+        <button
+          type="submit"
+          className="btn btn-primary w-full"
+          disabled={join.isPending || check.waiting}
+        >
           {join.isPending ? t('Creating your account…') : t('Create account')}
         </button>
         <JoinTerms />

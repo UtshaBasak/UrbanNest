@@ -5,11 +5,16 @@ import { http } from '../../api/client';
 import { AuthLayout } from '../../components/AuthLayout';
 import { Alert } from '../../components/ui';
 import { Field } from '../../components/ui/Field';
+import { useBotCheck } from '../../hooks/useBotCheck';
 import { t } from '../../i18n';
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
-  const ask = useMutation({ mutationFn: () => http.post('/auth/forgot-password', { email }) });
+  const check = useBotCheck();
+  const ask = useMutation({
+    mutationFn: () => http.post('/auth/forgot-password', { email, turnstileToken: check.token }),
+    onError: check.again,
+  });
   if (ask.isSuccess) {
     return (
       <AuthLayout
@@ -45,7 +50,12 @@ const ForgotPassword = () => {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-        <button type="submit" className="btn btn-primary w-full" disabled={ask.isPending}>
+        {check.widget}
+        <button
+          type="submit"
+          className="btn btn-primary w-full"
+          disabled={ask.isPending || check.waiting}
+        >
           {ask.isPending ? t('Sending…') : t('Send me a link')}
         </button>
       </form>
