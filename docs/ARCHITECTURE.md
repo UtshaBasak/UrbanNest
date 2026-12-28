@@ -23,14 +23,14 @@ built site from the same address.
 | `properties` | Listings, with their photos | public ID |
 | `bookings` | Requests and stays | |
 | `leaverequests` | Requests to end a stay early | |
-| `reviews` | A tenant's review of a home | tenant and home |
+| `reviews` | A tenant's review of a property | tenant and property |
 | `userratings` | A rating of a person, as an owner or as a tenant | rater, person and role |
 | `notifications` | What a person should know about | |
 | `agreements` | What both sides of a booking agreed on, copied in so it never changes | booking |
 | `rentpayments` | Periods of rent that were reminded of, marked as paid or confirmed | booking and period |
 | `conversations`, `messages` | What the two people of a booking write to each other | booking |
 | `reports` | A request to an administrator to read one conversation | one open per person |
-| `viewings` | Times to see a home: open, or taken by a tenant | |
+| `viewings` | Times to see a property: open, or taken by a tenant | |
 | `savedsearches` | A tenant's filters. A new listing is checked against each with the query of the search page | |
 | `verificationrequests` | Owners asking to be checked: a note, never a document | one waiting per owner |
 | `accounttokens` | Links sent by email, as hashes, until they are used or too old | hash |
@@ -47,9 +47,9 @@ built site from the same address.
 
 - The total is the monthly rent for every 30 days, counted by the day and rounded to whole Taka.
 - Dates that overlap an approved stay are refused when asking, and checked again when approving.
-  Approvals for one home run one after another, so two cannot pass the check together.
+  Approvals for one property run one after another, so two cannot pass the check together.
 - `settleBookings` is one of the regular jobs, which run at start-up and every ten minutes. It completes stays whose last day has
-  passed, and switches homes between Available and Booked. Statuses an owner chose, such as Under
+  passed, and switches properties between Available and Booked. Statuses an owner chose, such as Under
   Construction, are left alone.
 - An early leave never makes a stay longer. Ending one that has not begun cancels it.
 
