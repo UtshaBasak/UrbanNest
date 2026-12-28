@@ -1050,8 +1050,8 @@ export default {
   'We do not sell your data, show advertising, or use tracking or analytics services.':
     'আমরা আপনার তথ্য বিক্রি করি না, বিজ্ঞাপন দেখাই না, আর নজরদারি বা বিশ্লেষণের কোনো সেবা ব্যবহার করি না।',
   'In your browser': 'আপনার ব্রাউজারে',
-  'Two cookies are needed: one keeps you signed in for up to seven days, and one protects forms against forged requests. Your browser also remembers your light or dark choice, the properties you looked at recently, and the ones you are comparing. Those never leave your device.':
-    'দুটি কুকি দরকার হয়: একটি আপনাকে সর্বোচ্চ সাত দিন সাইন ইন রাখে, অন্যটি জাল অনুরোধ থেকে ফর্ম রক্ষা করে। আপনার ব্রাউজার হালকা বা গাঢ় রং, সম্প্রতি দেখা প্রপার্টি আর তুলনার প্রপার্টিও মনে রাখে। সেগুলো কখনো আপনার ডিভাইসের বাইরে যায় না।',
+  'Two cookies are needed: one keeps you signed in for up to seven days, and one protects forms against forged requests. Signing in with Google adds one for a few minutes. Your browser also remembers your light or dark choice, the properties you looked at recently, and the ones you are comparing. Those never leave your device.':
+    'দুটি কুকি দরকার হয়: একটি আপনাকে সর্বোচ্চ সাত দিন সাইন ইন রাখে, অন্যটি জাল অনুরোধ থেকে ফর্ম রক্ষা করে। Google দিয়ে সাইন ইন করলে কয়েক মিনিটের জন্য আরেকটি যোগ হয়। আপনার ব্রাউজার হালকা বা গাঢ় রং, সম্প্রতি দেখা প্রপার্টি আর তুলনার প্রপার্টিও মনে রাখে। সেগুলো কখনো আপনার ডিভাইসের বাইরে যায় না।',
   'Photos you add are stored by Cloudinary, a photo hosting service, and removed there when you delete them. Your browser loads photos from there, or from another site that an owner linked to, and that site can see your network address.':
     'আপনার দেওয়া ছবি Cloudinary নামের একটি ছবি রাখার সেবায় থাকে, আর আপনি মুছলে সেখান থেকেও মুছে যায়। আপনার ব্রাউজার সেখান থেকে, অথবা মালিকের দেওয়া অন্য কোনো সাইটের লিংক থেকে ছবি আনে, আর সেই সাইট আপনার নেটওয়ার্ক ঠিকানা দেখতে পায়।',
   'Emails are sent through Gmail, so Google handles your address and the text of the email. You get notices only after you confirm your address, and you can switch them off in Settings.':
@@ -1095,4 +1095,30 @@ export default {
   Questions: 'প্রশ্ন',
   'Write to <mail>us</mail>. If these terms change, the date at the top changes too.':
     'লিখুন: <mail>আমাদের</mail>। শর্ত বদলালে ওপরের তারিখও বদলাবে।',
+  'Continue with Google': 'Google দিয়ে চালিয়ে যান',
+  'or with your email': 'অথবা ইমেইল দিয়ে',
+  'Start again': 'আবার শুরু করুন',
+  'One last step': 'আর একটি ধাপ',
+  'Google has confirmed your address. Tell us how to reach you.':
+    'Google আপনার ঠিকানা নিশ্চিত করেছে। আপনার সঙ্গে কীভাবে যোগাযোগ করা যাবে জানান।',
+  'Signing in with Google is not available right now.': 'এখন Google দিয়ে সাইন ইন করা যাচ্ছে না।',
+  'This took too long. Please continue with Google again.':
+    'বেশি সময় লেগে গেছে। আবার Google দিয়ে চেষ্টা করুন।',
+  'You did not finish at Google. Nothing has changed.': 'Google-এ কাজটি শেষ হয়নি। কিছুই বদলায়নি।',
+  'Google did not answer as expected. Please try again.':
+    'Google থেকে ঠিকমতো উত্তর আসেনি। আবার চেষ্টা করুন।',
+  'Google has not confirmed this address. Confirm it there first.':
+    'Google এই ঠিকানা নিশ্চিত করেনি। আগে সেখানে নিশ্চিত করুন।',
+  'This account has been switched off. Write to us if you think that is wrong.':
+    'এই অ্যাকাউন্ট বন্ধ করা হয়েছে। ভুল মনে হলে আমাদের লিখুন।',
+  'This address belongs to an account that uses another Google account. Sign in with your password.':
+    'এই ঠিকানার অ্যাকাউন্টটি অন্য একটি Google অ্যাকাউন্টের সঙ্গে যুক্ত। পাসওয়ার্ড দিয়ে সাইন ইন করুন।',
+  'You are signed in. This address was never confirmed, so its old password no longer works. Choose a new one in Settings.':
+    'আপনি সাইন ইন করেছেন। এই ঠিকানা আগে নিশ্চিত করা হয়নি, তাই পুরোনো পাসওয়ার্ড আর কাজ করবে না। সেটিংসে নতুন পাসওয়ার্ড দিন।',
+  'You sign in with Google. With a password you can also sign in without it.':
+    'আপনি Google দিয়ে সাইন ইন করেন। পাসওয়ার্ড দিলে Google ছাড়াও সাইন ইন করতে পারবেন।',
+  'Choose a password': 'পাসওয়ার্ড দিন',
+  'Signing in with Google': 'Google দিয়ে সাইন ইন',
+  'Only if you choose it: Google learns that you use UrbanNest, and tells us your name, your address and a number that stands for your Google account. We keep these with your account, and get no access to your mail, contacts or files.':
+    'শুধু আপনি চাইলে: Google জানতে পারে যে আপনি UrbanNest ব্যবহার করেন, আর আমাদের জানায় আপনার নাম, ইমেইল ঠিকানা ও আপনার Google অ্যাকাউন্টের একটি নম্বর। আমরা এগুলো আপনার অ্যাকাউন্টের সঙ্গে রাখি; আপনার মেইল, পরিচিতদের তালিকা বা ফাইল আমরা দেখতে পাই না।',
 };

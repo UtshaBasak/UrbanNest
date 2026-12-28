@@ -40,6 +40,8 @@ export const AuthProvider = ({ children }) => {
       loading,
       login: async (credentials) => switchTo((await http.post('/auth/login', credentials)).user),
       register: async (details) => switchTo((await http.post('/auth/register', details)).user),
+      joinWithGoogle: async (details) =>
+        switchTo((await http.post('/auth/google/new', details)).user),
       logout: async () => {
         await http.post('/auth/logout');
         switchTo(null);
@@ -64,7 +66,10 @@ export const AuthProvider = ({ children }) => {
         await http.post('/auth/confirm-email', { token });
         await client.invalidateQueries({ queryKey: KEY });
       },
-      changePassword: (passwords) => http.put('/auth/password', passwords),
+      changePassword: async (passwords) => {
+        await http.put('/auth/password', passwords);
+        client.setQueryData(KEY, { ...user, passwordSet: true });
+      },
     }),
     [user, loading, client, switchTo]
   );

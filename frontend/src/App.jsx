@@ -24,6 +24,7 @@ const UserProfile = lazy(() => import('./pages/UserProfile'));
 const UserRatings = lazy(() => import('./pages/UserRatings'));
 const Login = lazy(() => import('./pages/account/Login'));
 const Register = lazy(() => import('./pages/account/Register'));
+const GoogleJoin = lazy(() => import('./pages/account/GoogleJoin'));
 const ForgotPassword = lazy(() => import('./pages/account/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/account/ResetPassword'));
 const ConfirmEmail = lazy(() => import('./pages/account/ConfirmEmail'));
@@ -105,6 +106,7 @@ const App = () => {
 
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/register/google" element={<GoogleJoin />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/confirm-email" element={<ConfirmEmail />} />

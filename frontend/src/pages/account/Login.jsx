@@ -1,27 +1,64 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Link, Navigate, useLocation } from 'react-router-dom';
+import { toast } from 'sonner';
 import { AuthLayout } from '../../components/AuthLayout';
+import { GoogleButton } from '../../components/GoogleButton';
 import { PasswordField } from '../../components/PasswordField';
-import { Alert } from '../../components/ui';
+import { Alert, Spinner } from '../../components/ui';
 import { Field } from '../../components/ui/Field';
 import { useAuth } from '../../context/AuthContext';
+import { returnPath } from '../../utils/googleReturn';
 import { rich, t } from '../../i18n';
 
+// How the trip to Google ended, from the part of the address after the #
+const GOOGLE_PROBLEMS = {
+  off: t('Signing in with Google is not available right now.'),
+  expired: t('This took too long. Please continue with Google again.'),
+  cancelled: t('You did not finish at Google. Nothing has changed.'),
+  failed: t('Google did not answer as expected. Please try again.'),
+  unverified: t('Google has not confirmed this address. Confirm it there first.'),
+  inactive: t('This account has been switched off. Write to us if you think that is wrong.'),
+  other: t(
+    'This address belongs to an account that uses another Google account. Sign in with your password.'
+  ),
+};
+
 const Login = () => {
-  const { user, login } = useAuth();
-  const { state } = useLocation();
+  const { user, loading, login } = useAuth();
+  const { state, hash } = useLocation();
+  const google = /^#google=([a-z-]+)$/.exec(hash)?.[1];
   const [form, setForm] = useState({ email: '', password: '' });
   const signIn = useMutation({ mutationFn: login });
   const set = (name) => (event) => setForm({ ...form, [name]: event.target.value });
 
-  // Also what happens after signing in: back to the page that asked for it
-  if (user) return <Navigate to={state?.from || '/dashboard'} replace />;
+  useEffect(() => {
+    if (google !== 'new-password') return;
+    // The same id, so that running twice shows it once
+    toast.info(
+      t(
+        'You are signed in. This address was never confirmed, so its old password no longer works. Choose a new one in Settings.'
+      ),
+      { id: 'new-password', duration: 15_000 }
+    );
+  }, [google]);
+
+  // Back to the page that asked for it, also after signing in here
+  const wanted = google ? returnPath() : state?.from;
+  if (user) return <Navigate to={wanted || '/dashboard'} replace />;
+  if (google && loading) return <Spinner />;
+  const problem = signIn.error?.message || GOOGLE_PROBLEMS[google];
   return (
     <AuthLayout
       title={t('Welcome back')}
       intro={t('Sign in to book, list and keep track of your rentals.')}
     >
+      {problem && (
+        <div className="mb-5">
+          <Alert>{problem}</Alert>
+        </div>
+      )}
+      <GoogleButton from={wanted} />
       <form
         className="space-y-5"
         onSubmit={(event) => {
@@ -29,7 +66,6 @@ const Login = () => {
           signIn.mutate(form);
         }}
       >
-        {signIn.error && <Alert>{signIn.error.message}</Alert>}
         <Field
           label={t('Email')}
           type="email"
