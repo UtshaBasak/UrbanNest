@@ -11,6 +11,7 @@ import Conversation from '../models/Conversation.js';
 import Message from '../models/Message.js';
 import RentPayment from '../models/RentPayment.js';
 import { rentPeriods } from '../utils/rent.js';
+import Agreement from '../models/Agreement.js';
 import SavedSearch from '../models/SavedSearch.js';
 import VerificationRequest from '../models/VerificationRequest.js';
 import { settleBookings } from '../utils/bookingLifecycle.js';
@@ -507,6 +508,21 @@ export const seedDatabase = async ({ passphrase, now = new Date() }) => {
       note: 'Thank you!',
     },
   ]);
+  await Agreement.create({
+    booking: insertedIds[1],
+    status: 'sent',
+    ownerName: people.farhana.name,
+    tenantName: people.tanvir.name,
+    home: `${homes[0].title}, ${homes[0].location}`,
+    startDate: stays[1].startDate,
+    endDate: stays[1].endDate,
+    monthlyRent: homes[0].price,
+    deposit: homes[0].price * 2,
+    bills: 'Gas and water are part of the service charge. The tenant pays for electricity.',
+    rules:
+      'No smoking inside.\nThe gate closes at eleven at night.\nPlease tell us before guests stay for more than a week.',
+    ownerConfirmedAt: day(-46),
+  });
   await SavedSearch.create({
     user: people.tanvir._id,
     name: '“Dhanmondi”, up to ৳45,000',

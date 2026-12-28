@@ -15,6 +15,7 @@ import logger from './config/logger.js';
 import { LANGUAGES, toLanguage, translate } from './i18n/index.js';
 import { csrfProtection, getCsrfToken } from './middleware/csrf.js';
 import adminRoutes from './routes/adminRoutes.js';
+import agreementRoutes from './routes/agreementRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import bookingRoutes from './routes/bookingRoutes.js';
 import leaveRequestRoutes from './routes/leaveRequestRoutes.js';
@@ -204,6 +205,7 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
   app.use('/api/leave-requests', leaveRequestRoutes);
   app.use('/api/saved-searches', savedSearchRoutes);
   app.use('/api/viewings', viewingRoutes);
+  app.use('/api/agreements', agreementRoutes);
   app.use('/api/rent', rentRoutes);
   app.use('/api/messages', messageRoutes);
   app.use('/api/verification', verificationRoutes);
