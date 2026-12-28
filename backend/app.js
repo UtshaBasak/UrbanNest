@@ -1,0 +1,198 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import compression from 'compression';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import express from 'express';
+import { rateLimit } from 'express-rate-limit';
+import helmet from 'helmet';
+import mongoose from 'mongoose';
+import { pinoHttp } from 'pino-http';
+
+import { allowedOrigins, isProduction } from './config/env.js';
+import logger from './config/logger.js';
+import { csrfProtection, getCsrfToken } from './middleware/csrf.js';
+import adminRoutes from './routes/adminRoutes.js';
+import authRoutes from './routes/authRoutes.js';
+import bookingRoutes from './routes/bookingRoutes.js';
+import leaveRequestRoutes from './routes/leaveRequestRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
+import propertyRoutes from './routes/propertyRoutes.js';
+import ratingRoutes from './routes/ratingRoutes.js';
+import reviewRoutes from './routes/reviewRoutes.js';
+import { discoveryRouter, statsRouter } from './routes/siteRoutes.js';
+import userRoutes from './routes/userRoutes.js';
+import { toHttpError } from './utils/httpError.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_CLIENT_DIR = path.resolve(here, '../frontend/dist');
+
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const PHOTO_PATH = /\/(images\/\d+|avatar)$/;
+
+const limiter = (limit, options = {}) =>
+  rateLimit({
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    limit,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { message: 'Too many requests from this address. Please try again later.' },
+    ...options,
+  });
+
+const contentSecurityPolicy = {
+  directives: {
+    defaultSrc: ["'self'"],
+    scriptSrc: ["'self'"],
+    // The toast library adds its stylesheet as an inline <style> element
+    styleSrc: ["'self'", "'unsafe-inline'"],
+    // Listings may use photos hosted elsewhere, over https only
+    imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+    fontSrc: ["'self'"],
+    connectSrc: ["'self'"],
+    objectSrc: ["'none'"],
+    frameAncestors: ["'none'"],
+    // Strict-Transport-Security already covers this, and it would break plain-http local runs
+    upgradeInsecureRequests: null,
+  },
+};
+
+const isSameOrigin = (origin, req) => {
+  try {
+    return new URL(origin).host === req.get('host');
+  } catch {
+    return false;
+  }
+};
+
+const corsOptions = (req, callback) => {
+  const origin = req.get('origin');
+  const allowed =
+    !origin || !isProduction() || isSameOrigin(origin, req) || allowedOrigins().includes(origin);
+  if (!allowed) {
+    const error = new Error('This origin is not allowed');
+    error.status = 403;
+    return callback(error);
+  }
+  return callback(null, {
+    origin: true,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
+  });
+};
+
+const health = (req, res) => {
+  const database = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
+  res
+    .status(database === 'connected' ? 200 : 503)
+    .set('Cache-Control', 'no-store')
+    .json({
+      status: database === 'connected' ? 'ok' : 'unavailable',
+      database,
+      commit: process.env.RENDER_GIT_COMMIT || null,
+      timestamp: new Date().toISOString(),
+    });
+};
+
+// The built site, served from the API's own address so cookies stay first-party
+const serveClient = (app, clientDir) => {
+  const indexPath = path.join(clientDir, 'index.html');
+  if (!fs.existsSync(indexPath)) return;
+  const indexHtml = fs.readFileSync(indexPath, 'utf8');
+
+  app.use(
+    express.static(clientDir, {
+      index: false,
+      setHeaders: (res, filePath) => {
+        // Vite puts a content hash in these names, so they can be kept for good
+        if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+          res.set('Cache-Control', 'public, max-age=31536000, immutable');
+        }
+      },
+    })
+  );
+  app.get('/{*path}', (req, res, next) => {
+    // A missing file or endpoint is a 404, not the app
+    if (req.path.startsWith('/api') || path.extname(req.path)) return next();
+    return res.set('Cache-Control', 'no-cache').type('html').send(indexHtml);
+  });
+};
+
+/**
+ * Build the Express app. It opens no port and no database connection, so tests can use it as is;
+ * server.js owns start-up and shutdown.
+ */
+export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
+  const app = express();
+  app.disable('x-powered-by');
+
+  // One proxy hop (the hosting platform), so rate limits see the visitor's address
+  if (isProduction()) app.set('trust proxy', 1);
+
+  // Ahead of the redirect and the rate limits, so a health probe always gets an answer
+  app.get(['/health', '/api/health'], health);
+
+  if (isProduction()) {
+    app.use((req, res, next) => {
+      if (req.get('x-forwarded-proto') === 'http') {
+        return res.redirect(301, `https://${req.get('host')}${req.originalUrl}`);
+      }
+      return next();
+    });
+  }
+
+  app.use(helmet({ contentSecurityPolicy }));
+  app.use(compression());
+  app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => !req.url.startsWith('/api') } }));
+
+  // Photos have a limit of their own: one page of listings can load a dozen
+  app.use('/api', limiter(1000, { skip: (req) => PHOTO_PATH.test(req.path) }));
+  app.use('/api', limiter(5000, { skip: (req) => !PHOTO_PATH.test(req.path) }));
+  // Only the requests that try a password. Failed ones count, successful ones do not.
+  app.use(
+    ['/api/auth/login', '/api/auth/register', '/api/auth/password'],
+    limiter(30, { skipSuccessfulRequests: true, skip: () => process.env.NODE_ENV === 'test' })
+  );
+
+  app.use('/api', cors(corsOptions));
+  app.use(cookieParser());
+  app.use('/api', csrfProtection);
+  // Listings carry their photos in the request body; nothing else needs more than 1 MB
+  app.use('/api/properties', express.json({ limit: '25mb' }));
+  app.use('/api', express.json({ limit: '1mb' }));
+
+  app.get('/api/csrf-token', getCsrfToken);
+  app.use('/api/auth', authRoutes);
+  app.use('/api/properties', propertyRoutes);
+  app.use('/api/bookings', bookingRoutes);
+  app.use('/api/reviews', reviewRoutes);
+  app.use('/api/users', userRoutes);
+  app.use('/api/notifications', notificationRoutes);
+  app.use('/api/ratings', ratingRoutes);
+  app.use('/api/leave-requests', leaveRequestRoutes);
+  app.use('/api/admin', adminRoutes);
+  app.use('/api/stats', statsRouter);
+  app.use(['/robots.txt', '/sitemap.xml', '/.well-known'], limiter(600));
+  app.use(discoveryRouter);
+
+  serveClient(app, clientDir);
+
+  app.use((req, res) => {
+    res.status(404).json({ message: 'Not found' });
+  });
+
+  // Express recognises an error handler by its four parameters
+  app.use((err, req, res, _next) => {
+    const known = toHttpError(err);
+    const status = known.status || 500;
+    if (status >= 500) req.log?.error({ err }, 'Unhandled error');
+    res.status(status).json({
+      message: status < 500 ? known.message : 'Something went wrong. Please try again.',
+      ...known.details,
+    });
+  });
+
+  return app;
+};

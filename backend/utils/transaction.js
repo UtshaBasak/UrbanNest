@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import logger from '../config/logger.js';
 
 let supportsTransactions;
 
@@ -13,7 +14,9 @@ const detectTransactionSupport = async () => {
       supportsTransactions = false;
     }
     if (!supportsTransactions) {
-      console.warn('MongoDB is not a replica set: multi-document deletes will run without a transaction.');
+      logger.warn(
+        'MongoDB is not a replica set: multi-document deletes will run without a transaction.'
+      );
     }
   }
   return supportsTransactions;
@@ -33,6 +36,6 @@ export const runInTransaction = async (work) => {
     });
     return result;
   } finally {
-    session.endSession();
+    await session.endSession();
   }
 };

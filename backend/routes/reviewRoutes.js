@@ -1,53 +1,36 @@
 import express from 'express';
 import { body } from 'express-validator';
 import {
+  canReviewCheck,
   createReview,
-  getPropertyReviews,
-  getMyReviews,
-  getMyPropertiesReviews,
-  updateReview,
   deleteReview,
-  canReviewCheck
+  getMyPropertiesReviews,
+  getMyReviews,
+  getPropertyReviews,
+  updateReview,
 } from '../controllers/reviewController.js';
 import { authenticateToken, authorize } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
 import { registerObjectIdParams } from '../utils/request.js';
 
 const router = express.Router();
+registerObjectIdParams(router, ['id', 'propertyId']);
 
-registerObjectIdParams(router, ['id', 'userId', 'propertyId']);
+const reviewRules = validate([
+  body('rating').isInt({ min: 1, max: 5 }).withMessage('Choose 1 to 5 stars').toInt(),
+  body('comment')
+    .isString()
+    .trim()
+    .isLength({ min: 10, max: 500 })
+    .withMessage('Review must be 10 to 500 characters'),
+]);
 
-// Validation rules
-const reviewValidation = [
-  body('property').isMongoId().withMessage('Invalid property ID'),
-  body('rating').isInt({ min: 1, max: 5 }).withMessage('Rating must be between 1 and 5'),
-  body('comment').trim().isLength({ min: 10, max: 500 }).withMessage('Comment must be between 10 and 500 characters')
-];
-
-// Routes
-// Eligibility check first to avoid shadowing
 router.get('/can-review/check', authenticateToken, authorize('tenant'), canReviewCheck);
-router.post('/', 
-  authenticateToken, 
-  authorize('tenant'), 
-  reviewValidation, 
-  createReview
-);
-
 router.get('/property/:propertyId', getPropertyReviews);
 router.get('/my', authenticateToken, getMyReviews);
 router.get('/my-properties', authenticateToken, authorize('owner'), getMyPropertiesReviews);
-
-router.put('/:id', 
-  authenticateToken, 
-  authorize('tenant'), 
-  reviewValidation, 
-  updateReview
-);
-
-router.delete('/:id', 
-  authenticateToken, 
-  authorize('tenant', 'admin'), 
-  deleteReview
-);
+router.post('/', authenticateToken, authorize('tenant'), reviewRules, createReview);
+router.put('/:id', authenticateToken, authorize('tenant'), reviewRules, updateReview);
+router.delete('/:id', authenticateToken, authorize('tenant', 'admin'), deleteReview);
 
 export default router;

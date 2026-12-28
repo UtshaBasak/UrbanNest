@@ -7,16 +7,22 @@
   "main": "server.js",
   "type": "module",
   "engines": {
-    "node": ">=20.19"
+    "node": "^22.13.0 || >=24.0.0"
   },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "create-admin": "node scripts/createAdmin.js",
-    "migrate:property-ids": "node scripts/assignPropertyIds.js"
+    "migrate:property-ids": "node scripts/assignPropertyIds.js",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "seed": "node scripts/seed.js",
+    "demo": "node scripts/demo.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
@@ -26,6 +32,16 @@
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.4",
-    "morgan": "^1.12.1"
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "mongodb-memory-server": "^12.1.0",
+    "pino-pretty": "^13.2.0",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   }
 }

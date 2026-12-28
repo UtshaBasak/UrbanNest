@@ -32,8 +32,8 @@ jobs:
           CONFIG.MODEL: gemini/gemini-3.5-flash-lite
           # Not in PR-Agent's built-in model table, so give its context size.
           CONFIG.CUSTOM_MODEL_MAX_TOKENS: 1048576
-          CONFIG.FALLBACK_MODELS: "[]"
+          CONFIG.FALLBACK_MODELS: '[]'
           # Never rewrite the PR description.
-          GITHUB_ACTION_CONFIG.AUTO_DESCRIBE: "false"
+          GITHUB_ACTION_CONFIG.AUTO_DESCRIBE: 'false'
           # Review automatically; ask for code suggestions with /improve (saves free-tier quota).
-          GITHUB_ACTION_CONFIG.AUTO_IMPROVE: "false"
+          GITHUB_ACTION_CONFIG.AUTO_IMPROVE: 'false'

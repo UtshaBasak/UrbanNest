@@ -13,7 +13,9 @@ import LeaveRequest from '../models/LeaveRequest.js';
 export const deletePropertiesCascade = async (propertyIds, session) => {
   if (!propertyIds.length) return;
 
-  const bookingIds = await Booking.find({ property: { $in: propertyIds } }).session(session).distinct('_id');
+  const bookingIds = await Booking.find({ property: { $in: propertyIds } })
+    .session(session)
+    .distinct('_id');
   if (bookingIds.length) {
     await LeaveRequest.deleteMany({ booking: { $in: bookingIds } }).session(session);
     await Booking.deleteMany({ _id: { $in: bookingIds } }).session(session);
@@ -34,10 +36,25 @@ export const deleteUserCascade = async (user, session) => {
   const propertyIds = await Property.find({ owner: userId }).session(session).distinct('_id');
   await deletePropertiesCascade(propertyIds, session);
 
+  // Homes this person lives in now are free again once their bookings are gone
+  const now = new Date();
+  const homes = await Booking.find({
+    tenant: userId,
+    status: 'approved',
+    startDate: { $lte: now },
+    endDate: { $gt: now },
+  })
+    .session(session)
+    .distinct('property');
+  await Property.updateMany(
+    { _id: { $in: homes }, availabilityStatus: 'Booked' },
+    { $set: { availabilityStatus: 'Available' } }
+  ).session(session);
+
   // The user's own bookings as a tenant, plus any leave requests attached to them
   const tenantBookingIds = await Booking.find({ tenant: userId }).session(session).distinct('_id');
   await LeaveRequest.deleteMany({
-    $or: [{ tenant: userId }, { owner: userId }, { booking: { $in: tenantBookingIds } }]
+    $or: [{ tenant: userId }, { owner: userId }, { booking: { $in: tenantBookingIds } }],
   }).session(session);
   await Booking.deleteMany({ tenant: userId }).session(session);
 

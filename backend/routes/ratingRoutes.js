@@ -1,23 +1,37 @@
 import express from 'express';
+import { body } from 'express-validator';
+import {
+  canRateCheck,
+  createRating,
+  deleteRating,
+  getRatingSummary,
+  listRatings,
+} from '../controllers/ratingController.js';
 import { authenticateToken } from '../middleware/auth.js';
+import { validate } from '../middleware/validate.js';
 import { registerObjectIdParams } from '../utils/request.js';
-import { createRating, getRatingSummary, listRatings, canRateCheck, deleteRating } from '../controllers/ratingController.js';
 
 const router = express.Router();
+registerObjectIdParams(router, ['id', 'userId']);
 
-registerObjectIdParams(router, ['id', 'userId', 'propertyId']);
-
-// Private: eligibility check first (avoid shadowing by :userId)
+// Ahead of /:userId, which would match it too
 router.get('/can-rate/check', authenticateToken, canRateCheck);
-
-// Public: summary and list
 router.get('/:userId/summary', getRatingSummary);
 router.get('/:userId', listRatings);
-
-// Private: create rating
-router.post('/', authenticateToken, createRating);
-
-// Private: delete rating
+router.post(
+  '/',
+  authenticateToken,
+  validate([
+    body('rating').isInt({ min: 1, max: 5 }).withMessage('Choose 1 to 5 stars').toInt(),
+    body('comment')
+      .optional()
+      .isString()
+      .trim()
+      .isLength({ max: 500 })
+      .withMessage('Comment can be up to 500 characters'),
+  ]),
+  createRating
+);
 router.delete('/:id', authenticateToken, deleteRating);
 
 export default router;
