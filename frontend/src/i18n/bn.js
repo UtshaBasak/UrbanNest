@@ -487,6 +487,33 @@ export default {
     'যোগ দিলে আপনি <terms>শর্তাবলি</terms> ও <privacy>গোপনীয়তার নীতি</privacy> মেনে নিচ্ছেন।',
   'Already a member? <a>Sign in</a>': 'আগে থেকেই সদস্য? <a>সাইন ইন করুন</a>',
 
+  // Email and passwords
+  'Look in your inbox': 'আপনার ইনবক্স দেখুন',
+  'If this address has an account, a link is on its way. It works once, for one hour. Look in the spam folder too.':
+    'এই ঠিকানায় অ্যাকাউন্ট থাকলে একটি লিংক যাচ্ছে। এটি একবার, এক ঘণ্টার মধ্যে কাজ করবে। স্প্যাম ফোল্ডারও দেখুন।',
+  'Back to sign in': 'সাইন ইনে ফিরে যান',
+  'Forgot your password?': 'পাসওয়ার্ড ভুলে গেছেন?',
+  'Enter your email, and we send you a link to choose a new one.':
+    'আপনার ইমেইল দিন, নতুন পাসওয়ার্ড দেওয়ার লিংক পাঠিয়ে দেব।',
+  'Send me a link': 'লিংক পাঠান',
+  'Choose a new password': 'নতুন পাসওয়ার্ড দিন',
+  'You are signed in with it straight away.': 'দিলেই সঙ্গে সঙ্গে সাইন ইন হয়ে যাবে।',
+  'Ask for a new link': 'নতুন লিংক চান',
+  'Thank you, that is confirmed': 'ধন্যবাদ, নিশ্চিত হয়েছে',
+  'News about your bookings now reaches you by email too.': 'এখন থেকে বুকিংয়ের খবর ইমেইলেও পাবেন।',
+  'Confirm your email': 'ইমেইল নিশ্চিত করুন',
+  'One tap, and we know that this address is yours.': 'একবার চাপলেই আমরা জানব ঠিকানাটি আপনার।',
+  'Confirm my address': 'ঠিকানা নিশ্চিত করুন',
+  'Get a new link in Settings': 'সেটিংস থেকে নতুন লিংক নিন',
+  'Confirm {email} to hear about your bookings by email.':
+    'ইমেইলে বুকিংয়ের খবর পেতে {email} নিশ্চিত করুন।',
+  'Send me the link': 'লিংক পাঠান',
+  'Sent. Look in your inbox, and in the spam folder.': 'পাঠানো হয়েছে। ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।',
+  Emails: 'ইমেইল',
+  'Everything also appears in your notifications here.': 'সবকিছু এখানকার নোটিফিকেশনেও দেখা যায়।',
+  'Booking requests, answers and leave requests': 'বুকিংয়ের অনুরোধ, উত্তর ও ছাড়ার অনুরোধ',
+  Saved: 'রাখা হয়েছে',
+
   // Settings
   'Tenant: I rent': 'ভাড়াটিয়া: আমি ভাড়া নিই',
   'Owner: I let': 'মালিক: আমি ভাড়া দিই',
@@ -653,6 +680,7 @@ export default {
   'What UrbanNest keeps about you, who can see it, and how to remove it.':
     'UrbanNest আপনার কী তথ্য রাখে, কে দেখতে পায়, আর কীভাবে মুছবেন।',
   'Last changed on 27 December 2026.': 'শেষ পরিবর্তন ২৭ ডিসেম্বর ২০২৬।',
+  'Last changed on 28 December 2026.': 'শেষ পরিবর্তন ২৮ ডিসেম্বর ২০২৬।',
   'What we keep': 'আমরা যা রাখি',
   'Your name, email, phone number, role and, if you add one, a photo.':
     'আপনার নাম, ইমেইল, ফোন নম্বর, ভূমিকা, আর দিলে একটি ছবি।',
@@ -678,6 +706,8 @@ export default {
     'দুটি কুকি দরকার হয়: একটি আপনাকে সর্বোচ্চ সাত দিন সাইন ইন রাখে, অন্যটি জাল অনুরোধ থেকে ফর্ম রক্ষা করে। আপনার ব্রাউজার হালকা বা গাঢ় রং, সম্প্রতি দেখা বাসা আর তুলনার বাসাও মনে রাখে। সেগুলো কখনো আপনার ডিভাইসের বাইরে যায় না।',
   'Photos you add are stored by Cloudinary, a photo hosting service, and removed there when you delete them. Your browser loads photos from there, or from another site that an owner linked to, and that site can see your network address.':
     'আপনার দেওয়া ছবি Cloudinary নামের একটি ছবি রাখার সেবায় থাকে, আর আপনি মুছলে সেখান থেকেও মুছে যায়। আপনার ব্রাউজার সেখান থেকে, অথবা মালিকের দেওয়া অন্য কোনো সাইটের লিংক থেকে ছবি আনে, আর সেই সাইট আপনার নেটওয়ার্ক ঠিকানা দেখতে পায়।',
+  'Emails are sent through Gmail, so Google handles your address and the text of the email. You get notices only after you confirm your address, and you can switch them off in Settings.':
+    'ইমেইল Gmail দিয়ে পাঠানো হয়, তাই আপনার ঠিকানা ও ইমেইলের লেখা Google-এর হাত দিয়ে যায়। ঠিকানা নিশ্চিত করার পরেই শুধু খবর যায়, আর সেটিংস থেকে তা বন্ধ করতে পারেন।',
   'Removing it': 'মুছে ফেলা',
   'Delete your account in Settings and your profile, listings, bookings, reviews and ratings go with it at once. For anything else, write to <mail>us</mail>.':
     'সেটিংস থেকে অ্যাকাউন্ট মুছলে প্রোফাইল, বিজ্ঞাপন, বুকিং, রিভিউ ও রেটিং সঙ্গে সঙ্গে মুছে যায়। অন্য কিছুর জন্য লিখুন: <mail>আমাদের</mail>।',

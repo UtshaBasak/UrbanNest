@@ -45,6 +45,11 @@ const Login = () => {
           value={form.password}
           onChange={set('password')}
         />
+        <p className="text-right text-sm">
+          <Link className="link" to="/forgot-password">
+            {t('Forgot your password?')}
+          </Link>
+        </p>
         <button type="submit" className="btn btn-primary w-full" disabled={signIn.isPending}>
           {signIn.isPending ? t('Signing in…') : t('Sign in')}
         </button>

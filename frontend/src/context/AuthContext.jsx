@@ -53,6 +53,17 @@ export const AuthProvider = ({ children }) => {
         client.setQueryData(KEY, { ...user, ...saved });
         await client.invalidateQueries({ queryKey: ['users'] });
       },
+      // Settings that belong to the account itself, such as which emails to get
+      saveSettings: async (changes) => {
+        const { user: saved } = await http.put('/auth/me', changes);
+        client.setQueryData(KEY, { ...user, ...saved });
+      },
+      resetPassword: async (details) =>
+        switchTo((await http.post('/auth/reset-password', details)).user),
+      confirmEmail: async (token) => {
+        await http.post('/auth/confirm-email', { token });
+        await client.invalidateQueries({ queryKey: KEY });
+      },
       changePassword: (passwords) => http.put('/auth/password', passwords),
     }),
     [user, loading, client, switchTo]
