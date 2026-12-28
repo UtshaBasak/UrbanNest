@@ -68,6 +68,7 @@ describe('wrong passwords', () => {
     for (let i = 0; i < 5; i += 1) await countTry('late@example.com');
     await expect(countTry('late@example.com')).rejects.toThrow('Too many');
     await countTry('late@example.com', Date.now() + 16 * 60_000);
+    expect(await WrongPassword.countDocuments({ count: 1 })).toBe(1);
   });
 
   it('of a stranger do not keep out the person, in their own browser', async () => {
@@ -76,6 +77,7 @@ describe('wrong passwords', () => {
     for (let i = 0; i < 5; i += 1) await logIn(stranger, member.user, 'wrong-1').expect(401);
     await logIn(stranger, member.user).expect(429);
     await logIn(member, member.user).expect(200);
+    expect([await isIn(stranger), await isIn(member)]).toEqual([false, true]);
   });
 });
 
@@ -237,6 +239,7 @@ describe('what one account can cause', () => {
     }
     await logIn(browser, member.user).expect(200);
     await browser.post('/api/auth/login/code', { code: lastCode() }).expect(200);
+    expect(await isIn(browser)).toBe(true);
   });
 
   it('is three alerts an hour about new browsers', async () => {
