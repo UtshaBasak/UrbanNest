@@ -22,6 +22,7 @@ import {
 } from '../controllers/googleController.js';
 import { updateCurrentUser } from '../controllers/userController.js';
 import { authenticateToken, optionalAuth } from '../middleware/auth.js';
+import { botCheck } from '../middleware/botCheck.js';
 import { validate } from '../middleware/validate.js';
 import { passwordProblem } from '../utils/passwordPolicy.js';
 import { avatarRule, languageRule, nameRule, phoneRule } from './rules.js';
@@ -58,6 +59,7 @@ router.post(
     avatarRule(),
     roleRule(),
   ]),
+  botCheck,
   register
 );
 router.post(
@@ -66,6 +68,7 @@ router.post(
     emailRule,
     body('password').isString().notEmpty().withMessage('Please enter your password'),
   ]),
+  botCheck,
   login
 );
 router.post('/logout', logout);
@@ -104,7 +107,7 @@ router.put(
 
 router.post('/confirmation', authenticateToken, resendConfirmation);
 router.post('/confirm-email', optionalAuth, confirmEmail);
-router.post('/forgot-password', validate([emailRule]), forgotPassword);
+router.post('/forgot-password', validate([emailRule]), botCheck, forgotPassword);
 router.post('/reset-password', validate([newPasswordRule('newPassword')]), resetPassword);
 
 export default router;

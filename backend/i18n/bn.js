@@ -27,6 +27,8 @@ export default {
   // Accounts
   'An account with this email already exists. Try signing in instead.':
     'এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। সাইন ইন করে দেখুন।',
+  'The security check did not finish. Please try again.':
+    'নিরাপত্তা যাচাই শেষ হয়নি। আবার চেষ্টা করুন।',
   'Wrong email or password': 'ইমেইল বা পাসওয়ার্ড ভুল',
   'Your current password is not right': 'এখনকার পাসওয়ার্ড ঠিক নয়',
   'Choose a password you are not using now': 'এখন যেটি আছে তার থেকে আলাদা পাসওয়ার্ড দিন',

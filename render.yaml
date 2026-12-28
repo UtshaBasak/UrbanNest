@@ -48,6 +48,11 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
+      # Bot check, Cloudflare Turnstile: see docs/DEPLOYMENT.md
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
       # Addresses that get the admin panel, separated by commas
       - key: ADMIN_EMAILS
         sync: false

@@ -12,6 +12,7 @@ import { pinoHttp } from 'pino-http';
 
 import { allowedOrigins, isProduction } from './config/env.js';
 import logger from './config/logger.js';
+import { turnstileSiteKey } from './config/turnstile.js';
 import { LANGUAGES, toLanguage, translate } from './i18n/index.js';
 import { csrfProtection, getCsrfToken } from './middleware/csrf.js';
 import adminRoutes from './routes/adminRoutes.js';
@@ -56,10 +57,14 @@ const limiter = (limit, options = {}) =>
     ...options,
   });
 
-const contentSecurityPolicy = {
+// Scripts and frames come from this site alone, and from Cloudflare when the bot check is on
+const TURNSTILE = 'https://challenges.cloudflare.com';
+
+const contentSecurityPolicy = () => ({
   directives: {
     defaultSrc: ["'self'"],
-    scriptSrc: ["'self'"],
+    scriptSrc: ["'self'", ...(turnstileSiteKey() ? [TURNSTILE] : [])],
+    frameSrc: [turnstileSiteKey() ? TURNSTILE : "'none'"],
     // The toast library adds its stylesheet as an inline <style> element
     styleSrc: ["'self'", "'unsafe-inline'"],
     // Listings may use photos hosted elsewhere, over https only
@@ -71,7 +76,7 @@ const contentSecurityPolicy = {
     // Strict-Transport-Security already covers this, and it would break plain-http local runs
     upgradeInsecureRequests: null,
   },
-};
+});
 
 const isSameOrigin = (origin, req) => {
   try {
@@ -158,7 +163,7 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
     });
   }
 
-  app.use(helmet({ contentSecurityPolicy }));
+  app.use(helmet({ contentSecurityPolicy: contentSecurityPolicy() }));
   app.use(compression());
   app.use(pinoHttp({ logger, autoLogging: { ignore: (req) => !req.url.startsWith('/api') } }));
 
