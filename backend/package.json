@@ -19,6 +19,7 @@
     "test:watch": "vitest",
     "seed": "node scripts/seed.js",
     "demo": "node scripts/demo.js",
+    "two-step:off": "node scripts/turnOffTwoStep.js",
     "migrate:images": "node scripts/migrateImages.js"
   },
   "dependencies": {

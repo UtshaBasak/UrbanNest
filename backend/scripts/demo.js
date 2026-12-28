@@ -14,6 +14,7 @@ Object.assign(process.env, {
   SMTP_USER: '',
   GOOGLE_CLIENT_ID: '',
   ADMIN_EMAILS: '',
+  PASSWORD_BREACH_CHECK: 'off',
   MONGO_URI: database.getUri('urbannest-demo'),
   JWT_SECRET: crypto.randomBytes(48).toString('hex'),
 });

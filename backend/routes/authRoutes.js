@@ -8,8 +8,10 @@ import {
   getCurrentUser,
   getSession,
   login,
+  loginWithCode,
   logout,
   register,
+  resendCode,
   resendConfirmation,
   resetPassword,
 } from '../controllers/authController.js';
@@ -20,6 +22,12 @@ import {
   joinWithGoogle,
   startGoogle,
 } from '../controllers/googleController.js';
+import {
+  downloadMyData,
+  getSafety,
+  setTwoStep,
+  signOutOthers,
+} from '../controllers/safetyController.js';
 import { updateCurrentUser } from '../controllers/userController.js';
 import { authenticateToken, optionalAuth } from '../middleware/auth.js';
 import { botCheck } from '../middleware/botCheck.js';
@@ -41,6 +49,12 @@ const emailRule = body('email')
 
 const roleRule = () =>
   body('role').optional().isIn(['owner', 'tenant']).withMessage('Choose tenant or owner');
+
+// People may type the code with Bangla digits, and with a space in it
+const toLatinDigits = (value) =>
+  String(value)
+    .replace(/[০-৯]/g, (digit) => digit.charCodeAt(0) - 0x09e6)
+    .replace(/\s/g, '');
 
 const newPasswordRule = (field) =>
   body(field).custom((value) => {
@@ -71,6 +85,18 @@ router.post(
   botCheck,
   login
 );
+router.post(
+  '/login/code',
+  validate([
+    body('code')
+      .isString()
+      .customSanitizer(toLatinDigits)
+      .matches(/^\d{6}$/)
+      .withMessage('The code has six digits'),
+  ]),
+  loginWithCode
+);
+router.post('/login/code/again', resendCode);
 router.post('/logout', logout);
 
 router.get('/options', getSignInOptions);
@@ -81,6 +107,18 @@ router.post('/google/new', validate([nameRule(), phoneRule(), roleRule()]), join
 
 router.get('/session', optionalAuth, getSession);
 router.get('/me', authenticateToken, getCurrentUser);
+router.get('/me/export', authenticateToken, downloadMyData);
+router.get('/safety', authenticateToken, getSafety);
+router.put(
+  '/two-step',
+  authenticateToken,
+  validate([
+    body('on').isBoolean({ strict: true }).withMessage('Choose on or off'),
+    body('password').optional().isString().withMessage('Please enter your current password'),
+  ]),
+  setTwoStep
+);
+router.post('/sign-out-others', authenticateToken, signOutOthers);
 router.put(
   '/me',
   authenticateToken,

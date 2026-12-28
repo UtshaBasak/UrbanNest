@@ -11,7 +11,7 @@ import { app, createProperty, createUser, daysFromNow, signedIn, visitor } from 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const FOLDERS = ['config', 'controllers', 'middleware', 'models', 'routes', 'utils'];
 const CALLS =
-  /\b(?:withMessage|badRequest|conflict|forbidden|notFound|HttpError|invalidate|checkOwnership)\(\s*(?:\d+,\s*|'\w+',\s*|\w+,\s*)?'([^']+)'/g;
+  /\b(?:withMessage|badRequest|conflict|forbidden|notFound|HttpError|invalidate|checkOwnership|say)\(\s*(?:\d+,\s*|'\w+',\s*|\w+,\s*)?'([^']+)'/g;
 
 const sent = () => {
   const found = new Set(NOTICE_TEXTS);

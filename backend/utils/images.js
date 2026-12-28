@@ -72,7 +72,7 @@ export const OWNER_CONTACT_SELECT = { ...PERSON_SELECT, ...fields('email phone')
 export const ACCOUNT_SELECT = {
   ...fields(
     'name email phone role verifiedAt language emailConfirmedAt mutedEmails ' +
-      'isActive passwordSet passwordChangedAt createdAt updatedAt'
+      'isActive passwordSet passwordChangedAt signedOutAt createdAt updatedAt'
   ),
   profileImage: avatarField,
 };
@@ -84,7 +84,13 @@ const isPopulated = (value) => Boolean(value?._id && value.name);
 export const presentUser = (doc) => {
   const user = toPlain(doc);
   if (!user) return user;
-  const { password: _password, passwordChangedAt: _changed, verifiedAt, ...rest } = user;
+  const {
+    password: _password,
+    passwordChangedAt: _changed,
+    signedOutAt: _signedOut,
+    verifiedAt,
+    ...rest
+  } = user;
   if (rest.role === 'owner') rest.verified = Boolean(verifiedAt);
   if (typeof rest.profileImage === 'string' && rest.profileImage.startsWith(INLINE_PREFIX)) {
     rest.profileImage = `/api/users/${rest._id}/avatar?v=${version(rest)}`;

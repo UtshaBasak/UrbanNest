@@ -363,4 +363,37 @@ export default {
   'Your review was removed': 'আপনার রিভিউ সরানো হয়েছে',
   'An administrator removed your review of {home}: {reason}':
     'একজন অ্যাডমিন {home} নিয়ে আপনার রিভিউ সরিয়েছেন: {reason}',
+
+  // Safe accounts
+  'Too many wrong passwords. Wait 15 minutes, or choose a new password by email.':
+    'অনেকবার ভুল পাসওয়ার্ড দেওয়া হয়েছে। ১৫ মিনিট অপেক্ষা করুন, অথবা ইমেইলের মাধ্যমে নতুন পাসওয়ার্ড দিন।',
+  'This password was found in a leak on another site. Choose a different one.':
+    'এই পাসওয়ার্ড অন্য একটি সাইট থেকে ফাঁস হয়েছে। অন্য একটি দিন।',
+  'We sent you a code': 'আপনাকে একটি কোড পাঠিয়েছি',
+  'We could not send the code. Please try again in a moment.':
+    'কোড পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।',
+  'This took too long. Please sign in again.': 'বেশি সময় লেগে গেছে। আবার সাইন ইন করুন।',
+  'This code no longer works. Please sign in again.': 'এই কোড আর কাজ করে না। আবার সাইন ইন করুন।',
+  'That is not the code we sent': 'এটি আমাদের পাঠানো কোড নয়',
+  'The code has six digits': 'কোডে ছয়টি অঙ্ক থাকে',
+  'Choose on or off': 'চালু বা বন্ধ বেছে নিন',
+  'Confirm your email address first': 'আগে আপনার ইমেইল ঠিকানা নিশ্চিত করুন',
+  'Every other device has been signed out': 'অন্য সব ডিভাইস থেকে সাইন আউট করা হয়েছে',
+  'Your sign-in code: {code}': 'আপনার সাইন ইন কোড: {code}',
+  'Type this code to finish signing in. It works for ten minutes. Never give it to anyone.':
+    'সাইন ইন শেষ করতে এই কোড দিন। এটি দশ মিনিট কাজ করে। কাউকে কখনো কোডটি দেবেন না।',
+  'If you are not signing in now, someone knows your password. Change it in Settings.':
+    'আপনি এখন সাইন ইন না করে থাকলে, কেউ আপনার পাসওয়ার্ড জানেন। সেটিংসে তা বদলান।',
+  'A new sign-in to your account': 'আপনার অ্যাকাউন্টে নতুন সাইন ইন',
+  'With {browser}. If it was not you, choose a new password in Settings now.':
+    '{browser} থেকে। আপনি না হলে এখনই সেটিংসে নতুন পাসওয়ার্ড দিন।',
+  'Your password was changed': 'আপনার পাসওয়ার্ড বদলানো হয়েছে',
+  'If it was not you, choose a new one with “Forgot your password?” now.':
+    'আপনি না হলে এখনই “পাসওয়ার্ড ভুলে গেছেন?” থেকে নতুন একটি দিন।',
+  'Two-step sign-in is on': 'দুই ধাপে সাইন ইন চালু হয়েছে',
+  'From now on we email you a code each time you sign in.':
+    'এখন থেকে প্রতিবার সাইন ইনের সময় আমরা ইমেইলে একটি কোড পাঠাব।',
+  'Two-step sign-in is off': 'দুই ধাপে সাইন ইন বন্ধ হয়েছে',
+  'Your password alone is enough to sign in. If it was not you, change it now.':
+    'এখন শুধু পাসওয়ার্ড দিয়েই সাইন ইন করা যায়। আপনি না হলে এখনই পাসওয়ার্ড বদলান।',
 };

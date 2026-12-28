@@ -4,6 +4,7 @@ import User from '../models/User.js';
 import { signIn, signOut } from '../middleware/auth.js';
 import { isMailOn } from '../config/mailer.js';
 import { translate } from '../i18n/index.js';
+import { refuseLeakedPassword } from '../utils/breachedPassword.js';
 import { applyAdminAccess, isAdminEmail } from '../utils/adminAccess.js';
 import { issueToken, peekToken, useToken } from '../utils/accountTokens.js';
 import { sendEmail } from '../utils/email.js';
@@ -11,6 +12,15 @@ import { storeImages } from '../config/cloudinary.js';
 import { deletePerson } from '../utils/cascadeDelete.js';
 import { HttpError, badRequest, conflict, forbidden } from '../utils/httpError.js';
 import { ACCOUNT_SELECT, presentUser } from '../utils/images.js';
+import {
+  announceNewPassword,
+  completeSignIn,
+  knownBrowser,
+  passFirstStep,
+  passSecondStep,
+  sendCodeAgain,
+} from '../utils/signInSafety.js';
+import { countTry, forgetTries } from '../utils/wrongPasswords.js';
 
 const DEAD_LINK = 'This link has been used or is too old. Ask for a new one.';
 const requireMail = () => {
@@ -66,6 +76,7 @@ export const register = async (req, res) => {
   if (await User.exists({ email: String(email) })) {
     throw conflict('An account with this email already exists. Try signing in instead.');
   }
+  await refuseLeakedPassword(password, 'password');
   // Never an administrator: see utils/adminAccess.js
   const user = new User({
     name,
@@ -79,7 +90,7 @@ export const register = async (req, res) => {
   [user.profileImage] = await storeImages([profileImage || ''], user._id);
   await user.save();
   await sendConfirmation(user);
-  signIn(res, user._id);
+  await completeSignIn(req, res, user._id);
   res.status(201).json({
     message: 'Welcome to UrbanNest',
     data: { user: await loadAccount(user._id) },
@@ -90,12 +101,29 @@ export const register = async (req, res) => {
 export const login = async (req, res) => {
   const { email, password } = req.body;
   const user = await User.findOne({ email: String(email) }).select('password isActive');
+  const browser = await knownBrowser(req, user?._id);
+  const who = browser ? `${email}|${browser}` : email;
+  await countTry(who);
   const matches = await bcrypt.compare(password, user?.password || DECOY_HASH);
   if (!user?.isActive || !matches) throw new HttpError(401, 'Wrong email or password');
 
-  await applyAdminAccess(user._id);
-  signIn(res, user._id);
-  res.json({ message: 'Signed in', data: { user: await loadAccount(user._id) } });
+  await forgetTries(who);
+  if (await passFirstStep(req, res, user._id)) {
+    return res.json({ message: 'We sent you a code', data: { needsCode: true } });
+  }
+  return res.json({ message: 'Signed in', data: { user: await loadAccount(user._id) } });
+};
+
+// POST /api/auth/login/code (public): the second step, for accounts that ask for it
+export const loginWithCode = async (req, res) => {
+  const user = await passSecondStep(req, res);
+  res.json({ message: 'Signed in', data: { user: await loadAccount(user) } });
+};
+
+// POST /api/auth/login/code/again (public)
+export const resendCode = async (req, res) => {
+  await sendCodeAgain(req);
+  res.json({ message: 'We sent you a code' });
 };
 
 // POST /api/auth/logout (public)
@@ -127,12 +155,15 @@ export const changePassword = async (req, res) => {
     }
   }
 
+  await refuseLeakedPassword(newPassword, 'newPassword');
+
   user.password = newPassword;
   user.passwordSet = true;
   user.passwordChangedAt = new Date();
   await user.save();
   // Every earlier sign-in stops working; this browser gets a new one
   signIn(res, user._id);
+  await announceNewPassword(user._id);
   res.json({ message: 'Password changed. Other devices have been signed out.' });
 };
 
@@ -198,8 +229,11 @@ export const forgotPassword = (req, res) => {
 
 // POST /api/auth/reset-password (public)
 export const resetPassword = async (req, res) => {
+  // Before the link is used up
+  await refuseLeakedPassword(req.body.newPassword, 'newPassword');
   const userId = await useToken(req.body.token, 'reset');
-  const user = userId && (await User.findOne({ _id: userId, isActive: true }).select('password'));
+  const user =
+    userId && (await User.findOne({ _id: userId, isActive: true }).select('email password'));
   if (!user) throw badRequest(DEAD_LINK);
   const now = new Date();
   // The link came by email, so the address is theirs
@@ -211,7 +245,9 @@ export const resetPassword = async (req, res) => {
   });
   await user.save();
   await AccountToken.deleteMany({ user: user._id });
-  await applyAdminAccess(user._id);
-  signIn(res, user._id);
+  await forgetTries(user.email);
+  await announceNewPassword(user._id);
+  // The link came to the same inbox as a code would, so none is asked for
+  await completeSignIn(req, res, user._id);
   res.json({ message: 'Password changed', data: { user: await loadAccount(user._id) } });
 };

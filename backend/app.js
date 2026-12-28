@@ -212,6 +212,7 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
       '/api/auth/login',
       '/api/auth/register',
       '/api/auth/password',
+      '/api/auth/two-step',
       '/api/auth/reset-password',
       '/api/auth/confirm-email',
     ],
@@ -224,9 +225,14 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
     limiter(100, { skip: () => process.env.NODE_ENV === 'test' })
   );
 
-  // These send email to an address someone types in, so every request counts
+  // These send email or gather everything about a person, so every request counts
   app.use(
-    ['/api/auth/forgot-password', '/api/auth/confirmation'],
+    [
+      '/api/auth/forgot-password',
+      '/api/auth/confirmation',
+      '/api/auth/login/code/again',
+      '/api/auth/me/export',
+    ],
     limiter(10, { skip: () => process.env.NODE_ENV === 'test' })
   );
 

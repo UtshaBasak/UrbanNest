@@ -40,9 +40,11 @@ const findSignedInUser = async (req) => {
   }
   const user = await User.findById(payload.userId).select(ACCOUNT_SELECT);
   if (!user?.isActive) return null;
-  // A new password signs out every other device. `iat` is in whole seconds, hence the margin.
+  // A new password signs out every other device, and so does asking for it. `iat` is in whole
+  // seconds, hence the margin.
   const issuedAt = payload.iat * 1000;
-  if (user.passwordChangedAt && issuedAt < user.passwordChangedAt.getTime() - 1000) return null;
+  const validFrom = Math.max(user.passwordChangedAt || 0, user.signedOutAt || 0);
+  if (issuedAt < validFrom - 1000) return null;
   return user;
 };
 

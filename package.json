@@ -26,6 +26,7 @@
     "seed": "npm run seed --prefix backend",
     "lint": "npm run lint --prefix backend && npm run lint --prefix frontend",
     "test": "npm test --prefix backend && npm test --prefix frontend",
+    "two-step:off": "npm run two-step:off --prefix backend --",
     "migrate:images": "npm run migrate:images --prefix backend --"
   },
   "devDependencies": {
