@@ -9,6 +9,10 @@ The site was rebuilt, and is live at <https://urbannest-bd.onrender.com>.
 
 ### Added
 
+- Members can report a listing or a review, and administrators keep it or take it down
+- Owners can answer reviews
+- Tenants hear when a listing they wait for is free again, and when one they saved costs less
+- Listings show how often they were opened and saved
 - A shared listing shows its own title, rent, area and photo, and search engines get the same as data
 - A picture for links to the site, `/llms.txt`, and a setting for Google Search Console
 - A bot check by Cloudflare Turnstile when signing in, joining or asking for a new password, for sites

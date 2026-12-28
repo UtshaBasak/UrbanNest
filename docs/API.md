@@ -49,7 +49,9 @@ token Cloudflare's widget gave. Each works once.
 | `GET /properties/suggested` | member | Like the ones saved and booked |
 | `GET /properties/owner/:ownerId` | everyone | One owner's listings |
 | `GET /properties/property-id/:propertyId` | everyone | By public ID |
-| `GET /properties/:id` | everyone | One listing, with `bookedPeriods` |
+| `GET /properties/:id` | everyone | One listing, with `bookedPeriods`, `views`, `saves`, and for a tenant `watching` |
+| `POST /properties/:id/view` | everyone | Counts a look at it, once per person and day |
+| `PUT /properties/:id/watch` | tenant | Tells them when it is free again; `DELETE` stops that |
 | `GET /properties/:id/images/:index` | everyone | One photo, when photos are kept in the database |
 | `POST /properties` | owner, admin | Publishes a listing |
 | `PUT /properties/:id` | its owner | Changes the fields that are sent |
@@ -81,6 +83,8 @@ token Cloudflare's widget gave. Each works once.
 | `POST /reviews` | tenant | `property`, `rating`, `comment` |
 | `PUT /reviews/:id` | its author only | `rating`, `comment` |
 | `DELETE /reviews/:id` | its author | Removes it |
+| `PUT /reviews/:id/reply` | owner of the listing | `text`, the public answer; `DELETE` removes it |
+| `POST /reports` | tenant, owner | Reports a `listing` or `review`: `kind`, `target`, `reason`. At most ten a day |
 | `GET /ratings/:userId` | everyone | Ratings of a person; `context` |
 | `GET /ratings/:userId/summary` | everyone | Averages as an owner and as a tenant |
 | `GET /ratings/can-rate/check?rateeId=&context=` | member | Whether you may rate them |
@@ -180,6 +184,8 @@ All of these are for administrators. The lists take `search`.
 | `PUT /users/:id/status` | `isActive`: turns an account off or on |
 | `GET /admin/verifications` | Requests to be checked; `status`, those waiting by default |
 | `PUT /admin/verifications/:id` | `decision` (`approve` or `reject`), `note` |
+| `GET /admin/content-reports` | Reported listings and reviews, the most often reported first |
+| `PUT /admin/content-reports/:id` | `id` of the listing or review. `decision`: `keep`, or `remove` with a `reason` for its author |
 | `GET /admin/reports` | Open reports with the last 30 messages of each |
 | `PUT /admin/reports/:id/close` | Closes one |
 | `PUT /admin/users/:id/verification` | Gives an owner the verified badge |
