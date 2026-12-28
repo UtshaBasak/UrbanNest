@@ -1,6 +1,7 @@
 # UrbanNest
 
 <!-- Build and security -->
+[![Live site](https://img.shields.io/website?url=https%3A%2F%2Furbannest-bd.onrender.com%2Fhealth&label=live%20site&up_message=online&down_message=starting&up_color=brightgreen&down_color=orange)](https://urbannest-bd.onrender.com)
 [![CI](https://github.com/UtshaBasak/UrbanNest/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/UtshaBasak/UrbanNest/actions/workflows/ci.yml)
 [![CircleCI](https://dl.circleci.com/status-badge/img/gh/UtshaBasak/UrbanNest/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/UtshaBasak/UrbanNest/tree/main)
 [![CodeQL](https://github.com/UtshaBasak/UrbanNest/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main)](https://github.com/UtshaBasak/UrbanNest/actions/workflows/github-code-scanning/codeql)
@@ -83,8 +84,9 @@ UrbanNest is a website for tenants and owners. Owners list a place and choose wh
 search, compare and ask to book, and both sides rate each other afterwards. It is built with React,
 Express and MongoDB in plain JavaScript, and you may use, change and share it under the MIT licence.
 
-> **Status: rebuilt, not yet deployed.** Everything described here works and is tested. A live site
-> on Render is the next step. See the [changelog](CHANGELOG.md) and the
+> **Status: live, before its first numbered release.** The site runs at
+> <https://urbannest-bd.onrender.com>, on a free plan: after a quiet spell the first visit can take up
+> to a minute. See the [changelog](CHANGELOG.md) and the
 > [roadmap](https://github.com/UtshaBasak/UrbanNest/issues?q=is%3Aissue+label%3Aroadmap).
 
 ![The UrbanNest home page, with a search for area, type and rent](docs/images/home.jpg)
@@ -235,7 +237,7 @@ Settings go in `backend/.env`. [`backend/.env.example`](backend/.env.example) ex
 | `PORT` | | `5000` | Port of the API |
 | `NODE_ENV` | | `development` | `production` turns on HTTPS-only cookies and origin checks |
 | `LOG_LEVEL` | | `info` | `fatal`, `error`, `warn`, `info` or `debug` |
-| `SITE_URL` | | Render's address | Public address, for the sitemap |
+| `SITE_URL` | | Render's address | Public address, for links in emails and the sitemap |
 | `CLIENT_URL` | | | Other sites that may call the API, separated by commas |
 | `COOKIE_SAME_SITE` | | `strict` | `none` when the site and the API are on different domains |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_PHONE` | | | Used only by `npm run create-admin` |

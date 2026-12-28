@@ -5,7 +5,7 @@ Versions will follow [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
-The site was rebuilt and prepared for its first deployment.
+The site was rebuilt, and is live at <https://urbannest-bd.onrender.com>.
 
 ### Added
 
@@ -63,6 +63,7 @@ The site was rebuilt and prepared for its first deployment.
 - Tenants' names, email addresses and phone numbers could be read by anyone
 - Two overlapping requests approved at the same moment could both succeed
 - Normal browsing could use up the limit on sign-in attempts
+- On Render, all visitors shared the limits on requests and sign-in attempts
 - A leave request could show an end date after the booking's own
 - Administrators could not save their profile
 - Prices showed the wrong currency on the owner dashboard
