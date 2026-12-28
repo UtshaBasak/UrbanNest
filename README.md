@@ -249,6 +249,7 @@ Settings go in `backend/.env`. [`backend/.env.example`](backend/.env.example) ex
 | --- | --- | --- | --- |
 | `MONGO_URI` | yes | | MongoDB connection string, with the database name |
 | `JWT_SECRET` | yes | | Long random text that signs the sign-in cookies |
+| `DATA_ENCRYPTION_KEY` | recommended | | 32 bytes in base64 that encrypt phone numbers in the database. Keep a copy. |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | for a live site | | Where photos are stored. Without them they stay in the database. |
 | `SMTP_USER` with the three `GMAIL_` values, or with `SMTP_PASS` | for email | | The Gmail account that sends email. Without it the site sends none. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for Google sign-in | | An OAuth client. Without it the button is not shown. |
@@ -285,6 +286,7 @@ Run these in the project folder.
 | `npm run seed` | Fills an empty database with demo data; refuses one in use, and production |
 | `npm run create-admin` | Creates the administrator |
 | `npm run migrate:images` | Moves photos from the database to Cloudinary; add `-- --dry-run` to only count them |
+| `npm run encrypt:phones` | Encrypts the phone numbers already stored; add `-- --dry-run` to only count them, `-- --undo` to go back |
 | `npm run two-step:off -- <address>` | Turns two-step sign-in off for someone who cannot get their code |
 | `npm test` | Runs all tests |
 | `npm run lint` | Runs ESLint |

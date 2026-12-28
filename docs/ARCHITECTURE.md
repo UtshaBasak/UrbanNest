@@ -113,6 +113,19 @@ being signed in.
 When the site cannot send email, accounts with two-step sign-in cannot sign in with a password.
 `npm run two-step:off -- <address>` helps one of them.
 
+## Phone numbers
+
+With `DATA_ENCRYPTION_KEY`, the database holds phone numbers encrypted with AES-256-GCM
+([`utils/sealedPhone.js`](../backend/utils/sealedPhone.js)). A copy of the database alone does not show
+them. The site shows them to the same people as before.
+
+- The model encrypts what is written, and `presentUser()` opens what is read. Numbers from before stay
+  readable, so both kinds can be mixed.
+- Without the key, or with another one, a number is empty, and never its encrypted form. A server that
+  notices at its start that its key does not fit stores new numbers as they are, so that the others can
+  read them.
+- The search of the administrators opens the numbers and compares them itself.
+
 ## Google sign-in
 
 The browser goes to Google and comes back with a one-time code, which the server swaps for a name and

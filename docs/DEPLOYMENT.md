@@ -119,6 +119,21 @@ It turns on the assistant and a second look at new listings and reviews.
 
 A project of its own keeps its limits apart from those of your other sites.
 
+## 10. Encrypted phone numbers (recommended)
+
+The order matters: whatever uses this database needs this version and the key before the stored numbers
+change.
+
+1. Make a key with `openssl rand -base64 32`, and keep a copy in a password manager. **Without it the
+   numbers are lost.**
+2. In Render, open the service, then **Environment**, and add it as `DATA_ENCRYPTION_KEY`. Put the same
+   key in `backend/.env` on every computer that uses this database, and update the code there.
+3. Make a backup of the database.
+4. Run `npm run encrypt:phones -- --dry-run`, look at the numbers, then run it without `--dry-run`.
+5. Look at your own profile on the site: your number should be there.
+
+`npm run encrypt:phones -- --undo` stores all numbers as they are again.
+
 ## Good to know
 
 - A free service sleeps after 15 minutes without visitors. The next visit takes up to a minute.
