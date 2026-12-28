@@ -1,10 +1,20 @@
 import bcrypt from 'bcryptjs';
+import AccountToken from '../models/AccountToken.js';
 import User from '../models/User.js';
 import { signIn, signOut } from '../middleware/auth.js';
+import { isMailOn } from '../config/mailer.js';
+import { translate } from '../i18n/index.js';
+import { issueToken, useToken } from '../utils/accountTokens.js';
+import { sendEmail } from '../utils/email.js';
 import { storeImages } from '../config/cloudinary.js';
 import { deletePerson } from '../utils/cascadeDelete.js';
 import { HttpError, badRequest, conflict, forbidden } from '../utils/httpError.js';
 import { ACCOUNT_SELECT, presentUser } from '../utils/images.js';
+
+const DEAD_LINK = 'This link has been used or is too old. Ask for a new one.';
+const requireMail = () => {
+  if (!isMailOn()) throw new HttpError(503, 'This site cannot send email right now');
+};
 
 // Compared against when no account matches, so a wrong address takes as long as a wrong password
 const DECOY_HASH = bcrypt.hashSync(
@@ -14,10 +24,37 @@ const DECOY_HASH = bcrypt.hashSync(
 
 // What an account sees of itself
 const toAccount = (doc) => {
-  const { _id, name, email, phone, role, language, profileImage, createdAt } = presentUser(doc);
-  return { id: _id, name, email, phone, role, language, profileImage, createdAt };
+  const user = presentUser(doc);
+  const { _id, name, email, phone, role, language, profileImage, createdAt } = user;
+  return {
+    id: _id,
+    ...{ name, email, phone, role, language, profileImage, createdAt },
+    emailConfirmed: Boolean(user.emailConfirmedAt),
+    mutedEmails: user.mutedEmails || [],
+    // Whether this site can send email at all
+    emailOn: isMailOn(),
+  };
 };
 const loadAccount = async (id) => toAccount(await User.findById(id).select(ACCOUNT_SELECT));
+
+const sendConfirmation = async ({ _id, email, language }) => {
+  if (!isMailOn()) return;
+  const secret = await issueToken(_id, 'confirm');
+  if (!secret) return;
+  const say = (text) => translate(language, text);
+  sendEmail({
+    to: email,
+    language,
+    title: say('Confirm your email address'),
+    paragraphs: [
+      say('Open the link below to confirm that this address is yours. It works for two days.'),
+    ],
+    button: 'Confirm my address',
+    // After the #, where servers and their logs never see it
+    path: `/confirm-email#${secret}`,
+    footer: 'If you did not join UrbanNest, you can ignore this email.',
+  });
+};
 
 // POST /api/auth/register (public)
 export const register = async (req, res) => {
@@ -37,6 +74,7 @@ export const register = async (req, res) => {
   await user.validate();
   [user.profileImage] = await storeImages([profileImage || ''], user._id);
   await user.save();
+  await sendConfirmation(user);
   signIn(res, user._id);
   res.status(201).json({
     message: 'Welcome to UrbanNest',
@@ -94,4 +132,61 @@ export const deleteCurrentUser = async (req, res) => {
   await deletePerson(req.user._id);
   signOut(res);
   res.json({ message: 'Your account and its data have been deleted' });
+};
+
+// POST /api/auth/confirmation: sends the confirmation link again
+export const resendConfirmation = async (req, res) => {
+  requireMail();
+  if (!req.user.emailConfirmedAt) await sendConfirmation(req.user);
+  res.json({ message: 'Email sent' });
+};
+
+// POST /api/auth/confirm-email (public)
+export const confirmEmail = async (req, res) => {
+  const userId = await useToken(req.body.token, 'confirm');
+  if (!userId) throw badRequest(DEAD_LINK);
+  await User.updateOne({ _id: userId }, { $set: { emailConfirmedAt: new Date() } });
+  res.json({ message: 'Address confirmed' });
+};
+
+const sendResetLink = async (email) => {
+  const user = await User.findOne({ email, isActive: true }).select('email language').lean();
+  const secret = user && (await issueToken(user._id, 'reset'));
+  if (!secret) return;
+  const say = (text) => translate(user.language, text);
+  sendEmail({
+    to: user.email,
+    language: user.language,
+    title: say('Choose a new password'),
+    paragraphs: [
+      say('Someone asked for a new password for this account. The link works once, for one hour.'),
+    ],
+    button: 'Choose a new password',
+    path: `/reset-password#${secret}`,
+    footer: 'If it was not you, ignore this email. Your password stays as it is.',
+  });
+};
+
+// POST /api/auth/forgot-password (public). The answer is the same, and as fast, whether or not the
+// address has an account.
+export const forgotPassword = (req, res) => {
+  requireMail();
+  sendResetLink(String(req.body.email)).catch((err) =>
+    req.log?.error({ err }, 'Could not send a reset link')
+  );
+  res.json({ message: 'If this address has an account, a link is on its way' });
+};
+
+// POST /api/auth/reset-password (public)
+export const resetPassword = async (req, res) => {
+  const userId = await useToken(req.body.token, 'reset');
+  const user = userId && (await User.findOne({ _id: userId, isActive: true }).select('password'));
+  if (!user) throw badRequest(DEAD_LINK);
+  const now = new Date();
+  // The link came by email, so the address is theirs
+  user.set({ password: req.body.newPassword, passwordChangedAt: now, emailConfirmedAt: now });
+  await user.save();
+  await AccountToken.deleteMany({ user: user._id });
+  signIn(res, user._id);
+  res.json({ message: 'Password changed', data: { user: await loadAccount(user._id) } });
 };

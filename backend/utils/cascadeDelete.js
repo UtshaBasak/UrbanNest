@@ -1,3 +1,4 @@
+import AccountToken from '../models/AccountToken.js';
 import User from '../models/User.js';
 import Property from '../models/Property.js';
 import Booking from '../models/Booking.js';
@@ -62,6 +63,7 @@ const deleteUserCascade = async (user, session) => {
 
   await Review.deleteMany({ tenant: userId }).session(session);
   await Notification.deleteMany({ user: userId }).session(session);
+  await AccountToken.deleteMany({ user: userId }).session(session);
   await UserRating.deleteMany({ $or: [{ rater: userId }, { ratee: userId }] }).session(session);
 
   // Remove this user from other users' favourites

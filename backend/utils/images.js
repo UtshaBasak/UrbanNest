@@ -67,7 +67,9 @@ export const PERSON_SELECT = { ...fields('name role updatedAt'), profileImage: a
 // Owners publish their contact details as part of a listing
 export const OWNER_CONTACT_SELECT = { ...PERSON_SELECT, ...fields('email phone') };
 export const ACCOUNT_SELECT = {
-  ...fields('name email phone role language isActive passwordChangedAt createdAt updatedAt'),
+  ...fields(
+    'name email phone role language emailConfirmedAt mutedEmails isActive passwordChangedAt createdAt updatedAt'
+  ),
   profileImage: avatarField,
 };
 

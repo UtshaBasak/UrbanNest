@@ -5,6 +5,7 @@ import User from '../models/User.js';
 import { storeImages } from '../config/cloudinary.js';
 import { LANGUAGES } from '../i18n/index.js';
 import { deletePerson } from '../utils/cascadeDelete.js';
+import { EMAIL_GROUPS } from '../utils/notices.js';
 import { removeUnusedImages } from '../utils/photoStorage.js';
 import { conflict, forbidden, notFound, badRequest } from '../utils/httpError.js';
 import {
@@ -54,6 +55,9 @@ const saveProfile = async (target, body) => {
   }
   const language = pickAllowed(body.language, LANGUAGES);
   if (language) updates.language = language;
+  if (Array.isArray(body.mutedEmails)) {
+    updates.mutedEmails = EMAIL_GROUPS.filter((group) => body.mutedEmails.includes(group));
+  }
   const role = pickAllowed(body.role, DIRECTORY_ROLES);
   if (role && role !== target.role) {
     // Administrators are managed with `npm run create-admin` only

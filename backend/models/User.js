@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { LANGUAGES } from '../i18n/index.js';
+import { EMAIL_GROUPS } from '../utils/notices.js';
 
 // Tests create many accounts, so they use the cheapest hash
 const HASH_ROUNDS = process.env.NODE_ENV === 'test' ? 4 : 12;
@@ -39,6 +40,10 @@ const userSchema = new mongoose.Schema(
     },
     // The language of notices and emails; the site sets it to the one in use
     language: { type: String, enum: LANGUAGES, default: 'en' },
+    // Set once a link sent to the address was opened. Notices are only emailed after that.
+    emailConfirmedAt: { type: Date, default: null },
+    // Groups of notices (utils/notices.js) this person does not want by email
+    mutedEmails: [{ type: String, enum: EMAIL_GROUPS }],
     profileImage: {
       type: String,
       default: '',

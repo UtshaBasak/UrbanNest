@@ -2,11 +2,13 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import Booking from '../models/Booking.js';
 import LeaveRequest from '../models/LeaveRequest.js';
+import AccountToken from '../models/AccountToken.js';
 import Notification from '../models/Notification.js';
 import Property from '../models/Property.js';
 import Review from '../models/Review.js';
 import User from '../models/User.js';
 import UserRating from '../models/UserRating.js';
+import { issueToken } from '../utils/accountTokens.js';
 import { createPassphrase, seedDatabase } from '../scripts/seedData.js';
 import {
   app,
@@ -95,6 +97,7 @@ describe('deleting a person', () => {
     await Review.create({ ...ids, property: property._id, rating: 5, comment: 'Very nice indeed' });
     await UserRating.create({ rater: tenant._id, ratee: _id, context: 'owner', rating: 5 });
     await Notification.create({ user: _id, title: 'a', message: 'b' });
+    await issueToken(_id, 'confirm');
     await User.updateOne(
       { _id: tenant._id },
       {
@@ -107,11 +110,11 @@ describe('deleting a person', () => {
 
     expect((await admin.delete(`/api/admin/users/${_id}`)).status).toBe(200);
     const left = await Promise.all(
-      [Property, Booking, LeaveRequest, Review, UserRating, Notification].map((model) =>
-        model.countDocuments()
+      [Property, Booking, LeaveRequest, Review, UserRating, Notification, AccountToken].map(
+        (model) => model.countDocuments()
       )
     );
-    expect(left).toEqual([0, 0, 0, 0, 0, 0]);
+    expect(left).toEqual(left.map(() => 0));
     expect((await User.findById(tenant._id)).favourites).toHaveLength(0);
   });
 

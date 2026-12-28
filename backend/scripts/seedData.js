@@ -348,6 +348,7 @@ export const seedDatabase = async ({ passphrase, now = new Date() }) => {
       role,
       email: `${LOGINS[key] || key}@example.com`,
       password: passphrase,
+      emailConfirmedAt: new Date(),
       phone: `+88017000000${String(index + 10)}`,
     });
   }

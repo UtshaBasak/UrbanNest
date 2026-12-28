@@ -11,6 +11,7 @@ const database = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
 Object.assign(process.env, {
   SKIP_DOTENV: 'true',
   CLOUDINARY_CLOUD_NAME: '',
+  SMTP_USER: '',
   MONGO_URI: database.getUri('urbannest-demo'),
   JWT_SECRET: crypto.randomBytes(48).toString('hex'),
 });
