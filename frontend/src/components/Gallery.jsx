@@ -36,7 +36,7 @@ const Viewer = ({ images, title, start, onClose }) => {
         </div>
         <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-6">
           <img
-            src={imageSrc(images[index])}
+            src={imageSrc(images[index], 1600)}
             alt={`${title}, photo ${index + 1}`}
             className="max-h-full max-w-full object-contain"
           />

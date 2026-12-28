@@ -2,7 +2,7 @@
 
 [`render.yaml`](../render.yaml) describes one free web service on [Render](https://render.com) that
 runs the API and serves the site. The database is a free [MongoDB Atlas](https://www.mongodb.com/atlas)
-cluster.
+cluster, and photos go to a free [Cloudinary](https://cloudinary.com) account.
 
 ## 1. The database
 
@@ -14,16 +14,23 @@ cluster.
 4. Choose **Connect > Drivers**, copy the connection string, put in the password, and add the
    database name before the question mark: `...mongodb.net/urbannest?...`
 
-## 2. The service
+## 2. Photo storage
+
+1. Sign in at [cloudinary.com](https://cloudinary.com), or create a free account.
+2. Open **Settings > API Keys** and choose **Generate New API Key**. One key for this site alone can be
+   switched off without affecting your other projects.
+3. Keep the page open. You need the **cloud name**, the **API key** and the **API secret** next.
+
+## 3. The service
 
 1. In Render, choose **New > Blueprint** and pick this repository.
-2. Paste the connection string when it asks for `MONGO_URI`. Render makes `JWT_SECRET` itself.
+2. Paste the connection string when it asks for `MONGO_URI`, and the three Cloudinary values. Render makes `JWT_SECRET` itself.
 3. Choose **Apply** and wait for the first build.
 4. Open `https://<name>.onrender.com/health`. It should say `"status":"ok"`.
 
 A later push to `main` deploys by itself.
 
-## 3. The administrator
+## 4. The administrator
 
 Run this on your own computer, with `MONGO_URI`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` for the live
 database in `backend/.env`:
@@ -39,4 +46,7 @@ Take them out again afterwards, so that local work does not reach the live datab
 - A free service sleeps after 15 minutes without visitors. The next visit takes up to a minute.
 - Set `SITE_URL` when you use a domain of your own.
 - Demo data cannot be added with `NODE_ENV=production`. That is on purpose.
-- The Docker image works on any other host: give it `MONGO_URI` and `JWT_SECRET`.
+- The Docker image works on any other host: give it `MONGO_URI`, `JWT_SECRET` and the Cloudinary
+  values.
+- To move photos that are already in the database, put the live values in `backend/.env` and run
+  `npm run migrate:images -- --dry-run`, then the same without `--dry-run`.

@@ -18,10 +18,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "seed": "node scripts/seed.js",
-    "demo": "node scripts/demo.js"
+    "demo": "node scripts/demo.js",
+    "migrate:images": "node scripts/migrateImages.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.12.1",
     "compression": "^1.8.2",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.6",

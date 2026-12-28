@@ -26,6 +26,13 @@ services:
       # MongoDB Atlas connection string, with the database name: ...mongodb.net/urbannest?...
       - key: MONGO_URI
         sync: false
+      # Photo storage: cloudinary.com > Dashboard > API keys
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
       # Signs the sign-in cookies. Changing it signs everyone out.
       - key: JWT_SECRET
         generateValue: true

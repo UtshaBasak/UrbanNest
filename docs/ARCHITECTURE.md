@@ -47,11 +47,18 @@ built site from the same address.
 
 ## Photos
 
-The browser shrinks photos and sends them as JPEG data URLs, which are stored in the listing. Lists
-ask MongoDB for everything except the bytes. Each photo gets an address such as
+The browser shrinks photos and sends them as JPEG data URLs. The API uploads them to Cloudinary, into
+a folder named after the member, and stores only their addresses. The site asks Cloudinary for the
+width it shows, in the best format the browser knows.
+
+- An upload is all or nothing: when one photo fails, the ones that arrived are taken back.
+- Photos that an edit or a deletion leaves unused are deleted from Cloudinary. A photo is only ever
+  deleted from its own member's folder, and never while a listing or profile still shows it.
+
+Without the Cloudinary settings, as in the demo and the tests, photos stay in the database. Lists then
+ask MongoDB for everything except the bytes, and each photo gets an address such as
 `/api/properties/<id>/images/0?v=<time of the last change>`, which can be cached for good because it
-changes with the listing. When a listing is edited, the addresses that come back are exchanged for
-the stored photos again.
+changes with the listing. `npm run migrate:images` moves such photos to Cloudinary later.
 
 ## Sessions
 

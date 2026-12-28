@@ -15,6 +15,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 <!-- Tooling and conventions -->
+[![Cloudinary](https://img.shields.io/badge/photos-Cloudinary-3448C5?logo=cloudinary&logoColor=white)](https://cloudinary.com)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![TanStack Query](https://img.shields.io/badge/TanStack%20Query-5-FF4154?logo=reactquery&logoColor=white)](https://tanstack.com/query)
@@ -155,6 +156,7 @@ Settings go in `backend/.env`. [`backend/.env.example`](backend/.env.example) ex
 | --- | --- | --- | --- |
 | `MONGO_URI` | yes | | MongoDB connection string, with the database name |
 | `JWT_SECRET` | yes | | Long random text that signs the sign-in cookies |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | for a live site | | Where photos are stored. Without them they stay in the database. |
 | `PORT` | | `5000` | Port of the API |
 | `NODE_ENV` | | `development` | `production` turns on HTTPS-only cookies and origin checks |
 | `LOG_LEVEL` | | `info` | `fatal`, `error`, `warn`, `info` or `debug` |
@@ -179,6 +181,7 @@ Run these in the project folder.
 | `npm start` | Runs the API, which also serves the built site |
 | `npm run seed` | Fills an empty database with demo data; refuses one in use, and production |
 | `npm run create-admin` | Creates the administrator |
+| `npm run migrate:images` | Moves photos from the database to Cloudinary; add `-- --dry-run` to only count them |
 | `npm test` | Runs all tests |
 | `npm run lint` | Runs ESLint |
 | `npm run format` | Formats the code; `format:check` only checks |
@@ -194,8 +197,9 @@ Run these in the project folder.
                            └─────────────────────────────────┘
 ```
 
-One server answers for both the site and the API, so the sign-in cookie stays first-party. Every
-few minutes it completes the stays that have ended and frees their homes.
+One server answers for both the site and the API, so the sign-in cookie stays first-party. Photos
+are stored on [Cloudinary](https://cloudinary.com), which sends each visitor a fitting size. Every
+few minutes the server completes the stays that have ended and frees their homes.
 
 | Folder | What is in it |
 | --- | --- |
@@ -209,6 +213,7 @@ few minutes it completes the stays that have ended and frees their homes.
   finished a stay with. An owner's are part of their listings.
 - Passwords are stored as bcrypt hashes. Changing one signs out every other device.
 - Sign-in uses an HTTP-only cookie, every change needs a CSRF token, and sign-in attempts are limited.
+- Photos are kept by Cloudinary and deleted there with the listing or account they belong to.
 - There are no trackers, no analytics and no advertising.
 - Deleting an account removes its listings, bookings, reviews and ratings with it.
 
@@ -223,8 +228,8 @@ few minutes it completes the stays that have ended and frees their homes.
 
 - UrbanNest takes no payments. Rent and deposits are arranged between the two people.
 - It sends no email: there is no address check at sign-up, and no reset for a forgotten password.
-- Photos are stored in the database, which fills up a free Atlas cluster (512 MB) after a few
-  hundred listings.
+- Without Cloudinary, photos are stored in the database, which fills up a free Atlas cluster
+  (512 MB) after a few hundred listings.
 - The check against overlapping stays works within one server process. Running several copies side by
   side would need a lock in the database.
 - The site is in English only.

@@ -10,6 +10,7 @@ const database = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
 // Set before anything reads them, so a developer's own .env is never used here
 Object.assign(process.env, {
   SKIP_DOTENV: 'true',
+  CLOUDINARY_CLOUD_NAME: '',
   MONGO_URI: database.getUri('urbannest-demo'),
   JWT_SECRET: crypto.randomBytes(48).toString('hex'),
 });

@@ -1,10 +1,10 @@
 import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
 import { signIn, signOut } from '../middleware/auth.js';
-import { deleteUserCascade } from '../utils/cascadeDelete.js';
+import { storeImages } from '../config/cloudinary.js';
+import { deletePerson } from '../utils/cascadeDelete.js';
 import { HttpError, badRequest, conflict, forbidden } from '../utils/httpError.js';
 import { ACCOUNT_SELECT, presentUser } from '../utils/images.js';
-import { runInTransaction } from '../utils/transaction.js';
 
 // Compared against when no account matches, so a wrong address takes as long as a wrong password
 const DECOY_HASH = bcrypt.hashSync(
@@ -26,14 +26,16 @@ export const register = async (req, res) => {
     throw conflict('An account with this email already exists. Try signing in instead.');
   }
   // Administrators are created with `npm run create-admin`, never here
-  const user = await User.create({
+  const user = new User({
     name,
     email,
     password,
     phone,
     role: role === 'owner' ? 'owner' : 'tenant',
-    profileImage: profileImage || '',
   });
+  await user.validate();
+  [user.profileImage] = await storeImages([profileImage || ''], user._id);
+  await user.save();
   signIn(res, user._id);
   res.status(201).json({
     message: 'Welcome to UrbanNest',
@@ -88,7 +90,7 @@ export const changePassword = async (req, res) => {
 // DELETE /api/auth/me: removes the account and everything attached to it
 export const deleteCurrentUser = async (req, res) => {
   if (req.user.role === 'admin') throw forbidden('Admin accounts cannot be deleted');
-  await runInTransaction((session) => deleteUserCascade(req.user, session));
+  await deletePerson(req.user._id);
   signOut(res);
   res.json({ message: 'Your account and its data have been deleted' });
 };
