@@ -2,33 +2,74 @@
 
 <!-- Build and security -->
 [![CI](https://github.com/UtshaBasak/UrbanNest/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/UtshaBasak/UrbanNest/actions/workflows/ci.yml)
+[![CircleCI](https://dl.circleci.com/status-badge/img/gh/UtshaBasak/UrbanNest/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/UtshaBasak/UrbanNest/tree/main)
 [![CodeQL](https://github.com/UtshaBasak/UrbanNest/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main)](https://github.com/UtshaBasak/UrbanNest/actions/workflows/github-code-scanning/codeql)
 [![Lint](https://github.com/UtshaBasak/UrbanNest/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/UtshaBasak/UrbanNest/actions/workflows/lint.yml)
-[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=UtshaBasak_UrbanNest&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=UtshaBasak_UrbanNest)
+[![Docker image](https://github.com/UtshaBasak/UrbanNest/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/UtshaBasak/UrbanNest/actions/workflows/docker.yml)
+[![GitGuardian scan](https://github.com/UtshaBasak/UrbanNest/actions/workflows/gitguardian.yml/badge.svg?branch=main)](https://github.com/UtshaBasak/UrbanNest/actions/workflows/gitguardian.yml)
+[![Prowler IaC scan](https://github.com/UtshaBasak/UrbanNest/actions/workflows/prowler.yml/badge.svg?branch=main)](https://github.com/UtshaBasak/UrbanNest/actions/workflows/prowler.yml)
 [![Dependabot](https://img.shields.io/badge/Dependabot-enabled-025E8C?logo=dependabot&logoColor=white)](.github/dependabot.yml)
+
+<!-- Code quality -->
+[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=UtshaBasak_UrbanNest&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=UtshaBasak_UrbanNest)
+[![Security rating](https://sonarcloud.io/api/project_badges/measure?project=UtshaBasak_UrbanNest&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=UtshaBasak_UrbanNest)
+[![Reliability rating](https://sonarcloud.io/api/project_badges/measure?project=UtshaBasak_UrbanNest&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=UtshaBasak_UrbanNest)
+[![Maintainability rating](https://sonarcloud.io/api/project_badges/measure?project=UtshaBasak_UrbanNest&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=UtshaBasak_UrbanNest)
+[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=UtshaBasak_UrbanNest&metric=bugs)](https://sonarcloud.io/summary/new_code?id=UtshaBasak_UrbanNest)
+[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=UtshaBasak_UrbanNest&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=UtshaBasak_UrbanNest)
+[![Code smells](https://sonarcloud.io/api/project_badges/measure?project=UtshaBasak_UrbanNest&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=UtshaBasak_UrbanNest)
+[![Duplicated lines](https://sonarcloud.io/api/project_badges/measure?project=UtshaBasak_UrbanNest&metric=duplicated_lines_density)](https://sonarcloud.io/summary/new_code?id=UtshaBasak_UrbanNest)
+[![Technical debt](https://sonarcloud.io/api/project_badges/measure?project=UtshaBasak_UrbanNest&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=UtshaBasak_UrbanNest)
+[![Lines of code](https://sonarcloud.io/api/project_badges/measure?project=UtshaBasak_UrbanNest&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=UtshaBasak_UrbanNest)
 
 <!-- Package -->
 [![Node](https://img.shields.io/badge/node-22.13%2B%20%7C%2024%20LTS-339933?logo=nodedotjs&logoColor=white)](.nvmrc)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
-[![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%209-47A248?logo=mongodb&logoColor=white)](https://mongoosejs.com)
+[![Container image](https://img.shields.io/badge/ghcr.io-urbannest-2496ED?logo=docker&logoColor=white)](https://github.com/UtshaBasak/UrbanNest/pkgs/container/urbannest)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](Dockerfile)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-<!-- Tooling and conventions -->
-[![Cloudinary](https://img.shields.io/badge/photos-Cloudinary-3448C5?logo=cloudinary&logoColor=white)](https://cloudinary.com)
+<!-- Built with -->
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES%20modules-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![React Router](https://img.shields.io/badge/React%20Router-7-CA4245?logo=reactrouter&logoColor=white)](https://reactrouter.com)
+[![TanStack Query](https://img.shields.io/badge/TanStack%20Query-5-FF4154?logo=reactquery&logoColor=white)](https://tanstack.com/query)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![TanStack Query](https://img.shields.io/badge/TanStack%20Query-5-FF4154?logo=reactquery&logoColor=white)](https://tanstack.com/query)
+[![Lucide icons](https://img.shields.io/badge/icons-Lucide-F56565?logo=lucide&logoColor=white)](https://lucide.dev)
+[![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%209-47A248?logo=mongodb&logoColor=white)](https://mongoosejs.com)
+[![JSON Web Tokens](https://img.shields.io/badge/sign--in-JWT-000000?logo=jsonwebtokens&logoColor=white)](https://github.com/auth0/node-jsonwebtoken)
+[![Cloudinary](https://img.shields.io/badge/photos-Cloudinary-3448C5?logo=cloudinary&logoColor=white)](https://cloudinary.com)
+
+<!-- Tooling and conventions -->
+[![npm](https://img.shields.io/badge/package%20manager-npm-CB3837?logo=npm&logoColor=white)](https://docs.npmjs.com)
 [![Tested with Vitest](https://img.shields.io/badge/tested%20with-Vitest-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev)
+[![Testing Library](https://img.shields.io/badge/Testing%20Library-React-E33332?logo=testinglibrary&logoColor=white)](https://testing-library.com)
+[![ESLint](https://img.shields.io/badge/ESLint-10-4B32C3?logo=eslint&logoColor=white)](https://eslint.org)
 [![Code style: Prettier](https://img.shields.io/badge/code%20style-Prettier-F7B93E?logo=prettier&logoColor=black)](.prettierrc.json)
+[![EditorConfig](https://img.shields.io/badge/EditorConfig-on-E0EFEF?logo=editorconfig&logoColor=black)](.editorconfig)
+[![pre-commit](https://img.shields.io/badge/pre--commit-available-FAB040?logo=precommit&logoColor=black)](.pre-commit-config.yaml)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org)
+[![Keep a Changelog](https://img.shields.io/badge/changelog-Keep%20a%20Changelog-E05735?logo=keepachangelog&logoColor=white)](CHANGELOG.md)
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
 
 <!-- Repository -->
+[![Clones](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FUtshaBasak%2FUrbanNest%2Ftraffic-data%2Fclones-badge.json)](https://github.com/UtshaBasak/UrbanNest/blob/traffic-data/clones.json)
 [![Last commit](https://img.shields.io/github/last-commit/UtshaBasak/UrbanNest)](https://github.com/UtshaBasak/UrbanNest/commits/main)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/UtshaBasak/UrbanNest)](https://github.com/UtshaBasak/UrbanNest/graphs/commit-activity)
+[![Contributors](https://img.shields.io/github/contributors/UtshaBasak/UrbanNest)](https://github.com/UtshaBasak/UrbanNest/graphs/contributors)
+[![Stars](https://img.shields.io/github/stars/UtshaBasak/UrbanNest?style=flat)](https://github.com/UtshaBasak/UrbanNest)
 [![Issues](https://img.shields.io/github/issues/UtshaBasak/UrbanNest)](https://github.com/UtshaBasak/UrbanNest/issues)
+[![Roadmap](https://img.shields.io/github/issues/UtshaBasak/UrbanNest/roadmap?label=roadmap)](https://github.com/UtshaBasak/UrbanNest/issues?q=is%3Aissue+label%3Aroadmap)
 [![Pull requests](https://img.shields.io/github/issues-pr/UtshaBasak/UrbanNest)](https://github.com/UtshaBasak/UrbanNest/pulls)
-[![Wiki](https://img.shields.io/badge/docs-wiki-0b7285?logo=github)](https://github.com/UtshaBasak/UrbanNest/wiki)
+[![Closed pull requests](https://img.shields.io/github/issues-pr-closed/UtshaBasak/UrbanNest)](https://github.com/UtshaBasak/UrbanNest/pulls?q=is%3Apr+is%3Aclosed)
+[![Discussions](https://img.shields.io/github/discussions/UtshaBasak/UrbanNest)](https://github.com/UtshaBasak/UrbanNest/discussions)
+[![Top language](https://img.shields.io/github/languages/top/UtshaBasak/UrbanNest)](https://github.com/UtshaBasak/UrbanNest)
+[![Code size](https://img.shields.io/github/languages/code-size/UtshaBasak/UrbanNest)](https://github.com/UtshaBasak/UrbanNest)
+[![Repository size](https://img.shields.io/github/repo-size/UtshaBasak/UrbanNest)](https://github.com/UtshaBasak/UrbanNest)
+[![Created](https://img.shields.io/github/created-at/UtshaBasak/UrbanNest)](https://github.com/UtshaBasak/UrbanNest/commits/main)
+[![Wiki](https://img.shields.io/badge/docs-wiki-0b7285?logo=github&logoColor=white)](https://github.com/UtshaBasak/UrbanNest/wiki)
+[![Project board](https://img.shields.io/badge/project-board-0b7285?logo=github&logoColor=white)](https://github.com/users/UtshaBasak/projects/5)
 
 **Rent homes, shops, offices and land in Bangladesh straight from the people who own them.**
 
