@@ -75,9 +75,11 @@ export const PropertyCard = ({ property }) => (
   </article>
 );
 
-/** Four across on a wide screen, or three beside a sidebar. */
-export const PropertyGrid = ({ properties, loading, count = 4, beside = false }) => (
-  <div className={`grid gap-5 sm:grid-cols-2 ${beside ? 'xl:grid-cols-3' : 'lg:grid-cols-4'}`}>
+const WIDE = { 2: '', 3: 'xl:grid-cols-3', 4: 'lg:grid-cols-4' };
+
+/** Four across on a wide screen, or fewer beside something else. */
+export const PropertyGrid = ({ properties, loading, count = 4, columns = 4 }) => (
+  <div className={`grid gap-5 sm:grid-cols-2 ${WIDE[columns]}`}>
     {loading
       ? Array.from({ length: count }, (_, index) => (
           <div key={index} className="card overflow-hidden" aria-hidden="true">

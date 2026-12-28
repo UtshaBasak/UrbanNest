@@ -107,3 +107,12 @@ nothing is sent and everything else works.
   only its SHA-256 hash. A link works once: two days to confirm an address, one hour for a password.
 - Asking for a reset link gets the same answer with or without an account, at most three links an hour
   are sent to one person, and the address that asks is limited too.
+
+## Maps
+
+The maps are [Leaflet](https://leafletjs.com) with tiles from
+[OpenStreetMap](https://www.openstreetmap.org/copyright), and are downloaded only by pages that show one.
+OpenStreetMap asks for its name in the corner and for the site's address with every tile. The site
+sends no address to others, so the tile layer sets its own referrer policy. Its servers are run by
+volunteers: a busy site should move to a paid tile service, which is one address in
+[`useMap.js`](../frontend/src/components/map/useMap.js).

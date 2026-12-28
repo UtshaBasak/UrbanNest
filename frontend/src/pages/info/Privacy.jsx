@@ -69,6 +69,12 @@ const Privacy = () => (
           'Emails are sent through Gmail, so Google handles your address and the text of the email. You get notices only after you confirm your address, and you can switch them off in Settings.'
         )}
       </p>
+      <h2>{t('Maps')}</h2>
+      <p>
+        {t(
+          'Maps come from OpenStreetMap. When a page shows one, your browser fetches the pictures from its servers, which see your network address and that you are on UrbanNest.'
+        )}
+      </p>
       <h2>{t('Removing it')}</h2>
       <p>
         {rich(

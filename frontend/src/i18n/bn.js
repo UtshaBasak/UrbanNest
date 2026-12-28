@@ -351,13 +351,31 @@ export default {
   Details: 'বিস্তারিত',
   'Size (sq ft)': 'আয়তন (বর্গফুট)',
   Latitude: 'অক্ষাংশ',
-  'Optional, for the map link': 'ঐচ্ছিক, মানচিত্রের লিংকের জন্য',
   Longitude: 'দ্রাঘিমাংশ',
   'Save changes': 'পরিবর্তন রাখুন',
   'Publish listing': 'বিজ্ঞাপন প্রকাশ করুন',
   'Edit your listing': 'বিজ্ঞাপন সম্পাদনা',
   'It is free, and goes live as soon as you publish it.':
     'কোনো টাকা লাগে না, প্রকাশ করলেই সবাই দেখতে পাবে।',
+
+  // Maps
+  'Zoom in': 'বড় করুন',
+  'Zoom out': 'ছোট করুন',
+  'Map of {title}': '{title}-এর মানচিত্র',
+  'The home': 'বাসাটি',
+  'Map to choose the place': 'জায়গা বেছে নেওয়ার মানচিত্র',
+  'Homes on a map': 'মানচিত্রে বাসা',
+  'Search this area': 'এই এলাকায় খুঁজুন',
+  'The area on the map': 'মানচিত্রের এলাকা',
+  'Homes whose owner did not mark the place are only in the list.':
+    'যে বাসার জায়গা মালিক মানচিত্রে দেখাননি, সেটি শুধু তালিকায় আছে।',
+  'Hide the map': 'মানচিত্র লুকান',
+  'Show the map': 'মানচিত্র দেখান',
+  'On the map': 'মানচিত্রে',
+  'Optional. Tap the map to place the pin, and drag it to move it. Everyone can see it, so choose the street corner if you prefer.':
+    'ঐচ্ছিক। মানচিত্রে চাপ দিয়ে পিন বসান, টেনে সরান। এটি সবাই দেখতে পাবে, তাই চাইলে রাস্তার মোড় বেছে নিন।',
+  'Remove the pin': 'পিন সরান',
+  'Where it is': 'কোথায়',
 
   // Reviews
   'Back to the listing': 'বিজ্ঞাপনে ফিরে যান',
@@ -738,6 +756,9 @@ export default {
     'আপনার দেওয়া ছবি Cloudinary নামের একটি ছবি রাখার সেবায় থাকে, আর আপনি মুছলে সেখান থেকেও মুছে যায়। আপনার ব্রাউজার সেখান থেকে, অথবা মালিকের দেওয়া অন্য কোনো সাইটের লিংক থেকে ছবি আনে, আর সেই সাইট আপনার নেটওয়ার্ক ঠিকানা দেখতে পায়।',
   'Emails are sent through Gmail, so Google handles your address and the text of the email. You get notices only after you confirm your address, and you can switch them off in Settings.':
     'ইমেইল Gmail দিয়ে পাঠানো হয়, তাই আপনার ঠিকানা ও ইমেইলের লেখা Google-এর হাত দিয়ে যায়। ঠিকানা নিশ্চিত করার পরেই শুধু খবর যায়, আর সেটিংস থেকে তা বন্ধ করতে পারেন।',
+  Maps: 'মানচিত্র',
+  'Maps come from OpenStreetMap. When a page shows one, your browser fetches the pictures from its servers, which see your network address and that you are on UrbanNest.':
+    'মানচিত্র আসে OpenStreetMap থেকে। কোনো পাতায় মানচিত্র থাকলে আপনার ব্রাউজার তাদের সার্ভার থেকে ছবি আনে। তারা আপনার নেটওয়ার্ক ঠিকানা দেখতে পায়, আর জানতে পারে আপনি UrbanNest-এ আছেন।',
   'Removing it': 'মুছে ফেলা',
   'Delete your account in Settings and your profile, listings, bookings, reviews and ratings go with it at once. For anything else, write to <mail>us</mail>.':
     'সেটিংস থেকে অ্যাকাউন্ট মুছলে প্রোফাইল, বিজ্ঞাপন, বুকিং, রিভিউ ও রেটিং সঙ্গে সঙ্গে মুছে যায়। অন্য কিছুর জন্য লিখুন: <mail>আমাদের</mail>।',

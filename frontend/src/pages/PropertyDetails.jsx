@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import {
   ArrowRight,
   Check,
@@ -117,6 +117,8 @@ const ManagePanel = ({ property }) => {
     </section>
   );
 };
+
+const PlaceMap = lazy(() => import('../components/map/PlaceMap'));
 
 const OwnerPanel = ({ owner }) => (
   <section className="card p-6" aria-label={t('Owner')}>
@@ -290,6 +292,18 @@ const PropertyDetails = () => {
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+          {hasPlace && (
+            <section className="mt-10">
+              <h2 className="mb-4 text-2xl">{t('Where it is')}</h2>
+              <Suspense fallback={<div className="skeleton h-72" />}>
+                <PlaceMap
+                  latitude={property.latitude}
+                  longitude={property.longitude}
+                  title={property.title}
+                />
+              </Suspense>
             </section>
           )}
           <Reviews property={property} />

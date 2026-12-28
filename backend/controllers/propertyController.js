@@ -7,6 +7,7 @@ import {
   MAX_TOTAL_IMAGES_LENGTH,
   OWNER_CONTACT_SELECT,
   PERSON_SELECT,
+  PROPERTY_CARD_SELECT,
   PROPERTY_SELECT,
   presentProperty,
   restoreStoredImages,
@@ -43,6 +44,7 @@ const EDITABLE_FIELDS = [
 ];
 const SORTABLE_FIELDS = ['createdAt', 'price', 'bedrooms', 'size'];
 const SUGGESTION_COUNT = 8;
+const MAP_LIMIT = 500;
 const KM_PER_DEGREE = 111.32;
 
 const pickEditableFields = (body) =>
@@ -71,7 +73,7 @@ const between = (min, max) => {
   return Object.keys(range).length ? range : undefined;
 };
 
-const buildFilter = (params) => {
+export const buildFilter = (params) => {
   const filter = { isActive: true };
 
   const price = between(toNumber(params.minPrice), toNumber(params.maxPrice));
@@ -94,6 +96,18 @@ const buildFilter = (params) => {
     filter.$or = ['title', 'location', 'description', 'propertyId', 'type'].map((field) => ({
       [field]: search,
     }));
+  }
+
+  // What a map shows: south,west,north,east
+  if (params.area) {
+    const corners = String(params.area).split(',').map(toNumber);
+    if (corners.length !== 4 || corners.includes(undefined)) {
+      throw badRequest('Invalid {name}', undefined, { name: 'area' });
+    }
+    const [south, west, north, east] = corners;
+    filter.latitude = { $gte: south, $lte: north };
+    filter.longitude = { $gte: west, $lte: east };
+    return filter;
   }
 
   // A box around a point; the radius is in kilometres
@@ -122,6 +136,22 @@ export const getProperties = async (req, res) => {
     Property.countDocuments(filter),
   ]);
   res.json({ data: { properties, pagination: buildPagination(total, page, limit) } });
+};
+
+// GET /api/properties/map (public): the homes a search finds that have a place on the map
+export const getMapProperties = async (req, res) => {
+  const filter = {
+    $and: [buildFilter(req.query), { latitude: { $ne: null } }, { longitude: { $ne: null } }],
+  };
+  const [docs, total] = await Promise.all([
+    Property.find(filter)
+      .select({ ...PROPERTY_CARD_SELECT, latitude: 1, longitude: 1 })
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(MAP_LIMIT)
+      .lean(),
+    Property.countDocuments(filter),
+  ]);
+  res.json({ data: { properties: docs.map(presentProperty), total } });
 };
 
 // GET /api/properties/facets (public): areas and types with their number of listings

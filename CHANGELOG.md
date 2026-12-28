@@ -9,6 +9,8 @@ The site was rebuilt and prepared for its first deployment.
 
 ### Added
 
+- Map search: a map next to the list, a search in the area it shows, and a pin that owners place when
+  they list a home
 - Verified owners: an owner asks for a check, an administrator decides, and a badge shows on the profile
   and the listings
 - Email through a Gmail account: confirming an address, replacing a forgotten password, and news about

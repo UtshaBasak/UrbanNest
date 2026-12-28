@@ -127,6 +127,7 @@ which takes a few minutes.
 
 - Search by area, title or ID, with filters for type, rent, bedrooms and status. A search lives in
   the address, so it can be shared.
+- Look at a map next to the list, and search the part of it on your screen
 - See the total for your dates before you ask, and which dates are already taken
 - Compare two homes side by side, save homes and owners, and find what you saw recently
 - Follow each request, cancel it, or ask to leave early
@@ -134,7 +135,7 @@ which takes a few minutes.
 
 ### For owners
 
-- List a place with up to ten photos, amenities and a map link. Photos are made smaller in the
+- List a place with up to ten photos, amenities and a pin on the map. Photos are made smaller in the
   browser before they are sent.
 - Approve or decline requests, with a reason. Two approved stays can never overlap.
 - Decide when an early leave takes effect: at once, at the end of this month or the next, or on the

@@ -34,7 +34,8 @@ and "its author" include administrators unless noted.
 
 | Endpoint | Who | What it does |
 | --- | --- | --- |
-| `GET /properties` | everyone | Search: `search`, `location`, `type`, `minPrice`, `maxPrice`, `bedrooms`, `minBedrooms`, `availabilityStatus`, `lat`, `lng`, `radius`, `sortBy`, `sortOrder` |
+| `GET /properties` | everyone | Search: `search`, `location`, `type`, `minPrice`, `maxPrice`, `bedrooms`, `minBedrooms`, `availabilityStatus`, `lat`, `lng`, `radius`, `area` (south,west,north,east), `sortBy`, `sortOrder` |
+| `GET /properties/map` | everyone | The same search as points for a map, up to 500 |
 | `GET /properties/facets` | everyone | Areas and types with their number of listings |
 | `GET /properties/top-rated` | everyone | Best rated, `limit` |
 | `GET /properties/suggested` | member | Like the ones saved and booked |

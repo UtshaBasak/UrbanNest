@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { LayoutGrid, SearchX, SlidersHorizontal, X } from 'lucide-react';
+import { Suspense, lazy, useState } from 'react';
+import { LayoutGrid, Map as MapIcon, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
-import { useProperties } from '../api/queries';
+import { useMapProperties, useProperties } from '../api/queries';
 import { PropertyGrid } from '../components/PropertyCard';
 import { Seo } from '../components/Seo';
 import { EmptyState, ErrorState, PageHeader, Pager } from '../components/ui';
@@ -24,6 +24,7 @@ const FILTERS = {
   maxPrice: (value) => t('Up to {value}', { value: formatTaka(value) }),
   minBedrooms: (value) => t('{n} or more bedrooms', { n: Number(value) }),
   availabilityStatus: (value) => t(value),
+  area: () => t('The area on the map'),
 };
 const BEDROOMS = [
   { value: '', label: t('Any number') },
@@ -79,9 +80,28 @@ const FilterForm = ({ applied, onApply }) => {
   );
 };
 
+// Leaflet is only downloaded by people who open the map
+const SearchMap = lazy(() => import('../components/map/SearchMap'));
+
+const MapView = ({ applied, onArea }) => {
+  const { data, error, refetch } = useMapProperties(applied);
+  if (error) return <ErrorState error={error} onRetry={refetch} />;
+  return (
+    <>
+      <Suspense fallback={<div className="skeleton h-[65vh] lg:h-[calc(100dvh-9rem)]" />}>
+        <SearchMap homes={data?.properties} area={applied.area} onArea={onArea} />
+      </Suspense>
+      <p className="mt-2 text-sm text-ink-muted">
+        {t('Homes whose owner did not mark the place are only in the list.')}
+      </p>
+    </>
+  );
+};
+
 const Properties = () => {
   const [params, setParams] = useSearchParams();
   const [showFilters, setShowFilters] = useState(false);
+  const showMap = params.get('view') === 'map';
   const applied = Object.fromEntries(
     Object.keys(FILTERS).map((name) => [name, params.get(name) || ''])
   );
@@ -98,10 +118,16 @@ const Properties = () => {
 
   // Any change starts again from the first page, unless it is the page that changes
   const update = (changes) => {
-    const next = { ...applied, sort: sort === 'newest' ? '' : sort, ...changes };
+    const next = {
+      ...applied,
+      sort: sort === 'newest' ? '' : sort,
+      view: showMap ? 'map' : '',
+      ...changes,
+    };
     setParams(Object.entries(next).filter(([, value]) => value));
     if (changes.page) window.scrollTo(0, 0);
   };
+  const clear = () => setParams(showMap ? { view: 'map' } : {});
   const active = Object.entries(applied).filter(([, value]) => value);
   const total = data?.pagination.total;
 
@@ -157,11 +183,24 @@ const Properties = () => {
               </button>
             ))}
             {active.length > 1 && (
-              <button type="button" className="btn btn-quiet btn-sm" onClick={() => setParams({})}>
+              <button type="button" className="btn btn-quiet btn-sm" onClick={clear}>
                 {t('Clear all')}
               </button>
             )}
-            <label className="ml-auto flex items-center gap-2 text-sm font-semibold text-ink-soft">
+            <button
+              type="button"
+              className="btn btn-outline btn-sm ml-auto"
+              aria-pressed={showMap}
+              onClick={() => update({ view: showMap ? '' : 'map' })}
+            >
+              {showMap ? (
+                <LayoutGrid className="size-4" aria-hidden="true" />
+              ) : (
+                <MapIcon className="size-4" aria-hidden="true" />
+              )}
+              {showMap ? t('Hide the map') : t('Show the map')}
+            </button>
+            <label className="flex items-center gap-2 text-sm font-semibold text-ink-soft">
               {t('Sort')}
               <select
                 className="field w-auto"
@@ -176,34 +215,43 @@ const Properties = () => {
               </select>
             </label>
           </div>
-          {error && <ErrorState error={error} onRetry={refetch} />}
-          {!error && total === 0 && (
-            <EmptyState
-              icon={SearchX}
-              title={t('No homes match')}
-              action={
-                <button type="button" className="btn btn-primary" onClick={() => setParams({})}>
-                  <LayoutGrid className="size-4" aria-hidden="true" /> {t('See every home')}
-                </button>
-              }
-            >
-              {t('Try a wider area or a higher rent, or remove a filter.')}
-            </EmptyState>
-          )}
-          {!error && total !== 0 && (
-            <div className={isPlaceholderData ? 'opacity-60' : ''}>
-              <PropertyGrid
-                properties={data?.properties || []}
-                loading={isPending}
-                count={9}
-                beside
+          <div className={showMap ? 'grid gap-6 xl:grid-cols-2' : ''}>
+            {showMap && (
+              <div className="xl:sticky xl:top-24 xl:order-last xl:self-start">
+                <MapView applied={applied} onArea={(area) => update({ area })} />
+              </div>
+            )}
+            <div>
+              {error && <ErrorState error={error} onRetry={refetch} />}
+              {!error && total === 0 && (
+                <EmptyState
+                  icon={SearchX}
+                  title={t('No homes match')}
+                  action={
+                    <button type="button" className="btn btn-primary" onClick={clear}>
+                      <LayoutGrid className="size-4" aria-hidden="true" /> {t('See every home')}
+                    </button>
+                  }
+                >
+                  {t('Try a wider area or a higher rent, or remove a filter.')}
+                </EmptyState>
+              )}
+              {!error && total !== 0 && (
+                <div className={isPlaceholderData ? 'opacity-60' : ''}>
+                  <PropertyGrid
+                    properties={data?.properties || []}
+                    loading={isPending}
+                    count={9}
+                    columns={showMap ? 2 : 3}
+                  />
+                </div>
+              )}
+              <Pager
+                pagination={data?.pagination}
+                onChange={(next) => update({ page: String(next) })}
               />
             </div>
-          )}
-          <Pager
-            pagination={data?.pagination}
-            onChange={(next) => update({ page: String(next) })}
-          />
+          </div>
         </div>
       </div>
     </div>

@@ -6,6 +6,7 @@ import {
   createProperty,
   deleteProperty,
   getFacets,
+  getMapProperties,
   getProperties,
   getPropertiesByOwner,
   getProperty,
@@ -107,6 +108,7 @@ const listingRules = ({ isUpdate }) => {
 
 router.get('/', getProperties);
 router.get('/facets', getFacets);
+router.get('/map', getMapProperties);
 router.get('/top-rated', getTopRatedProperties);
 router.get('/suggested', authenticateToken, getSuggestedProperties);
 router.get('/owner/:ownerId', getPropertiesByOwner);
