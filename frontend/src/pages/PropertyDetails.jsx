@@ -25,7 +25,7 @@ import { Gallery } from '../components/Gallery';
 import { PropertyFacts, PropertyGrid } from '../components/PropertyCard';
 import { ReviewItem } from '../components/ReviewItem';
 import { Seo } from '../components/Seo';
-import { Avatar, ErrorState, Spinner, StatusBadge } from '../components/ui';
+import { Avatar, ErrorState, Spinner, StatusBadge, VerifiedBadge } from '../components/ui';
 import { useConfirm } from '../components/ui/ConfirmProvider';
 import { RatingLine } from '../components/ui/Stars';
 import { useAuth } from '../context/AuthContext';
@@ -130,6 +130,9 @@ const OwnerPanel = ({ owner }) => (
         >
           {owner.name}
         </Link>
+        <p className="mt-1">
+          <VerifiedBadge person={owner} />
+        </p>
       </div>
     </div>
     <ul className="mt-4 space-y-2 text-sm">

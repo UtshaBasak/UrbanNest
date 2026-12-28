@@ -42,6 +42,11 @@ const Privacy = () => (
           )}
         </li>
         <li>{t('The administrators, to help members and remove abuse.')}</li>
+        <li>
+          {t(
+            'If you ask for the verified badge, the note you write is read by administrators only.'
+          )}
+        </li>
       </ul>
       <p>
         {t('We do not sell your data, show advertising, or use tracking or analytics services.')}

@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, CircleAlert, ImageOff, LoaderCircle } from 'lucide-react';
+import {
+  BadgeCheck,
+  ChevronLeft,
+  ChevronRight,
+  CircleAlert,
+  ImageOff,
+  LoaderCircle,
+} from 'lucide-react';
 import { imageSrc } from '../../utils/image';
 import { localNumber, t } from '../../i18n';
 
@@ -129,6 +136,18 @@ export const Photo = ({ src, alt = '', className = '', ...props }) => {
     />
   );
 };
+
+/** For owners an administrator has checked. */
+export const VerifiedBadge = ({ person, short = false }) =>
+  person?.verified ? (
+    <span
+      className="badge inline-flex shrink-0 items-center gap-1 bg-good-tint text-good"
+      title={t('An administrator checked who this owner is')}
+    >
+      <BadgeCheck className="size-3.5" aria-hidden="true" />
+      {short ? <span className="sr-only">{t('Verified owner')}</span> : t('Verified')}
+    </span>
+  ) : null;
 
 const TONES = {
   good: 'bg-good-tint text-good',

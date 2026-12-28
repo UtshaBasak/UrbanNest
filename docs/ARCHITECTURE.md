@@ -26,6 +26,7 @@ built site from the same address.
 | `reviews` | A tenant's review of a home | tenant and home |
 | `userratings` | A rating of a person, as an owner or as a tenant | rater, person and role |
 | `notifications` | What a person should know about | |
+| `verificationrequests` | Owners asking to be checked: a note, never a document | one waiting per owner |
 | `accounttokens` | Links sent by email, as hashes, until they are used or too old | hash |
 
 ## Bookings

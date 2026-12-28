@@ -139,11 +139,13 @@ which takes a few minutes.
 - Approve or decline requests, with a reason. Two approved stays can never overlap.
 - Decide when an early leave takes effect: at once, at the end of this month or the next, or on the
   agreed date
+- Ask for a check, and show a verified badge on your profile and listings
 - See how other owners rated a tenant, and rate them yourself
 
 ### For administrators
 
 - Activity over six months, bookings by status, and what is waiting
+- Check owners who ask for the verified badge
 - Search members, listings and reviews; turn accounts off and on; remove what breaks the rules
 
 ### For everyone

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  BadgeCheck,
   CalendarCheck2,
   DoorOpen,
   Hourglass,
@@ -15,6 +16,7 @@ import {
   useAdminDelete,
   useAdminList,
   useAdminStats,
+  useRemoveVerification,
   useSetAccountStatus,
 } from '../../api/queries';
 import { Seo } from '../../components/Seo';
@@ -30,12 +32,14 @@ import {
   StatTile,
   StatusBadge,
   Tabs,
+  VerifiedBadge,
 } from '../../components/ui';
 import { useConfirm } from '../../components/ui/ConfirmProvider';
 import { Field } from '../../components/ui/Field';
 import { RatingLine, Stars } from '../../components/ui/Stars';
 import { useDebounced } from '../../hooks/useDebounced';
 import { formatDate, formatNumber, formatTaka } from '../../utils/format';
+import { Verifications } from './Verifications';
 import { TrendChart } from './TrendChart';
 import { t } from '../../i18n';
 
@@ -45,6 +49,7 @@ const TABS = [
   { id: 'tenants', name: t('Tenants') },
   { id: 'properties', name: t('Listings') },
   { id: 'reviews', name: t('Reviews') },
+  { id: 'verifications', name: t('Owner checks') },
 ];
 const STATUS_ORDER = ['pending', 'approved', 'completed', 'cancelled', 'rejected'];
 
@@ -72,6 +77,11 @@ const Overview = () => {
           icon={DoorOpen}
           label={t('Leave requests waiting')}
           value={stats.pendingLeaveRequests}
+        />
+        <StatTile
+          icon={BadgeCheck}
+          label={t('Owner checks waiting')}
+          value={stats.pendingVerifications}
         />
         <StatTile icon={Star} label={t('Reviews and ratings')} value={stats.totalReviews} />
       </div>
@@ -164,6 +174,7 @@ const DeleteButton = ({ label, onClick }) => (
 const Accounts = ({ role }) => {
   const remove = useDeleteWithConfirm();
   const setStatus = useSetAccountStatus();
+  const removeBadge = useRemoveVerification();
   const isOwner = role === 'owner';
   const columns = [
     t('Name'),
@@ -186,6 +197,7 @@ const Accounts = ({ role }) => {
                   className="flex items-center gap-3 font-semibold hover:text-brand"
                 >
                   <Avatar person={account} /> {account.name}
+                  <VerifiedBadge person={account} short />
                 </Link>
               </td>
               <td className="px-4 py-3">
@@ -231,6 +243,16 @@ const Accounts = ({ role }) => {
                   >
                     {account.isActive ? t('Turn off') : t('Turn on')}
                   </button>
+                  {account.verified && (
+                    <button
+                      type="button"
+                      className="btn btn-quiet btn-sm"
+                      disabled={removeBadge.isPending}
+                      onClick={() => removeBadge.mutate(account._id)}
+                    >
+                      {t('Remove badge')}
+                    </button>
+                  )}
                   <DeleteButton
                     label={t('Delete {name}', { name: account.name })}
                     onClick={() =>
@@ -367,6 +389,7 @@ const AdminDashboard = () => {
       {tab === 'tenants' && <Accounts key="tenants" role="tenant" />}
       {tab === 'properties' && <Listings />}
       {tab === 'reviews' && <Reviews />}
+      {tab === 'verifications' && <Verifications />}
     </div>
   );
 };

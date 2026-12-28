@@ -7,7 +7,7 @@ import { PropertyGrid } from '../components/PropertyCard';
 import { RateDialog } from '../components/RateDialog';
 import { ReviewItem } from '../components/ReviewItem';
 import { Seo } from '../components/Seo';
-import { Avatar, Badge, ErrorState, Spinner } from '../components/ui';
+import { Avatar, Badge, ErrorState, Spinner, VerifiedBadge } from '../components/ui';
 import { RatingLine } from '../components/ui/Stars';
 import { useAuth } from '../context/AuthContext';
 import { formatDate, plural } from '../utils/format';
@@ -45,6 +45,7 @@ const UserProfile = () => {
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-3xl">{person.name}</h1>
             <Badge tone="info">{ROLE_NAMES[person.role]}</Badge>
+            <VerifiedBadge person={person} />
           </div>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-muted">
             {summary && (

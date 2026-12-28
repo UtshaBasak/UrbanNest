@@ -539,6 +539,34 @@ export default {
   'Removes your account with everything attached to it, for good.':
     'অ্যাকাউন্ট ও এর সঙ্গে যা কিছু আছে সব চিরতরে মুছে যাবে।',
 
+  // Verified owners
+  'Request sent. We will be in touch.': 'অনুরোধ পাঠানো হয়েছে। আমরা যোগাযোগ করব।',
+  'Badge removed': 'চিহ্ন সরানো হয়েছে',
+  'An administrator checked who this owner is': 'একজন অ্যাডমিন এই মালিককে যাচাই করেছেন',
+  'Verified owner': 'যাচাইকৃত মালিক',
+  Verified: 'যাচাইকৃত',
+  'You are verified. If you change your name, phone or role, the badge goes and you can ask again.':
+    'আপনি যাচাইকৃত। নাম, ফোন বা ভূমিকা বদলালে চিহ্নটি চলে যাবে, তখন আবার অনুরোধ করতে পারবেন।',
+  'Your request is waiting. We read each one ourselves, so it can take a few days.':
+    'আপনার অনুরোধ অপেক্ষায় আছে। প্রতিটি আমরা নিজেরা পড়ি, তাই কয়েক দিন লাগতে পারে।',
+  'Your last request was declined.': 'আপনার আগের অনুরোধ ফিরিয়ে দেওয়া হয়েছে।',
+  'Your last request was declined: {note}': 'আপনার আগের অনুরোধ ফিরিয়ে দেওয়া হয়েছে: {note}',
+  'A verified badge tells tenants that we checked who you are.':
+    'যাচাইকৃত চিহ্ন দেখলে ভাড়াটিয়ারা বোঝেন, আমরা আপনাকে যাচাই করেছি।',
+  'How can we check?': 'কীভাবে যাচাই করতে পারি?',
+  'For example: when we can call you, or which home we can visit.':
+    'যেমন: কখন ফোন করা যায়, বা কোন বাসা দেখতে আসা যায়।',
+  'Only administrators read this. Do not send ID numbers or documents.':
+    'শুধু অ্যাডমিনরা এটি পড়েন। পরিচয়পত্রের নম্বর বা কাগজ পাঠাবেন না।',
+  'Ask for a check': 'যাচাইয়ের অনুরোধ করুন',
+  'Owner checks': 'মালিক যাচাই',
+  'Owner checks waiting': 'অপেক্ষায় থাকা মালিক যাচাই',
+  'Remove badge': 'চিহ্ন সরান',
+  'No owner is waiting for a check': 'কোনো মালিক যাচাইয়ের অপেক্ষায় নেই',
+  'Listings: {titles}': 'বিজ্ঞাপন: {titles}',
+  Verify: 'যাচাইকৃত করুন',
+  'The owner will see this.': 'মালিক এটি দেখতে পাবেন।',
+
   // Administration
   Overview: 'সারসংক্ষেপ',
   Members: 'সদস্য',
@@ -699,6 +727,8 @@ export default {
     'আপনি ভাড়াটিয়া হলে, শুধু যে বাসায় থাকা শেষ করেছেন তার মালিক আপনার ইমেইল ও ফোন দেখতে পান।',
   'The administrators, to help members and remove abuse.':
     'অ্যাডমিনরা, সদস্যদের সাহায্য করতে ও অপব্যবহার ঠেকাতে।',
+  'If you ask for the verified badge, the note you write is read by administrators only.':
+    'যাচাইকৃত চিহ্ন চাইলে আপনার লেখা মন্তব্য শুধু অ্যাডমিনরা পড়েন।',
   'We do not sell your data, show advertising, or use tracking or analytics services.':
     'আমরা আপনার তথ্য বিক্রি করি না, বিজ্ঞাপন দেখাই না, আর নজরদারি বা বিশ্লেষণের কোনো সেবা ব্যবহার করি না।',
   'In your browser': 'আপনার ব্রাউজারে',
@@ -717,8 +747,8 @@ export default {
     'ভাড়াটিয়া বা মালিক হিসেবে UrbanNest ব্যবহারের নিয়ম।',
   'Terms of use': 'ব্যবহারের শর্তাবলি',
   'What UrbanNest does': 'UrbanNest কী করে',
-  'UrbanNest lets owners list places and tenants ask to book them. Any rental agreement is between the two of you. UrbanNest is not part of it, takes no payment, and does not check the homes or the people.':
-    'UrbanNest-এ মালিকেরা জায়গার বিজ্ঞাপন দেন আর ভাড়াটিয়ারা বুকিংয়ের অনুরোধ করেন। ভাড়ার চুক্তি শুধু আপনাদের দুজনের মধ্যে। UrbanNest তার অংশ নয়, টাকা নেয় না, আর বাসা বা মানুষ যাচাই করে না।',
+  'UrbanNest lets owners list places and tenants ask to book them. Any rental agreement is between the two of you. UrbanNest is not part of it, takes no payment, and does not check the homes. A verified badge means that an administrator checked who the owner is, and nothing more.':
+    'UrbanNest-এ মালিকেরা জায়গার বিজ্ঞাপন দেন আর ভাড়াটিয়ারা বুকিংয়ের অনুরোধ করেন। ভাড়ার চুক্তি শুধু আপনাদের দুজনের মধ্যে। UrbanNest তার অংশ নয়, টাকা নেয় না, আর বাসা যাচাই করে না। যাচাইকৃত চিহ্নের মানে শুধু এই যে একজন অ্যাডমিন মালিকের পরিচয় দেখেছেন।',
   'Give your real name and a phone number that reaches you.': 'আসল নাম ও চালু ফোন নম্বর দিন।',
   'Keep your password to yourself. You are responsible for what happens under your account.':
     'পাসওয়ার্ড কাউকে দেবেন না। আপনার অ্যাকাউন্টে যা হয় তার দায়িত্ব আপনার।',

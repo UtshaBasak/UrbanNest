@@ -6,6 +6,7 @@ import { AvatarPicker } from '../../components/AvatarPicker';
 import { EmailSettings } from '../../components/EmailSettings';
 import { PasswordField } from '../../components/PasswordField';
 import { Seo } from '../../components/Seo';
+import { VerificationSettings } from '../../components/VerificationSettings';
 import { Alert, PageHeader } from '../../components/ui';
 import { useConfirm } from '../../components/ui/ConfirmProvider';
 import { Field, SelectField } from '../../components/ui/Field';
@@ -189,6 +190,7 @@ const Settings = () => {
       <div className="space-y-6">
         {/* A saved photo gets a new address, and the form starts again from it */}
         <ProfileForm key={user.profileImage} />
+        {user.role === 'owner' && <VerificationSettings />}
         <EmailSettings />
         <PasswordForm />
         {user.role !== 'admin' && <DeleteAccount />}
