@@ -179,6 +179,7 @@ which takes a few minutes.
 - Joining and signing in with Google, or with an email address and a password
 - A bot check by Cloudflare Turnstile on the forms anyone can send, for sites that set it up
 - A link by email to confirm an address, or to replace a forgotten password
+- A shared listing shows its photo, rent and area in WhatsApp, Facebook and other apps
 - Light and dark, following the device or chosen by hand
 - Pages that work on a phone, with a keyboard and with a screen reader
 
@@ -241,6 +242,7 @@ Settings go in `backend/.env`. [`backend/.env.example`](backend/.env.example) ex
 | `NODE_ENV` | | `development` | `production` turns on HTTPS-only cookies and origin checks |
 | `LOG_LEVEL` | | `info` | `fatal`, `error`, `warn`, `info` or `debug` |
 | `SITE_URL` | | Render's address | Public address, for links in emails and the sitemap |
+| `GOOGLE_SITE_VERIFICATION` | | | The code of a Google Search Console tag, which proves that the site is yours |
 | `CLIENT_URL` | | | Other sites that may call the API, separated by commas |
 | `COOKIE_SAME_SITE` | | `strict` | `none` when the site and the API are on different domains |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_PHONE` | | | Used only by `npm run create-admin` |

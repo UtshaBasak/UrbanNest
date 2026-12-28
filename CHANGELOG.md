@@ -9,6 +9,8 @@ The site was rebuilt, and is live at <https://urbannest-bd.onrender.com>.
 
 ### Added
 
+- A shared listing shows its own title, rent, area and photo, and search engines get the same as data
+- A picture for links to the site, `/llms.txt`, and a setting for Google Search Console
 - A bot check by Cloudflare Turnstile when signing in, joining or asking for a new password, for sites
   that set it up
 - Joining and signing in with Google, for sites that set it up. An account without a password can choose
