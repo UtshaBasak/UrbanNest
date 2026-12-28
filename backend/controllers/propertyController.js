@@ -19,7 +19,7 @@ import {
   parsePagination,
   pickFilter,
   toNumber,
-  toSearchRegex,
+  toAreaRegex,
 } from '../utils/request.js';
 
 export const PROPERTY_TYPES = Property.schema.path('type').enumValues;
@@ -87,9 +87,9 @@ const buildFilter = (params) => {
   const status = pickFilter(params.availabilityStatus, AVAILABILITY_STATUSES, 'availability');
   if (status) filter.availabilityStatus = status;
 
-  const location = toSearchRegex(params.location);
+  const location = toAreaRegex(params.location);
   if (location) filter.location = location;
-  const search = toSearchRegex(params.search);
+  const search = toAreaRegex(params.search);
   if (search) {
     filter.$or = ['title', 'location', 'description', 'propertyId', 'type'].map((field) => ({
       [field]: search,

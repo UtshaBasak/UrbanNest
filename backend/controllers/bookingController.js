@@ -2,7 +2,6 @@ import Booking from '../models/Booking.js';
 import LeaveRequest from '../models/LeaveRequest.js';
 import Property from '../models/Property.js';
 import { updatePropertyAvailability } from '../utils/bookingLifecycle.js';
-import { formatPeriod } from '../utils/dates.js';
 import { HttpError, badRequest, conflict, forbidden, notFound } from '../utils/httpError.js';
 import { PROPERTY_CARD_SELECT, presentProperty } from '../utils/images.js';
 import { withLock } from '../utils/keyedLock.js';
@@ -36,14 +35,15 @@ const assertFree = async (property, period, exceptId) => {
   if (!clashes.length) return;
   throw new HttpError(
     409,
-    `These dates are already booked: ${clashes.map(formatPeriod).join(', ')}`,
+    'These dates are already booked: {start} to {end}',
     {
       conflictingBookings: clashes.map(({ _id, startDate, endDate }) => ({
         id: _id,
         startDate,
         endDate,
       })),
-    }
+    },
+    { start: clashes[0].startDate, end: clashes[0].endDate }
   );
 };
 
@@ -91,8 +91,8 @@ export const createBooking = async (req, res) => {
   });
   await notify({
     user: property.owner,
-    title: 'New booking request',
-    message: `${req.user.name} asked to book ${property.title}, ${formatPeriod(booking)}.`,
+    type: 'booking_requested',
+    params: { name: req.user.name, home: property.title, start: startDate, end: endDate },
     link: BOOKINGS_LINK,
     meta: { bookingId: booking._id, propertyId: property._id },
   });
@@ -144,13 +144,16 @@ export const updateBookingStatus = async (req, res) => {
 
   const approved = status === 'approved';
   if (approved) await updatePropertyAvailability(property._id);
-  const reason = rejectionReason ? `: ${rejectionReason}` : '.';
+  const declined = rejectionReason ? 'booking_declined_reason' : 'booking_declined';
   await notify({
     user: booking.tenant,
-    title: approved ? 'Booking approved' : 'Booking declined',
-    message: approved
-      ? `Your booking for ${property.title} was approved, ${formatPeriod(booking)}.`
-      : `Your booking for ${property.title} was declined${reason}`,
+    type: approved ? 'booking_approved' : declined,
+    params: {
+      home: property.title,
+      start: booking.startDate,
+      end: booking.endDate,
+      ...(approved ? {} : { reason: rejectionReason }),
+    },
     link: BOOKINGS_LINK,
     meta: { bookingId: booking._id, propertyId: property._id },
   });
@@ -176,8 +179,8 @@ export const cancelBooking = async (req, res) => {
     if (booking.status === 'approved') await updatePropertyAvailability(booking.property._id);
     await notify({
       user: booking.property.owner,
-      title: 'Booking cancelled',
-      message: `${req.user.name} cancelled their booking for ${booking.property.title}.`,
+      type: 'booking_cancelled',
+      params: { name: req.user.name, home: booking.property.title },
       link: BOOKINGS_LINK,
       meta: { bookingId: booking._id, propertyId: booking.property._id },
     });

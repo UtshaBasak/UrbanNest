@@ -1,4 +1,5 @@
 import { body } from 'express-validator';
+import { LANGUAGES } from '../i18n/index.js';
 import { isAvatarReference } from '../utils/images.js';
 import { PHONE_PATTERN, normalizePhone } from '../utils/request.js';
 
@@ -21,3 +22,6 @@ export const avatarRule = () =>
     .optional()
     .custom(isAvatarReference)
     .withMessage('Use a JPEG, PNG, WebP or GIF photo under 400 KB');
+
+export const languageRule = () =>
+  body('language').optional().isIn(LANGUAGES).withMessage('Choose a language from the list');

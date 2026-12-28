@@ -48,8 +48,8 @@ export const createRating = async (req, res) => {
   if (!existing) {
     await notify({
       user: rateeId,
-      title: 'New rating',
-      message: `${req.user.name} rated you ${rating} out of 5.`,
+      type: 'rating_received',
+      params: { name: req.user.name, rating },
       link: `/users/${rateeId}/ratings`,
     });
   }

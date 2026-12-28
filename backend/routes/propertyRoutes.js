@@ -80,17 +80,14 @@ const listingRules = ({ isUpdate }) => {
       .isFloat({ min: 0 })
       .withMessage('Size must be 0 or more')
       .toFloat(),
-    body('type')
-      .optional()
-      .isIn(PROPERTY_TYPES)
-      .withMessage(`Type must be one of: ${PROPERTY_TYPES.join(', ')}`),
+    body('type').optional().isIn(PROPERTY_TYPES).withMessage('Choose a type from the list'),
     body('availabilityStatus')
       .optional()
       .isIn(AVAILABILITY_STATUSES)
       .withMessage('Choose a status from the list'),
     main('images')
       .isArray({ min: 1, max: MAX_IMAGES })
-      .withMessage(`Add 1 to ${MAX_IMAGES} photos`)
+      .withMessage('Add 1 to 10 photos')
       .bail()
       .custom((images) => images.every(isPhoto))
       .withMessage('Each photo must be a JPEG, PNG, WebP or GIF under 2 MB, or an https address')

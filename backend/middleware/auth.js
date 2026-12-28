@@ -74,7 +74,7 @@ export const checkOwnership = (Model, what) => async (req, res, next) => {
   const resource = await Model.findById(req.params.id).select('owner').lean();
   if (!resource) throw notFound(what);
   if (req.user.role !== 'admin' && String(resource.owner) !== String(req.user._id)) {
-    throw forbidden(`This ${what.toLowerCase()} belongs to someone else`);
+    throw forbidden('This listing belongs to someone else');
   }
   next();
 };

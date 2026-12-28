@@ -12,6 +12,7 @@ import { pinoHttp } from 'pino-http';
 
 import { allowedOrigins, isProduction } from './config/env.js';
 import logger from './config/logger.js';
+import { LANGUAGES, toLanguage, translate } from './i18n/index.js';
 import { csrfProtection, getCsrfToken } from './middleware/csrf.js';
 import adminRoutes from './routes/adminRoutes.js';
 import authRoutes from './routes/authRoutes.js';
@@ -31,13 +32,21 @@ const DEFAULT_CLIENT_DIR = path.resolve(here, '../frontend/dist');
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const PHOTO_PATH = /\/(images\/\d+|avatar)$/;
 
+// The site names its language with every request
+const languageOf = (req) => toLanguage(req.acceptsLanguages(LANGUAGES) || 'en');
+
 const limiter = (limit, options = {}) =>
   rateLimit({
     windowMs: RATE_LIMIT_WINDOW_MS,
     limit,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
-    message: { message: 'Too many requests from this address. Please try again later.' },
+    message: (req) => ({
+      message: translate(
+        languageOf(req),
+        'Too many requests from this address. Please try again later.'
+      ),
+    }),
     ...options,
   });
 
@@ -157,6 +166,10 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
   );
 
   app.use('/api', cors(corsOptions));
+  app.use('/api', (req, res, next) => {
+    req.language = languageOf(req);
+    next();
+  });
   app.use(cookieParser());
   app.use('/api', csrfProtection);
   // Listings carry their photos in the request body; nothing else needs more than 1 MB
@@ -188,9 +201,15 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
     const known = toHttpError(err);
     const status = known.status || 500;
     if (status >= 500) req.log?.error({ err }, 'Unhandled error');
+    const write = (text, params) => translate(languageOf(req), text, params);
+    const { errors, ...details } = known.details || {};
     res.status(status).json({
-      message: status < 500 ? known.message : 'Something went wrong. Please try again.',
-      ...known.details,
+      message:
+        status < 500
+          ? write(known.text || known.message, known.params)
+          : write('Something went wrong. Please try again.'),
+      ...details,
+      ...(errors ? { errors: errors.map(({ path, msg }) => ({ path, msg: write(msg) })) } : {}),
     });
   });
 

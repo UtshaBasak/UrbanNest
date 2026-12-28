@@ -1,0 +1,142 @@
+// English on the left, exactly as the code writes it. tests/i18n.test.js fails when one is missing.
+export default {
+  // Things that can be missing
+  '{what} not found': '{what} পাওয়া যায়নি',
+  Property: 'বাসা',
+  Booking: 'বুকিং',
+  'Leave request': 'বাসা ছাড়ার অনুরোধ',
+  Notification: 'নোটিফিকেশন',
+  Image: 'ছবি',
+  Review: 'রিভিউ',
+  Rating: 'রেটিং',
+  User: 'সদস্য',
+  Owner: 'মালিক',
+
+  // Anything
+  'Something went wrong. Please try again.': 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।',
+  'Too many requests from this address. Please try again later.':
+    'এই ঠিকানা থেকে অনেক বেশি অনুরোধ এসেছে। একটু পরে আবার চেষ্টা করুন।',
+  'Access denied': 'আপনার এই কাজের অনুমতি নেই',
+  'Invalid {name}': 'তথ্যটি সঠিক নয়: {name}',
+  'A record with these details already exists': 'এই তথ্য আগে থেকেই আছে',
+  'Please sign in to continue': 'এগোতে সাইন ইন করুন',
+  'Your account cannot do this': 'আপনার অ্যাকাউন্ট থেকে এটি করা যায় না',
+  'Your photos could not be saved. Please try again in a moment.':
+    'আপনার ছবি রাখা যায়নি। একটু পরে আবার চেষ্টা করুন।',
+
+  // Accounts
+  'An account with this email already exists. Try signing in instead.':
+    'এই ইমেইলে আগে থেকেই অ্যাকাউন্ট আছে। সাইন ইন করে দেখুন।',
+  'Wrong email or password': 'ইমেইল বা পাসওয়ার্ড ভুল',
+  'Your current password is not right': 'এখনকার পাসওয়ার্ড ঠিক নয়',
+  'Choose a password you are not using now': 'এখন যেটি আছে তার থেকে আলাদা পাসওয়ার্ড দিন',
+  'Password must be at least 8 characters': 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে',
+  'Password is too long': 'পাসওয়ার্ড অনেক লম্বা',
+  'Password must have a letter and a number': 'পাসওয়ার্ডে একটি বর্ণ ও একটি সংখ্যা থাকতে হবে',
+  'Admin accounts cannot be deleted': 'অ্যাডমিন অ্যাকাউন্ট মোছা যায় না',
+  'Admin accounts cannot be deactivated': 'অ্যাডমিন অ্যাকাউন্ট বন্ধ করা যায় না',
+  'An admin role cannot be changed here': 'অ্যাডমিনের ভূমিকা এখানে বদলানো যায় না',
+  'Remove your listings before switching to a tenant account':
+    'ভাড়াটিয়া হওয়ার আগে আপনার বিজ্ঞাপনগুলো সরান',
+  'Please enter a valid email': 'সঠিক ইমেইল দিন',
+  'Please enter your password': 'পাসওয়ার্ড দিন',
+  'Please enter your current password': 'এখনকার পাসওয়ার্ড দিন',
+  'Choose tenant or owner': 'ভাড়াটিয়া বা মালিক বেছে নিন',
+  'Role must be owner or tenant': 'ভূমিকা মালিক বা ভাড়াটিয়া হতে হবে',
+  'isActive must be true or false': 'isActive অবশ্যই true বা false হবে',
+  'Name must be 2 to 100 characters': 'নাম ২ থেকে ১০০ অক্ষরের হতে হবে',
+  'Phone number must be 6 to 16 digits, with an optional + in front':
+    'ফোন নম্বর ৬ থেকে ১৬ সংখ্যার হতে হবে, সামনে + থাকতে পারে',
+  'Use a JPEG, PNG, WebP or GIF photo under 400 KB':
+    '৪০০ কিলোবাইটের কম JPEG, PNG, WebP বা GIF ছবি দিন',
+  'Choose a language from the list': 'তালিকা থেকে একটি ভাষা বেছে নিন',
+  'Save an owner or a property': 'মালিক বা বাসা বেছে নিন',
+  'Invalid item type': 'ধরনটি সঠিক নয়',
+
+  // Listings
+  'This listing belongs to someone else': 'বিজ্ঞাপনটি অন্য কারও',
+  'One of the photos is no longer part of this listing': 'একটি ছবি আর এই বিজ্ঞাপনে নেই',
+  'The photos are too large together. Use fewer or smaller ones.':
+    'সব ছবি মিলিয়ে অনেক বড়। কম বা ছোট ছবি দিন।',
+  'This listing has a current or upcoming stay. End or cancel it before removing the listing.':
+    'এই বাসায় চলমান বা আসন্ন বুকিং আছে। বিজ্ঞাপন সরানোর আগে সেটি শেষ বা বাতিল করুন।',
+  'Title must be 3 to 120 characters': 'শিরোনাম ৩ থেকে ১২০ অক্ষরের হতে হবে',
+  'Description must be 10 to 5000 characters': 'বর্ণনা ১০ থেকে ৫০০০ অক্ষরের হতে হবে',
+  'Location must be 2 to 200 characters': 'ঠিকানা ২ থেকে ২০০ অক্ষরের হতে হবে',
+  'Rent must be 0 or more': 'ভাড়া শূন্য বা তার বেশি হতে হবে',
+  'Latitude must be between -90 and 90': 'অক্ষাংশ -৯০ থেকে ৯০-এর মধ্যে হতে হবে',
+  'Longitude must be between -180 and 180': 'দ্রাঘিমাংশ -১৮০ থেকে ১৮০-এর মধ্যে হতে হবে',
+  'Bedrooms must be 0 to 50': 'শোবার ঘর ০ থেকে ৫০টি হতে হবে',
+  'Bathrooms must be 0 to 50': 'বাথরুম ০ থেকে ৫০টি হতে হবে',
+  'Size must be 0 or more': 'আয়তন শূন্য বা তার বেশি হতে হবে',
+  'Choose a type from the list': 'তালিকা থেকে ধরন বেছে নিন',
+  'Choose a status from the list': 'তালিকা থেকে অবস্থা বেছে নিন',
+  'Add 1 to 10 photos': '১ থেকে ১০টি ছবি দিন',
+  'Each photo must be a JPEG, PNG, WebP or GIF under 2 MB, or an https address':
+    'প্রতিটি ছবি ২ মেগাবাইটের কম JPEG, PNG, WebP বা GIF, অথবা https ঠিকানা হতে হবে',
+  'Amenities must be a list': 'সুবিধাগুলো তালিকা হিসেবে দিন',
+  'Each amenity must be short text': 'প্রতিটি সুবিধা অল্প কথায় লিখুন',
+
+  // Bookings
+  'These dates are already booked: {start} to {end}':
+    'এই তারিখ আগে থেকেই বুক করা: {start} থেকে {end}',
+  'This home is not taking bookings right now': 'এই বাসায় এখন বুকিং নেওয়া হচ্ছে না',
+  'You cannot book your own property': 'নিজের বাসা নিজে বুক করা যায় না',
+  'This request has already been decided': 'এই অনুরোধের সিদ্ধান্ত আগেই হয়ে গেছে',
+  'Only a pending or approved booking can be cancelled':
+    'শুধু অপেক্ষায় থাকা বা অনুমোদিত বুকিং বাতিল করা যায়',
+  'Cancel this booking before removing it': 'সরানোর আগে বুকিংটি বাতিল করুন',
+  'Choose a start date': 'শুরুর তারিখ বেছে নিন',
+  'Choose an end date': 'শেষের তারিখ বেছে নিন',
+  'End date must be after start date': 'শেষের তারিখ শুরুর তারিখের পরে হতে হবে',
+  'Start date cannot be in the past': 'শুরুর তারিখ আগের কোনো দিন হতে পারে না',
+  'Message can be up to 500 characters': 'বার্তা সর্বোচ্চ ৫০০ অক্ষরের হতে পারে',
+  'Reason can be up to 500 characters': 'কারণ সর্বোচ্চ ৫০০ অক্ষরের হতে পারে',
+  'Approve or decline the request': 'অনুরোধ অনুমোদন করুন বা ফিরিয়ে দিন',
+  'Only an approved booking can be ended early': 'শুধু অনুমোদিত বুকিং আগে শেষ করা যায়',
+  'You already have a request waiting for this booking':
+    'এই বুকিংয়ের জন্য আপনার একটি অনুরোধ আগে থেকেই অপেক্ষায় আছে',
+  'The booking for this request no longer exists': 'এই অনুরোধের বুকিংটি আর নেই',
+  'This booking is not under way any more, so there is nothing left to end':
+    'বুকিংটি আর চলছে না, তাই শেষ করার কিছু নেই',
+  'Choose when the stay should end': 'থাকা কবে শেষ হবে বেছে নিন',
+  'Text can be up to 1000 characters': 'লেখা সর্বোচ্চ ১০০০ অক্ষরের হতে পারে',
+
+  // Reviews and ratings
+  'You can review a home once your approved stay there has started':
+    'অনুমোদিত বুকিং শুরু হলে তবেই বাসার রিভিউ দেওয়া যায়',
+  'You have already reviewed this home': 'আপনি এই বাসার রিভিউ আগেই দিয়েছেন',
+  'Rate this person as an owner or as a tenant': 'মালিক বা ভাড়াটিয়া হিসেবে রেটিং দিন',
+  'You can rate someone after a booking with them has been approved':
+    'কারও সঙ্গে বুকিং অনুমোদিত হলে তবেই তাঁকে রেটিং দেওয়া যায়',
+  'Choose 1 to 5 stars': '১ থেকে ৫ তারা বেছে নিন',
+  'Comment can be up to 500 characters': 'মন্তব্য সর্বোচ্চ ৫০০ অক্ষরের হতে পারে',
+  'Review must be 10 to 500 characters': 'রিভিউ ১০ থেকে ৫০০ অক্ষরের হতে হবে',
+
+  // Notifications
+  'New booking request': 'নতুন বুকিংয়ের অনুরোধ',
+  '{name} asked to book {home}, {start} to {end}.':
+    '{name} {start} থেকে {end} পর্যন্ত {home} বুক করতে চেয়েছেন।',
+  'Booking approved': 'বুকিং অনুমোদিত',
+  'Your booking for {home} was approved, {start} to {end}.':
+    '{home}-এ আপনার বুকিং অনুমোদিত হয়েছে, {start} থেকে {end}।',
+  'Booking declined': 'বুকিং ফিরিয়ে দেওয়া হয়েছে',
+  'Your booking for {home} was declined.': '{home}-এ আপনার বুকিং ফিরিয়ে দেওয়া হয়েছে।',
+  'Your booking for {home} was declined: {reason}':
+    '{home}-এ আপনার বুকিং ফিরিয়ে দেওয়া হয়েছে: {reason}',
+  'Booking cancelled': 'বুকিং বাতিল',
+  '{name} cancelled their booking for {home}.': '{name} {home}-এর বুকিং বাতিল করেছেন।',
+  'New leave request': 'বাসা ছাড়ার নতুন অনুরোধ',
+  '{name} asked to leave {home} early.': '{name} আগেই {home} ছাড়তে চেয়েছেন।',
+  'Leave request approved': 'ছাড়ার অনুরোধ অনুমোদিত',
+  'Your leave was approved. Your stay ends on {end}.':
+    'আপনার অনুরোধ অনুমোদিত হয়েছে। থাকা শেষ হবে {end}।',
+  'Leave request declined': 'ছাড়ার অনুরোধ ফিরিয়ে দেওয়া হয়েছে',
+  'Your leave request was declined.': 'আপনার বাসা ছাড়ার অনুরোধ ফিরিয়ে দেওয়া হয়েছে।',
+  'Your leave request was declined. Note: {note}':
+    'আপনার বাসা ছাড়ার অনুরোধ ফিরিয়ে দেওয়া হয়েছে। মন্তব্য: {note}',
+  'New review': 'নতুন রিভিউ',
+  '{name} gave {home} {rating} out of 5.': '{name} {home}-কে ৫-এর মধ্যে {rating} দিয়েছেন।',
+  'New rating': 'নতুন রেটিং',
+  '{name} rated you {rating} out of 5.': '{name} আপনাকে ৫-এর মধ্যে {rating} দিয়েছেন।',
+};

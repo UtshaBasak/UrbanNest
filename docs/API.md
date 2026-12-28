@@ -3,6 +3,7 @@
 Every address starts with `/api`. Requests and answers are JSON.
 
 - A success answers `{ "data": … }`, often with a `message` that can be shown.
+- Send `Accept-Language: bn` for messages and notifications in Bangla.
 - A refusal answers `{ "message": "…" }`, and for a form also `errors: [{ "path", "msg" }]`.
 - Lists take `page` and `limit` (at most 100) and answer with
   `pagination: { total, page, pages, limit }`.
@@ -21,7 +22,7 @@ and "its author" include administrators unless noted.
 | `POST /auth/logout` | everyone | Signs out |
 | `GET /auth/session` | everyone | The signed-in account, or `null` |
 | `GET /auth/me` | member | The signed-in account |
-| `PUT /auth/me` | member | Changes `name`, `phone` or `profileImage` |
+| `PUT /auth/me` | member | Changes `name`, `phone`, `profileImage` or `language` (`en`, `bn`) |
 | `PUT /auth/password` | member | `currentPassword`, `newPassword`; signs out other devices |
 | `DELETE /auth/me` | member | Deletes the account and its data |
 
