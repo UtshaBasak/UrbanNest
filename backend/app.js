@@ -177,6 +177,12 @@ export const createApp = ({ clientDir = DEFAULT_CLIENT_DIR } = {}) => {
     limiter(30, { skipSuccessfulRequests: true, skip: () => process.env.NODE_ENV === 'test' })
   );
 
+  // Each of these can make the server ask Google something
+  app.use(
+    '/api/auth/google/callback',
+    limiter(100, { skip: () => process.env.NODE_ENV === 'test' })
+  );
+
   // These send email to an address someone types in, so every request counts
   app.use(
     ['/api/auth/forgot-password', '/api/auth/confirmation'],

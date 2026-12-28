@@ -13,6 +13,13 @@ import {
   resendConfirmation,
   resetPassword,
 } from '../controllers/authController.js';
+import {
+  finishGoogle,
+  getGoogleJoin,
+  getSignInOptions,
+  joinWithGoogle,
+  startGoogle,
+} from '../controllers/googleController.js';
 import { updateCurrentUser } from '../controllers/userController.js';
 import { authenticateToken, optionalAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
@@ -31,6 +38,9 @@ const emailRule = body('email')
   })
   .withMessage('Please enter a valid email');
 
+const roleRule = () =>
+  body('role').optional().isIn(['owner', 'tenant']).withMessage('Choose tenant or owner');
+
 const newPasswordRule = (field) =>
   body(field).custom((value) => {
     const problem = passwordProblem(value);
@@ -46,7 +56,7 @@ router.post(
     newPasswordRule('password'),
     phoneRule(),
     avatarRule(),
-    body('role').optional().isIn(['owner', 'tenant']).withMessage('Choose tenant or owner'),
+    roleRule(),
   ]),
   register
 );
@@ -59,6 +69,12 @@ router.post(
   login
 );
 router.post('/logout', logout);
+
+router.get('/options', getSignInOptions);
+router.get('/google', startGoogle);
+router.get('/google/callback', finishGoogle);
+router.get('/google/new', getGoogleJoin);
+router.post('/google/new', validate([nameRule(), phoneRule(), roleRule()]), joinWithGoogle);
 
 router.get('/session', optionalAuth, getSession);
 router.get('/me', authenticateToken, getCurrentUser);
@@ -79,7 +95,8 @@ router.put(
   '/password',
   authenticateToken,
   validate([
-    body('currentPassword').isString().notEmpty().withMessage('Please enter your current password'),
+    // The controller asks for it from everyone who has one
+    body('currentPassword').optional().isString().withMessage('Please enter your current password'),
     newPasswordRule('newPassword'),
   ]),
   changePassword

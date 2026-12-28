@@ -19,11 +19,16 @@ and "its author" include administrators unless noted.
 | --- | --- | --- |
 | `POST /auth/register` | everyone | Creates an account: `name`, `email`, `password`, `phone`, `role`, `profileImage` |
 | `POST /auth/login` | everyone | Signs in with `email` and `password` |
+| `GET /auth/options` | everyone | Whether this site offers Google sign-in |
+| `GET /auth/google` | everyone | Opened in the browser: goes to Google |
+| `GET /auth/google/callback` | everyone | Where Google sends the browser back to; ends on a page of the site |
+| `GET /auth/google/new` | someone Google just confirmed | The `name` and `email` Google gave |
+| `POST /auth/google/new` | someone Google just confirmed | Creates the account: `name`, `phone`, `role` |
 | `POST /auth/logout` | everyone | Signs out |
 | `GET /auth/session` | everyone | The signed-in account, or `null` |
 | `GET /auth/me` | member | The signed-in account |
 | `PUT /auth/me` | member | Changes `name`, `phone`, `profileImage`, `language` (`en`, `bn`) or `mutedEmails` (`announcements`, `bookings`, `messages`, `rent`, `reviews`, `searches`, `viewings`) |
-| `PUT /auth/password` | member | `currentPassword`, `newPassword`; signs out other devices |
+| `PUT /auth/password` | member | `currentPassword`, `newPassword`; signs out other devices. `currentPassword` is not needed when there is none yet |
 | `POST /auth/confirmation` | member | Sends the link that confirms the address again |
 | `POST /auth/confirm-email` | everyone | `token` from that link |
 | `POST /auth/forgot-password` | everyone | `email`; sends a reset link, and never says whether there is an account |

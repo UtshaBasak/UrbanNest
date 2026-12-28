@@ -47,6 +47,7 @@ const createAdminUser = async () => {
     } else if (FORCE_PROMOTE) {
       existing.role = 'admin';
       existing.password = ADMIN_PASSWORD;
+      existing.passwordSet = true;
       existing.isActive = true;
       await existing.save();
       console.log('Promoted existing account to admin and reset its password:', existing.email);

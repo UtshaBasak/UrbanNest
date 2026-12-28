@@ -100,7 +100,9 @@ const ProfileForm = () => {
 
 const BLANK = { currentPassword: '', newPassword: '' };
 const PasswordForm = () => {
-  const { changePassword } = useAuth();
+  const { user, changePassword } = useAuth();
+  // Not yet, for someone who joined with Google
+  const hasPassword = user.passwordSet !== false;
   const [form, setForm] = useState(BLANK);
   const [checked, setChecked] = useState(false);
   const change = useMutation({
@@ -122,13 +124,19 @@ const PasswordForm = () => {
       }}
     >
       <h2 className="text-xl">{t('Password')}</h2>
-      <PasswordField
-        label={t('Current password')}
-        autoComplete="current-password"
-        required
-        value={form.currentPassword}
-        onChange={set('currentPassword')}
-      />
+      {hasPassword ? (
+        <PasswordField
+          label={t('Current password')}
+          autoComplete="current-password"
+          required
+          value={form.currentPassword}
+          onChange={set('currentPassword')}
+        />
+      ) : (
+        <p className="text-ink-muted">
+          {t('You sign in with Google. With a password you can also sign in without it.')}
+        </p>
+      )}
       <PasswordField
         label={t('New password')}
         autoComplete="new-password"
@@ -140,7 +148,8 @@ const PasswordForm = () => {
       />
       {change.error && <Alert>{change.error.message}</Alert>}
       <button type="submit" className="btn btn-primary" disabled={change.isPending}>
-        {change.isPending ? t('Changing…') : t('Change password')}
+        {change.isPending && t('Changing…')}
+        {!change.isPending && (hasPassword ? t('Change password') : t('Choose a password'))}
       </button>
     </form>
   );

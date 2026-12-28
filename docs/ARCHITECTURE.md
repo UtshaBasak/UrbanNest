@@ -85,6 +85,21 @@ Signing in sets an HTTP-only, same-site cookie with a signed token that lasts se
 request loads the account, so a deactivated account or a changed password takes effect at once.
 Changes also need the token from `/api/csrf-token` in the `X-CSRF-Token` header.
 
+## Google sign-in
+
+The browser goes to Google and comes back with a one-time code, which the server swaps for a name and
+an address ([`googleController.js`](../backend/controllers/googleController.js)). No script from Google
+runs on the site. A signed cookie of ten minutes ties the trip to one browser.
+
+- An account is found by its Google number first, then by its address.
+- Someone new still has to give a phone number and choose a role. Until then nothing is stored: what
+  Google said waits in a signed cookie for up to thirty minutes.
+- Joining with a password does not check the address, so an unconfirmed account may have been made by
+  someone else. When the owner of the address arrives through Google, the old password and all earlier
+  sign-ins of that account stop working. A confirmed account keeps its password.
+- An account that belongs to another Google number is refused, because an address can pass to another
+  person.
+
 ## The site
 
 - [`src/api/client.js`](../frontend/src/api/client.js) makes the requests and

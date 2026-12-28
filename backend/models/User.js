@@ -31,6 +31,10 @@ const userSchema = new mongoose.Schema(
       required: [true, 'Phone number is required'],
       match: [/^\+?\d{1,16}$/, 'Please enter a valid phone number'],
     },
+    // False for someone who joined with Google and has not chosen a password. Missing means true.
+    passwordSet: { type: Boolean },
+    // Google's own number for this person, once they have signed in with Google
+    googleId: { type: String },
     // Sign-ins from before this moment stop working
     passwordChangedAt: { type: Date },
     role: {
@@ -67,6 +71,12 @@ const userSchema = new mongoose.Schema(
   {
     timestamps: true,
   }
+);
+
+// Only accounts that have one; sparse indexes would still clash on null
+userSchema.index(
+  { googleId: 1 },
+  { unique: true, partialFilterExpression: { googleId: { $type: 'string' } } }
 );
 
 // Hash password before saving

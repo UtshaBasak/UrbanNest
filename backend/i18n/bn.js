@@ -330,4 +330,6 @@ export default {
   '{name} gave {home} {rating} out of 5.': '{name} {home}-কে ৫-এর মধ্যে {rating} দিয়েছেন।',
   'New rating': 'নতুন রেটিং',
   '{name} rated you {rating} out of 5.': '{name} আপনাকে ৫-এর মধ্যে {rating} দিয়েছেন।',
+  'This took too long. Please continue with Google again.':
+    'বেশি সময় লেগে গেছে। আবার Google দিয়ে চেষ্টা করুন।',
 };

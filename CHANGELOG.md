@@ -9,6 +9,8 @@ The site was rebuilt and prepared for its first deployment.
 
 ### Added
 
+- Joining and signing in with Google, for sites that set it up. An account without a password can choose
+  one in Settings.
 - An admin panel for the whole site: bookings, viewings, hidden listings, editing members, announcements,
   the list of administrators and a log of what they did
 - An address in `ADMIN_EMAILS` becomes administrator once it is confirmed

@@ -42,6 +42,11 @@ services:
         sync: false
       - key: GMAIL_REFRESH_TOKEN
         sync: false
+      # "Continue with Google": see docs/DEPLOYMENT.md
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
       # Addresses that get the admin panel, separated by commas
       - key: ADMIN_EMAILS
         sync: false
