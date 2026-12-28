@@ -44,7 +44,7 @@ const sendConfirmation = async ({ _id, email, language }) => {
   const secret = await issueToken(_id, 'confirm');
   if (!secret) return;
   const say = (text) => translate(language, text);
-  sendEmail({
+  void sendEmail({
     to: email,
     language,
     title: say('Confirm your email address'),
@@ -166,7 +166,7 @@ const sendResetLink = async (email) => {
   const secret = user && (await issueToken(user._id, 'reset'));
   if (!secret) return;
   const say = (text) => translate(user.language, text);
-  sendEmail({
+  void sendEmail({
     to: user.email,
     language: user.language,
     title: say('Choose a new password'),
